@@ -3,8 +3,8 @@ const hs=new T.Scene(),hc=new T.PerspectiveCamera(72,1,.05,20);R3.autoClear=fals
 hs.add(new T.HemisphereLight("#ffffff","#8a6a55",.75));{const l=new T.DirectionalLight("#fff4dc",.45);l.position.set(-1,2,1);hs.add(l)}
 const SLEEVE="#0f7c78";
 const tex=src=>{const t=new T.TextureLoader().load(src);t.anisotropy=4;return t};
-/* part of the skin glows with its own texture, so shading cannot muddy it and the colour matches the supplied model */
-const skinMap=tex(HANDMESH.skin),skinMat=new T.MeshPhongMaterial({map:skinMap,emissiveMap:skinMap,color:"#999999",emissive:"#76767c",normalMap:tex(HANDMESH.bump),normalScale:new T.Vector2(.45,.45),side:T.DoubleSide,shininess:12,specular:"#2a1d18"});
+/* the texture in hand-model.js has its blotches evened out. Part of the skin also glows with its own texture, so shading cannot muddy it and the colour matches the supplied model */
+const skinMap=tex(HANDMESH.skin),skinMat=new T.MeshPhongMaterial({map:skinMap,emissiveMap:skinMap,color:"#999999",emissive:"#76767c",normalMap:tex(HANDMESH.bump),normalScale:new T.Vector2(.22,.22),side:T.DoubleSide,shininess:12,specular:"#2a1d18"});
 /* one hand's own copy of the mesh, so each can bend its fingers separately */
 function handMesh(){const{uv,index,pid}=HANDMESH,g=new T.BufferGeometry();g.setIndex(index);g.setAttribute("uv",new T.Float32BufferAttribute(uv,2));
  for(const n of["position","normal"])g.setAttribute(n,new T.BufferAttribute(new Float32Array(pid.length*3),3));
