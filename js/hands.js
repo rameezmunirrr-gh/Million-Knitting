@@ -1,18 +1,30 @@
 /* hands: drawn in their own pass so the table and reel never cut through them */
 const hs=new T.Scene(),hc=new T.PerspectiveCamera(72,1,.05,20);R3.autoClear=false;
 hs.add(new T.HemisphereLight("#ffffff","#8a6a55",.75));{const l=new T.DirectionalLight("#fff4dc",.45);l.position.set(-1,2,1);hs.add(l)}
-const SKIN="#e0a47e",SLEEVE="#0f7c78",NAIL="#f3c4ae";
-function seg(len,r,par){const c=cyl(r*.92,r,len,SKIN,0,0,-len/2,par);c.rotation.x=-Math.PI/2;ball(r,SKIN,0,0,0,par);ball(r*.92,SKIN,0,0,-len,par)}
-function makeHand(mirror){const side=group(0,0,0,hs);if(mirror)side.scale.x=-1;const h=group(0,0,0,side),joints=[],tips=[];
- ball(1,SKIN,0,0,0,h).scale.set(.085,.047,.095);
- for(const[x,l]of[[-.059,.98],[-.02,1.1],[.02,1.05],[.058,.83]]){const a=group(x,0,-.066,h);seg(.066*l,.022,a);const b=group(0,0,-.066*l,a);seg(.055*l,.02,b);joints.push(a);tips.push(b);
-  ball(.012,NAIL,0,.0155,-.043*l,b).scale.set(1,.4,1.5)}
- const base=group(-.068,-.008,.025,h);base.rotation.y=.75;seg(.066,.032,base);const tip=group(0,0,-.066,base);seg(.05,.029,tip);
+const SLEEVE="#0f7c78";
+const tex=src=>{const t=new T.TextureLoader().load(src);t.anisotropy=4;return t};
+const skinMat=new T.MeshPhongMaterial({map:tex(HANDMESH.skin),normalMap:tex(HANDMESH.bump),side:T.DoubleSide,shininess:12,specular:"#2a1d18"});
+/* one hand's own copy of the mesh, so each can bend its fingers separately */
+function handMesh(){const{uv,index,pid}=HANDMESH,g=new T.BufferGeometry();g.setIndex(index);g.setAttribute("uv",new T.Float32BufferAttribute(uv,2));
+ for(const n of["position","normal"])g.setAttribute(n,new T.BufferAttribute(new Float32Array(pid.length*3),3));
+ const m=new T.Mesh(g,skinMat);m.frustumCulled=false;return m}
+/* bends the fingers: every vertex turns about each joint it sits beyond, fingertip joint first */
+const V3=()=>new T.Vector3(),J=HANDMESH.joints.map(([pivots,axis])=>({p:pivots.map(q=>V3().fromArray(q)),a:V3().fromArray(axis)}));
+const bent=HANDMESH.rig.map(V3),norms=HANDMESH.rig.map(V3),tv=V3(),e1=V3(),e2=V3();
+function curl(mesh,c){const{pos,rig,pid,index}=HANDMESH;
+ bent.forEach((v,i)=>{v.fromArray(pos,i*3);for(const[f,...w]of rig[i]){const j=J[f],a=f===4?[c*.2,c*.35,0]:[c*(.7+f*.05),c*.85,c*.55];
+  for(let k=2;k>=0;k--)if(w[k]&&a[k]){tv.copy(v).sub(j.p[k]).applyAxisAngle(j.a,a[k]*w[k]).add(j.p[k]);v.copy(tv)}}});
+ /* normals are worked out per model vertex, so texture seams do not show as creases */
+ for(const n of norms)n.set(0,0,0);
+ for(let i=0;i<index.length;i+=3){const a=pid[index[i]],b=pid[index[i+1]],d=pid[index[i+2]];e1.subVectors(bent[b],bent[a]);e2.subVectors(bent[d],bent[a]);e1.cross(e2);norms[a].add(e1);norms[b].add(e1);norms[d].add(e1)}
+ for(const n of norms)n.normalize();
+ const P=mesh.geometry.attributes.position,N=mesh.geometry.attributes.normal;pid.forEach((v,i)=>{const p=bent[v],n=norms[v];P.setXYZ(i,p.x,p.y,p.z);N.setXYZ(i,n.x,n.y,n.z)});P.needsUpdate=N.needsUpdate=true}
+function makeHand(mirror){const side=group(0,0,0,hs);if(mirror)side.scale.x=-1;const h=group(0,0,0,side),skin=handMesh();h.add(skin);
  const tube=(a,b,len,z,col)=>{const c=cyl(a,b,len,col,0,0,z,h);c.rotation.x=-Math.PI/2};
- tube(.058,.064,.13,.13,SKIN);tube(.08,.098,.34,.35,SLEEVE);tube(.09,.09,.04,.19,"#0b5f5c");
+ tube(.08,.098,.34,.35,SLEEVE);tube(.09,.09,.04,.19,"#0b5f5c");
  const needle=group(-.02,.01,-.09,h);needle.quaternion.setFromUnitVectors(new T.Vector3(0,1,0),new T.Vector3(-.82,-.38,-.42).normalize());
  cyl(.009,.009,.42,"#e8e8ee",0,.07,0,needle);ball(.018,"#f2b134",0,-.14,0,needle);needle.visible=false;
- return{h,joints,tips,base,tip,needle,cur:null}}
+ return{h,skin,needle,cur:null,bend:null}}
 const handR=makeHand(false),handL=makeHand(true);
 const hYarn=group(0,0,0,hs);ball(.115,"#c4356f",0,0,0,hYarn);for(let i=0;i<6;i++)mesh(new T.TorusGeometry(.117,.007,6,30),"#e8739f",0,0,0,hYarn).rotation.set(i*1.1,i*1.9,i*.6);
 const hGood=group(0,0,0,hs),held=wardrobe(hGood,.3),held2=wardrobe(hGood,.3);
@@ -25,7 +37,7 @@ function stretchThread(){if(!pulled.visible)return;cam.updateMatrixWorld();const
  pulled.scale.y=dir.length();pulled.position.copy(REEL).add(end).multiplyScalar(.5);pulled.quaternion.setFromUnitVectors(UPWARD,dir.normalize())}
 /* pose: x, y, z, pitch, yaw, roll, finger curl */
 function pose(hand,p,dt){if(!hand.cur)hand.cur=p.slice();const c=hand.cur,k=Math.min(1,dt*14);for(let i=0;i<7;i++)c[i]+=(p[i]-c[i])*k;
- hand.h.position.set(c[0],c[1],c[2]);hand.h.rotation.set(c[3],c[4],c[5]);hand.joints.forEach((j,i)=>j.rotation.x=-c[6]*(1+i*.08));hand.tips.forEach(j=>j.rotation.x=-c[6]*.9);hand.base.rotation.x=-c[6]*.25;hand.tip.rotation.y=-c[6]*.45}
+ hand.h.position.set(c[0],c[1],c[2]);hand.h.rotation.set(c[3],c[4],c[5]);if(hand.bend===null||Math.abs(c[6]-hand.bend)>.004){hand.bend=c[6];curl(hand.skin,c[6])}}
 function animateHands(dt,moving){
  if(hc.aspect!==cam.aspect){hc.aspect=cam.aspect;hc.updateProjectionMatrix()}
  const narrow=cam.aspect<.8,kx=narrow?Math.max(.55,cam.aspect*1.15):1,up=narrow?.17:.04,kind=job&&job.kind,q=job?Math.min(1,job.t/job.dur):0;
