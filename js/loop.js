@@ -24,13 +24,12 @@ function frame(now){const dt=Math.max(0,Math.min(.1,(now-prev)/1000));prev=now;c
  {const n=S.bin<1?0:Math.min(5,1+Math.floor(Math.log10(S.bin)/1.3));tableYarn.forEach((b,i)=>b.visible=i<n);const k=Math.min(8,Math.ceil(S.out-.001)),pile=S.pile||[];folded.forEach((q,i)=>{q.visible=i<k;if(i<k)q.userData.w.show(i<pile.length?pile[i]:((S.made-1-i)%6+6)%6)});for(const q of tableNeedles)q.visible=!knitting}
  /* the loom takes the centre spot and the table moves beside it */
  loom.visible=!!S.o.loom;tableG.position.x=S.o.loom?2.7:0;shuttle.position.x=knitting?Math.sin(clock*7)*.55:-.55;if(S.o.loom)for(const q of tableNeedles)q.visible=false;
- for(const e of extras)e.visible=!!S.o[e.userData.need];
+ for(const e of extras)e.visible=!S.done&&!!S.o[e.userData.need];
+  {const busy=n=>knitting||!!S.o.auto||((n==="reel"||n==="wheel")&&!!job&&job.kind==="pull");for(const r of spun)if(busy(r.userData.by))r.rotation.x+=dt*(r.userData.by==="wheel"?1.5:4);
+   for(const a of bobbing)a.rotation.z=Math.sin(clock*1.5)*.18;bars.forEach(b=>b.position.y=b.userData.y+(busy()?Math.sin(clock*4)*.35:0))}
  nani.position.set(0,0,-4.2);nani.rotation.y=0;
- goats.forEach((g,i)=>{const q=(clock*.12+i*.25)%1;g.position.set(6+i*.5,0,-20+q*36);g.rotation.y=-1.5708});
  truck.position.set(-7,0,((clock*9)%46)-24);truck.rotation.y=-1.5708;wheel.rotation.z=knitting||S.o.auto?clock*5:0;
   {const on=knitting||S.o.auto,q=on?Math.sin(clock*6):0;circHead.rotation.y=on?clock*4:0;beater.rotation.z=q*.3;treadles.forEach((p,i)=>p.rotation.z=(i?-q:q)*.14)}
- spiders.forEach((g,i)=>{const a=(i-4)*.28+Math.sin(clock*.4+i)*.15,b=.15+(i%3)*.3;g.position.set(Math.sin(a)*Math.cos(b)*mr,mount.position.y+Math.sin(b)*mr,-42+Math.cos(a)*Math.cos(b)*mr);if(S.done)g.visible=false});
- ships.forEach((g,i)=>g.position.set(((clock*4+i*40)%120)-60,26+i*5,-15-i*8));
  lumps.forEach((b,i)=>b.position.z=-21+((clock*4+i*1.8)%16));parcels.forEach((b,i)=>b.position.z=-3+((clock*4+i*7)%20));
  finds.forEach((g,i)=>g.visible=i<S.found);
  cars.forEach((c,i)=>{c.visible=S.done;c.position.set(i%2?3:-3,0,((i%2?1:-1)*clock*12+i*30)%90*(i%2?1:1));c.position.z=((c.position.z+90)%90)-80});

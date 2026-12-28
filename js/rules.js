@@ -1,9 +1,11 @@
 /* ---------- collisions ---------- */
 /* [x, z, half width, half depth, rounding, when it exists]. A circle is a box of size 0 with rounding. */
-const own=id=>()=>!!S.o[id],got=i=>()=>S.found>i;
+const own=id=>()=>!S.done&&!!S.o[id],got=i=>()=>S.found>i;
 const SOLIDS=[...WALLS,...TOWNTREES.map(([x,z])=>[x,z,0,0,.32]),...[-22,-8,7,16].flatMap(z=>[[-8,z,0,0,.1],[8,z,0,0,.1]]),...HOMES.map(([x,z])=>[x,z,0,0,2.8]),
  [0,-21,1.1,.55],[0,-3,1.2,.7,0,()=>!S.o.loom],[2.7,-3,1.2,.7,0,own("loom")],[0,-3,1,.75,0,own("loom")],[0,17,1.3,.55],[0,22.4,0,3.4,.4],[22.4,-15,.4,1.3],[-23,-15,.45,1.5],[-24,-15,0,0,.4],
- [-2.5,-3,.5,.5,0,own("crank")],[-4.4,-3,0,0,.75,own("circ")],[-3.98,.7,.82,.82,0,own("pedal")],[0,-4.2,0,0,.4,own("auto")],[-3,-13,.5,8,0,own("belt")],[4,-3,.06,.06,0,own("zip")],[4,17,.06,.06,0,own("zip")],
+ [-2.5,-3,.5,.5,0,own("crank")],
+ ...[["needles",1.55,-1.7,.25,.25],["basket",1.9,-20.6,0,0,.6],["barrow",3.6,-20.3,.8,.4],["tray",2,15.8,.5,.35],["sack",-2,15.6,0,0,.5],["reel",3.8,-17.4,.8,.95],["cart",-3.9,13.6,.8,1.1],["auto",-1.1,-4.6,.3,.3],
+  ["motor",-4.4,-6.6,.75,1.2],["loader",-4.6,-18.5,.5,.6],["wheel",-4.7,-12.5,.5,1.9],["drum",4.1,-12.4,.9,1.35],["mega",4.2,-8,.8,1.55],["twin",4.3,7,.8,1.9]].map(([id,x,z,hx,hz,r=0])=>[x,z,hx,hz,r,own(id)]),[-4.4,-3,0,0,.75,own("circ")],[-3.98,.7,.82,.82,0,own("pedal")],[0,-4.2,0,0,.4,own("auto")],[-3,-13,.5,8,0,own("belt")],[4,-3,.06,.06,0,own("zip")],[4,17,.06,.06,0,own("zip")],
  [-4,-23,0,0,.3,got(0)],[5,-18,0,0,.55,got(1)],[-10,-8,1.1,.15,0,got(2)],[10,-6,0,0,.1,got(3)],[-15.8,5,1.2,.45,0,got(4)],[15,10,1,.45,0,got(5)],
  [-11,22,2.5,2,0,got(6)],[-10,8,2.5,1.2,0,got(7)],[20,16,0,0,1.5,got(8)]];
 const inRoom=i=>Math.abs(me.x-ROOMS[i][0])<3.9&&Math.abs(me.z-ROOMS[i][1])<3.4;
@@ -13,8 +15,8 @@ function bounds(){const d=Math.hypot(me.x,me.z),R=29.4;if(d<=R||(Math.abs(me.x)<
  const a=[me.x*R/d,me.z*R/d],b=[Math.max(-12.8,Math.min(12.8,me.x)),Math.max(-78,Math.min(0,me.z))],far=q=>Math.hypot(q[0]-me.x,q[1]-me.z);[me.x,me.z]=far(a)<far(b)?a:b}
 const OUTFITS=[["teal","#0f7c78"],["red","#c0392b"],["blue","#2f62c9"],["purple","#7a4bb5"],["mustard","#d69a12"]];
 const wear=()=>M(SLEEVE).color.set(OUTFITS[(S.outfit||0)%5][1]);
-/* goats and the truck move, so their boxes are rebuilt every frame. They come first so fixed walls and posts win */
-const movers=()=>[...goats.filter(g=>g.visible).map(g=>[g.position.x,g.position.z+.1,.3,.8]),...(truck.visible?[[truck.position.x,truck.position.z+.5,1.1,1.75]]:[])];
+/* the truck moves, so its box is rebuilt every frame. They come first so fixed walls and posts win */
+const movers=()=>[...(truck.visible?[[truck.position.x,truck.position.z+.5,1.1,1.75]]:[])];
 function collide(){const R=.4;for(const[x,z,hx,hz,round=0,on]of[...movers(),...SOLIDS]){if(on&&!on())continue;
  const dx=me.x-x,dz=me.z-z,ex=dx-Math.max(-hx,Math.min(hx,dx)),ez=dz-Math.max(-hz,Math.min(hz,dz)),d=Math.hypot(ex,ez),min=R+round;
  if(d>=min)continue;
