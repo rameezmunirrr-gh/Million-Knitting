@@ -19,7 +19,7 @@ button:disabled{background:#d5d8e6;color:var(--soft)}
 .up{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 8px;align-items:center;background:#fff;border-radius:10px;padding:7px 9px}
 .up small{color:var(--soft);grid-column:1}.up button{grid-column:2;grid-row:1/span 2}
 #bottom{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);width:min(430px,92vw);text-align:center;display:grid;gap:6px;pointer-events:none}
-#bottom div{background:var(--panel);border-radius:12px;padding:7px 12px}
+#bottom>div{background:var(--panel);border-radius:12px;padding:7px 12px}
 #goal{font:800 17px "Baloo 2",system-ui,sans-serif;color:var(--yarn)}
 .bar{height:7px;background:#d5d8e6;border-radius:9px;overflow:hidden;margin-top:4px}
 .bar i{display:block;height:100%;width:0;background:var(--yarn)}
