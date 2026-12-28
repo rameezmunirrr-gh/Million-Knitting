@@ -36,6 +36,8 @@ function target(){if(S.hand==="yarn")return 1;if(S.hand==="goods")return 2;
  if(unpulled()>=.001&&(!P.belt||S.o.loader))return 0;if(!P.zip&&S.out>0)return 1;return -1}
 /* knitting lasts only while E, Space, the mouse button or Use is held down */
 let mouseHeld=false,actHeld=false,knitT=0;
+/* metres pulled since the last frame; the loop turns the yarn ball by this much */
+let reeled=0;
 const holding=()=>!!(keys.KeyE||keys.Space||mouseHeld||actHeld);
 /* by hand or loom it is one piece at a time; the bigger machines still make a batch */
 const knitTime=()=>P.K<=2?P.tk/P.K:P.tk;
@@ -60,9 +62,9 @@ function done(k){
  if(k==="serve"){const m=S.hn;S.hand=null;S.hn=0;sell(m);nextCustomer(Array.from({length:Math.max(1,Math.min(8,Math.ceil(m)))},(_,i)=>carried(i)));say(m<=2?`Sold ${(m>1?[0,1]:[0]).map(i=>ART[KINDS[carried(i)]]).join(" and ")} for $${fmt(m)}.`:`Sold ${fmt(m)} m of clothes for $${fmt(m)}.`);beep(660,.15)}}
 function step(dt){if(S.done||!playing)return;if(S.used>0||S.hn>0)S.time+=dt;
  if(job&&job.kind==="knit"&&!holding())release();
- if(job){if(job.i!==nearest()){job=null}else{job.t+=dt;if(job.t>=job.dur){const k=job.kind;job=null;done(k)}}}
+ if(job){if(job.i!==nearest()){job=null}else{job.t+=dt;if(job.kind==="pull"){const q=Math.min(1,job.t/job.dur);reeled+=(q-(job.spun||0))*Math.min(P.G,unpulled());job.spun=q}if(job.t>=job.dur){const k=job.kind;job=null;done(k)}}}
  /* machines that work without you */
- if(P.belt){const room=Math.max(0,P.bin-S.bin);S.bin+=Math.min(P.belt*dt,room,unpulled())}
+ if(P.belt){const room=Math.max(0,P.bin-S.bin);const m=Math.min(P.belt*dt,room,unpulled());S.bin+=m;reeled+=m}
  if(P.auto){kp+=dt/P.tk;const cycles=Math.floor(kp);if(cycles){kp-=cycles;const m=Math.min(cycles*P.K,S.bin);S.bin-=m;S.out+=m;if(m>0){for(let j=Math.max(0,cycles-8);j<cycles;j++)stack(S.made+j,m/cycles);S.made+=cycles}}}
  if(P.zip){const m=Math.min(P.zip*dt,S.out);S.out-=m;sell(m)}
  while(S.n<FREE.length&&S.used>=FREE[S.n][0]-1e-6){say(`Free upgrade: ${FREE[S.n][1].toLowerCase()}.`);S.n++;P=params(S.o,S.n);beep(880,.2);save()}

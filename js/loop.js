@@ -1,4 +1,4 @@
-let clock=0,hudT=0,saveT=0,prev=performance.now(),shown=null;
+let spinTo=0,spin=0,clock=0,hudT=0,saveT=0,prev=performance.now(),shown=null;
 function frame(now){const dt=Math.max(0,Math.min(.1,(now-prev)/1000));prev=now;clock+=dt;step(dt);
  const w=$("game").clientWidth,h=$("game").clientHeight;if(shown!==w+"x"+h){shown=w+"x"+h;R3.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix()}
  let f=(keys.KeyW?1:0)-(keys.KeyS?1:0)-stick.y,r=(keys.KeyD?1:0)-(keys.KeyA?1:0)+stick.x;
@@ -9,7 +9,11 @@ function frame(now){const dt=Math.max(0,Math.min(.1,(now-prev)/1000));prev=now;c
  const frac=1-S.used/TOTAL;mr+=((frac>0?2+12.5*Math.sqrt(frac):.01)-mr)*Math.min(1,dt*3);mount.scale.setScalar(mr);mount.position.set(0,mr*.93,-42);mount.visible=!S.done;
  if(!S.done){const dx=me.x,dz=me.z+42,d=Math.hypot(dx,dz)||1,min=mr+.6;if(d<min){me.x=dx/d*min;me.z=-42+dz/d*min}}
  cam.position.set(me.x,1.75+(len>.1?Math.sin(clock*11)*.06:0),me.z);cam.rotation.set(look.pitch,look.yaw,0);
- const from=-42+mr*.7,L=Math.max(.1,-21-from);strand.scale.y=L;strand.position.z=from+L/2;strand.visible=!S.done&&from<-21;
+ /* one turn per circumference of yarn pulled, eased, and never faster than a turn every 2 s */
+ spinTo=Math.min(spinTo+reeled/Math.max(2,mr),spin+1.6);reeled=0;
+ spin+=Math.min((spinTo-spin)*Math.min(1,dt*4),Math.PI*dt);yarnBall.rotation.x=-spin;
+ /* the thread leaves from the surface of the ball at reel height */
+ const dy=1.4-mr*.93,from=-42+Math.sqrt(Math.max(0,mr*mr-dy*dy)),L=Math.max(.1,-21-from);strand.scale.y=L;strand.position.z=from+L/2;strand.visible=!S.done&&from<-21;
  const wig=job?Math.sin(clock*14):0,knitting=job&&job.kind==="knit";animateHands(dt,len>.1&&playing);stretchThread();
  const t=target();arrow.visible=t>=0&&!S.done&&!job;if(t>=0)arrow.position.set(ST[t].x,4.2+Math.sin(clock*4)*.25,ST[t].z);arrow.rotation.y=clock*2;arrow.scale.setScalar(Math.max(.3,Math.min(.8,Math.hypot(me.x-arrow.position.x,me.z-arrow.position.z)/12)));
  {const w=new T.Vector3();for(const g of signs){g.getWorldPosition(w);const k=Math.max(.35,Math.min(1,Math.hypot(me.x-w.x,me.z-w.z)/9));g.scale.set(2.8*k,.7*k,1)}}

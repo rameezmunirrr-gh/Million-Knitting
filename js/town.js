@@ -32,8 +32,18 @@ for(const[x,z]of[[-23,5],[-22,-4],[22,7],[22,-2],[-19,18],[-23,10],[13,25],[7,25
 function house(x,z,col,ry=0,par=scene){const g=group(x,0,z,par);g.rotation.y=ry;box(5,3.4,4,col,0,1.7,0,g);const r=cone(4,2.4,"#7a3d55",0,4.6,0,g,4);r.rotation.y=Math.PI/4;box(1,1.8,.1,"#4a3550",0,.9,2.03,g);for(const s of[-1.6,1.6])box(.9,.9,.1,"#fff3b0",s,2,2.03,g);return g}
 const HOMES=[[-25,1,"#fbe0b5"],[24,3,"#bfe3d0"],[-21,14,"#c9d4f5"],[10,24,"#f6c5cf"]];for(const[x,z,c]of HOMES)house(x,z,c,Math.atan2(-x,-z));
 /* mountain */
-const mount=group(0,0,-42);ball(1,"#c4356f",0,0,0,mount);
-for(let i=0;i<34;i++){const t=mesh(new T.TorusGeometry(1.004+(i%3)*.006,.022,6,64),i%2?"#e8739f":"#a82a5c",0,0,0,mount);t.rotation.set(i*1.7,i*2.9,i*.8)}
+const mount=group(0,0,-42),yarnBall=group(0,0,0,mount);ball(.985,"#a82a5c",0,0,0,yarnBall);
+/* wound yarn: bands of thin twisted strands lying side by side. One instanced ring keeps it to a single draw call */
+{const c=document.createElement("canvas");c.width=c.height=64;const g=c.getContext("2d");g.fillStyle="#fff";g.fillRect(0,0,64,64);
+ g.strokeStyle="rgba(90,0,40,.28)";g.lineWidth=5;for(let x=-64;x<128;x+=16){g.beginPath();g.moveTo(x,0);g.lineTo(x+32,64);g.stroke()}
+ const tex=new T.CanvasTexture(c);tex.wrapS=tex.wrapT=T.RepeatWrapping;tex.repeat.set(90,1);tex.anisotropy=4;
+ const B=24,N=9,rings=new T.InstancedMesh(new T.TorusGeometry(1,.013,6,96),new T.MeshLambertMaterial({map:tex,emissive:"#451027"}),B*N),o=new T.Object3D(),col=new T.Color(),Z=new T.Vector3(0,0,1),
+  SHADES=["#d9487f","#c4356f","#e8739f","#b92f68","#e05a8d"];
+ for(let i=0;i<B;i++){const y=1-(i+.5)*2/B,a=i*2.39996,q=Math.sqrt(1-y*y),n=new T.Vector3(q*Math.cos(a),y,q*Math.sin(a)),shift=((i*7)%11-5)*.035;
+  for(let j=0;j<N;j++){const h=shift+(j-(N-1)/2)*.025,s=Math.sqrt(1-h*h)*(1+((i*5)%B)*.0007);
+   o.quaternion.setFromUnitVectors(Z,n);o.position.copy(n).multiplyScalar(h);o.scale.set(s,s,1);o.updateMatrix();rings.setMatrixAt(i*N+j,o.matrix);
+   rings.setColorAt(i*N+j,col.set(SHADES[(i+(j%3===0?1:0))%5]))}}
+ yarnBall.add(rings)}
 let mr=14.5;
 for(const c of["#c4356f","#e8739f","#a82a5c"]){M(c).emissive=new T.Color(c);M(c).emissiveIntensity=.28}
 /* ---------- clothes ---------- */
