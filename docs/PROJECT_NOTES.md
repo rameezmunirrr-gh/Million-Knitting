@@ -13,6 +13,7 @@ Yarn falls from the sky and blocks the road, so nobody can drive in or out. The 
 W A S D walk. Arrow keys, drag or mouse look (V) turn the head. E, Space or click to work; hold to knit; tap to pick up goods. Touch: left circle walks, drag looks, Use works.
 
 ## Done
+- All 21 machines and equipment appear as objects once bought (goat, spider, ship, crane and factory stand-ins removed). Improvements are stats only.
 - The ball shrinks as yarn is pulled, not when it is sold.
 - The yarn ball is wound from thin strands and turns by the metres pulled (one turn per circumference, at most one every 2 s), by hand or belt.
 - Collisions, softlock fix and small bug fixes.
