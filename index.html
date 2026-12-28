@@ -1,0 +1,467 @@
+<!DOCTYPE html>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Yarn Mountain 3D</title>
+<meta name="claude:search" content="A first-person 3D incremental game. Walk around a village, unravel a billion-metre ball of yarn, knit, serve customers, buy upgrades and automate until the road is open.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito:wght@500;700;800&display=swap">
+<style>
+[hidden]{display:none!important}
+body{margin:0}
+/* single look: full-screen 3D world with a light HUD on top */
+:root{color-scheme:light;--panel:rgba(255,255,255,.93);--ink:#252a4a;--soft:#5d6385;--yarn:#c4356f;--teal:#0f7c78}
+html,body{height:100%}
+body{background:#a9d8ee;color:var(--ink);font:700 14px/1.35 Nunito,system-ui,sans-serif;font-variant-numeric:tabular-nums;overflow:hidden;user-select:none;-webkit-user-select:none}
+#game{position:relative;width:100%;height:100%;overflow:hidden}
+canvas{display:block;width:100%;height:100%;touch-action:none}
+.p{position:absolute;background:var(--panel);border-radius:12px;padding:8px 12px}
+#stats{top:10px;left:max(10px,env(safe-area-inset-left,0px));min-width:170px}
+#stats b{display:block;font:800 21px "Baloo 2",system-ui,sans-serif}
+#stats small{color:var(--soft);display:block}
+#tools{position:absolute;top:10px;right:max(10px,env(safe-area-inset-right,0px));display:flex;gap:6px}
+button{font:800 13px Nunito,system-ui,sans-serif;border:0;border-radius:10px;background:var(--teal);color:#fff;padding:8px 11px;cursor:pointer}
+button:disabled{background:#d5d8e6;color:var(--soft)}
+#tools button{background:var(--panel);color:var(--ink)}
+#shopbox{top:54px;right:max(10px,env(safe-area-inset-right,0px));width:min(290px,70vw);max-height:calc(100% - 180px);overflow:auto;display:grid;gap:6px}
+#chapter{font:800 16px "Baloo 2",system-ui,sans-serif}
+.up{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 8px;align-items:center;background:#fff;border-radius:10px;padding:7px 9px}
+.up small{color:var(--soft);grid-column:1}.up button{grid-column:2;grid-row:1/span 2}
+#bottom{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);width:min(430px,92vw);text-align:center;display:grid;gap:6px;pointer-events:none}
+#bottom div{background:var(--panel);border-radius:12px;padding:7px 12px}
+#goal{font:800 17px "Baloo 2",system-ui,sans-serif;color:var(--yarn)}
+.bar{height:7px;background:#d5d8e6;border-radius:9px;overflow:hidden;margin-top:4px}
+.bar i{display:block;height:100%;width:0;background:var(--yarn)}
+#cross{position:absolute;left:50%;top:50%;width:8px;height:8px;margin:-4px;border-radius:9px;background:#fff;box-shadow:0 0 3px #000;pointer-events:none}
+#act{position:absolute;right:max(18px,env(safe-area-inset-right,0px));bottom:125px;width:84px;height:84px;border-radius:50%;background:var(--yarn);font-size:18px}
+#stick{position:absolute;left:max(18px,env(safe-area-inset-left,0px));bottom:125px;width:104px;height:104px;border-radius:50%;background:rgba(255,255,255,.4);touch-action:none}
+#stick i{position:absolute;left:30px;top:30px;width:44px;height:44px;border-radius:50%;background:#fff}
+#intro,#end{position:absolute;inset:0;display:grid;place-items:center;padding:16px;z-index:5}
+#intro{background:rgba(20,22,48,.55)} #end{align-items:end}
+#intro>div,#end>div{background:#fff;border-radius:16px;padding:20px;max-width:420px;text-align:center}
+h1,h2{font-family:"Baloo 2",system-ui,sans-serif;color:var(--yarn);margin:0}
+.touchonly{display:none}
+@media (pointer:coarse){.touchonly{display:block}.mouseonly{display:none}}
+@media (max-width:600px){#tools{flex-direction:column;align-items:stretch}#shopbox{top:130px}#stats{min-width:0}#stats b{font-size:17px}#bottom{bottom:6px}}
+#shopbox{top:64px;bottom:150px;left:50%;right:auto;transform:translateX(-50%);width:min(760px,94vw);max-height:none;overflow:auto;display:block;z-index:4}
+#shophead{position:sticky;top:-8px;background:#fff;display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px;border-radius:10px}
+#chapter b{color:var(--yarn)}
+#shop h3{grid-column:1/-1;margin:8px 0 0;font-size:15px}
+#shop{grid-template-columns:repeat(auto-fill,minmax(220px,1fr))}
+.up.locked{opacity:.6}
+</style>
+<div id="game">
+<canvas id="view" aria-label="First person view of the village and the yarn mountain"></canvas>
+<div id="cross"></div>
+<div class="p" id="stats"><small>Coins</small><b id="money"></b><small>Yarn left (metres)</small><b id="left"></b><small id="inv"></small><small id="rate"></small><small id="found"></small></div>
+<div id="tools"><button class="mouseonly" id="mlook">Mouse look (V)</button><button id="snd">Sound off</button><button id="reset">Restart</button></div>
+<div class="p" id="shopbox" hidden><div id="shophead"><div id="chapter"></div><button id="shut">Close</button></div><div id="shop" style="display:grid;gap:6px"></div></div>
+<div id="bottom"><div><div id="goal"></div><div class="bar" style="padding:0"><i id="cyc"></i></div></div><div id="msg" aria-live="polite">Follow the yellow arrow.</div></div>
+<div class="touchonly" id="stick"><i></i></div>
+<button class="touchonly" id="act">Use</button>
+<div id="intro"><div><h1>Yarn Mountain 3D</h1><p>A billion metres of yarn fell from the sky and blocked the only road. The town will buy all the clothes you can make. Pull, knit and sell until the road is free.</p>
+<p class="mouseonly">Move with W A S D. Press V to look around just by moving the mouse, and Esc to get the pointer back. You can also drag, or look around with the arrow keys. Click or press E to work. To knit, hold the button down. To buy, walk into the shop to open the catalogue, then click a price.</p>
+<p>Carry yarn from the reel to the knitting table, knit it, then carry the goods to the stall.</p>
+<p class="touchonly">Left circle to walk. Drag the screen to look. Tap Use to work. Walk into the shop to buy.</p>
+<button id="start">Start</button></div></div>
+<div id="end" hidden><div><h2>The town is free</h2><p id="endtext"></p><button id="again">Play again</button> <button id="close">Explore the village</button></div></div>
+</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+const TOTAL=1e9;
+/* equipment: id, name, price, needs, what it does. Prices and unlock order follow Too Many Lemons 1.0.9 guides. */
+const EQ=[["needles","Knitting needles",3,[],"Knit faster than with fingers"],["basket","Yarn basket",9,["needles"],"Pull 8 m at a time"],["tray","Gift tray",10,["needles"],"Carry 8 items"],["loom","Hand loom",12,["needles"],"Faster knitting"],["barrow","Yarn wheelbarrow",44,["basket"],"Pull 32 m at a time"],["sack","Delivery sack",52,["tray"],"Carry 32 items"],["crank","Crank knitter",58,["loom"],"Knits 8 at once"],["cart","Delivery cart",320,["sack"],"Carry 160 items"],["circ","Circular knitter",416,["loom"],"Knits 32 at once"],["reel","Reel cart",640,["barrow"],"Pull 256 m at a time"],["pedal","Pedal loom",2240,["circ","basket"],"Knits 160 at once"],["zip","Parcel zipline",4608,["cart"],"Delivers by itself"],["motor","Motor knitter",10240,["circ","zip"],"Knits 1,024 at once"],["belt","Yarn belt",24576,["motor"],"Brings yarn by itself"],["auto","Auto-knit motor",30000,["belt"],"Knits by itself"],["loader","Yarn loader",112000,["belt"],"Pull 24,000 m at a time"],["drum","Giant knitting drum",800000,["belt"],"Knits 120,000 per run"],["truck","Delivery truck",1480000,["belt"],"Sells everything nonstop"],["wheel","Giant winding wheel",14800000,["loader"],"Pull 1,000,000 m per cut"],["mega","Mega loom",260000000,["wheel"],"Knits 1,000,000 per stroke"],["twin","Twin loom drive",375000000,["mega","truck"],"Doubles loom loads and belt speed"]];
+/* add-ons: id, name, needs (any one), effect, 4 level prices */
+const AD=[["strap","Shoulder strap",["needles"],"+10% walking while loaded",[4,18,95,620]],["deep","Deeper basket",["basket"],"+25% yarn per pull",[5,24,95,380]],["shoes","Running shoes",["needles"],"+8% walking speed",[5,28,175,1450]],["wrap","Quick wrapping",["needles"],"+20% selling speed",[5,25,170,850]],["gears","Oiled gears",["needles"],"+20% knitting speed",[6,30,220,2100]],["unload","Quick unloading",["tray"],"+15% load and unload speed",[6,29,190,1100]],["pull","Quick pull",["basket"],"+20% pulling speed",[7,32,140,470]],["shed","Parcel shed",["zip"],"+25% automatic sales speed",[930,4800,32000,155000]],["bin","Bigger yarn bin",["belt"],"+25% bin size",[5200,24500,140000,780000]],["bmotor","Belt motor",["belt"],"+25% belt speed",[6500,32000,185000,1100000]],["claws","Wider loader claws",["loader"],"+25% loader scoop",[27000,125000,480000,2600000]],["lgears","Loader gears",["loader","drum"],"+15% loader and drum speed",[28000,97000,450000,2400000]]];
+/* free upgrades: metres sold, message */
+const FREE=[[10,"Knitting is 10% faster"],[55,"Selling is 20% faster"],[110,"Needles and hand loom are 15% faster"],[260,"Crank knitter does 12 at once"],[410,"Crank knitter does 16 at once"],[730,"Carrying goods no longer slows you"],[1190,"Wheelbarrow holds 48 m"],[1800,"Circular knitter does 64"],[3000,"Yarn slows you half as much"],[4130,"Delivery cart carries 256"],[5800,"Pedal loom does 256"],[8140,"Loading and selling are 25% faster"],[11300,"Zipline is twice as fast"],[13000,"Pedal loom does 512"],[16900,"Parcel store grows, sales 25% faster"],[24600,"Unloading takes half the time"],[29500,"Full yarn loads move at top speed"],[36900,"Motor knitter is 15% faster"],[51000,"Yarn bin doubles"],[97000,"Belt moves 520 m a second"],[120000,"Zipline sales are twice as fast"],[300000,"Belt and vehicles are faster"],[650000,"Motor knitter does 8,192"],[1770000,"Belt moves 5,200 m a second"],[3600000,"Yarn bin holds 1.5 million m"],[8350000,"Belt speed doubles"],[13200000,"Yarn bin holds 8 million m"],[62000000,"Belt moves 200,000 m a second"],[92000000,"Belt moves 240,000 m a second"],[125000000,"Motor knitter does 300,000"],[160000000,"Belt moves 275,000 m a second"],[200000000,"Motor knitter does 350,000"],[240000000,"Belt moves 300,000 m a second"],[350000000,"Knitting loads are 25% bigger"],[420000000,"Belt moves 320,000 m a second"],[490000000,"Belt moves 342,000 m a second"],[590000000,"Yarn reaches the bin faster"],[715000000,"Knitting loads are 10% bigger"],[820000000,"Knitting loads are 10% bigger again"]];
+/* everything the upgrades change. n = number of free upgrades earned */
+function params(o,n){const h=id=>!!o[id],L=id=>o[id]||0,m=i=>n>=i;
+ let G=2,tg=1.5;if(h("basket")){G=8;tg=2}if(h("barrow")){G=m(7)?48:32;tg=2.5}if(h("reel")){G=256;tg=3}G*=1+.25*L("deep");
+ let veh=(1+.15*L("lgears"))*(m(22)?1.25:1);
+ if(h("loader")){G=24000*(1+.25*L("claws"));tg=3/veh}if(h("wheel")){G=1e6*(1+.25*L("claws"));tg=3.3/(1+.2*L("gears"))}tg/=1+.2*L("pull");
+ const ks=1+.2*L("gears"),early=m(3)?1.15:1,big=(m(34)?1.25:1)*(m(38)?1.1:1)*(m(39)?1.1:1);
+ const list=[[1,3.5/1]];if(h("needles"))list.push([1,2.05/early]);if(h("loom"))list.push([1,1.08/early]);if(h("crank"))list.push([m(5)?16:m(4)?12:8,.74]);if(h("circ"))list.push([m(8)?64:32,1.76]);if(h("pedal"))list.push([m(14)?512:m(11)?256:160,1.4]);
+ if(h("motor")){let k=m(32)?350000:m(30)?300000:m(23)?8192:1024;list.push([k*big,1.52/(m(18)?1.15:1)])}
+ if(h("drum"))list.push([120000*big,4/veh]);const dbl=h("twin")?2:1;if(h("mega"))list.push([1e6*big*dbl,3.3]);
+ let K=1,tk=9;for(const[a,b]of list)if(a/b>K/tk){K=a;tk=b}if(!h("needles")){K=2;tk=4}tk/=ks*(m(1)?1.1:1);
+ let D=2;if(h("tray"))D=8;if(h("sack"))D=32;if(h("cart"))D=m(10)?256:160;
+ const serve=1.5/(1+.2*L("wrap"))/(m(2)?1.2:1)/(m(12)?1.25:1);
+ const dump=1.2/(1+.15*L("unload"))/(m(12)?1.25:1)/(m(16)?2:1);
+ let zip=h("zip")?500*(m(13)?2:1)*(m(15)?1.25:1)*(m(21)?2:1)*(1+.25*L("shed"))*(1+.2*L("wrap")):0;if(h("truck"))zip=1e9;
+ let belt=0;if(h("belt")){belt=320;if(m(20))belt=520;belt*=(m(22)?1.25:1);if(m(24))belt=Math.max(belt,5200);if(m(26))belt*=2;for(const[i,v]of[[28,2e5],[29,24e4],[31,275e3],[33,3e5],[35,32e4],[36,342e3]])if(m(i))belt=Math.max(belt,v);belt*=(1+.25*L("bmotor"))*(m(37)?1.1:1)*dbl}
+ let bin=20000;if(m(19))bin*=2;if(m(25))bin=15e5;if(m(27))bin=8e6;bin*=1+.25*L("bin");
+ const walk=9*(1+.08*L("shoes")),strap=1+.1*L("strap");
+ const vYarn=walk*Math.min(1,strap*(m(17)?1:m(9)?.875:.75)),vGood=walk*Math.min(1,strap*(m(6)?1:.85));
+ return{G:Math.round(G),tg,K:Math.round(K),tk,D,serve,dump,zip,belt,bin,walk,vYarn,vGood,auto:h("auto"),again:m(1)}}
+function shopList(o){const out=[];for(const[id,name,price,needs,eff]of EQ)if(!o[id]&&needs.every(x=>o[x]))out.push({id,name,price,eff});
+ for(const[id,name,needs,eff,costs]of AD){const l=o[id]||0;if(l<4&&needs.some(x=>o[x]))out.push({id,name:name+" "+(l+1),price:costs[l],eff})}return out.sort((a,b)=>a.price-b.price)}
+const $=id=>document.getElementById(id),KEY="yarn-mountain-3d-v2";
+if(!window.THREE){$("intro").firstElementChild.textContent="The 3D engine did not load. Check your connection and reload.";throw new Error("three missing")}
+const fill=()=>({money:0,used:0,o:{},n:0,hand:null,hn:0,made:0,ht:0,bin:0,out:0,time:0,done:false});
+let S=fill();try{const x=JSON.parse(localStorage.getItem(KEY));if(x&&x.o)S=Object.assign(fill(),x)}catch(e){}
+let P=params(S.o,S.n),sound=false,ac,shopKey=null,shopShut=false,playing=false,job=null,kp=0;
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const fmt=n=>n>=1e9?(n/1e9).toFixed(1)+"B":n>=1e6?(n/1e6).toFixed(n>=1e8?0:1)+"M":Math.floor(n).toLocaleString("en-US");
+function beep(f,len=.08){if(!sound)return;try{ac=ac||new AudioContext();const o=ac.createOscillator(),g=ac.createGain();o.frequency.value=f;g.gain.setValueAtTime(.06,ac.currentTime);g.gain.exponentialRampToValueAtTime(.001,ac.currentTime+len);o.connect(g).connect(ac.destination);o.start();o.stop(ac.currentTime+len)}catch(e){}}
+const say=t=>$("msg").textContent=t;
+
+/* ---------- world ---------- */
+const T=THREE,R3=new T.WebGLRenderer({canvas:$("view"),antialias:true});R3.setPixelRatio(Math.min(2,devicePixelRatio));
+const scene=new T.Scene();scene.background=new T.Color("#a9d8ee");scene.fog=new T.Fog("#a9d8ee",70,220);
+const cam=new T.PerspectiveCamera(72,1,.1,500);cam.rotation.order="YXZ";scene.add(cam);
+scene.add(new T.HemisphereLight("#ffffff","#5c7a48",.62));const sun=new T.DirectionalLight("#fff1cc",.42);sun.position.set(30,50,20);scene.add(sun);
+const mats={},M=c=>mats[c]||(mats[c]=new T.MeshLambertMaterial({color:c}));
+function mesh(geo,col,x=0,y=0,z=0,par=scene){const m=new T.Mesh(geo,M(col));m.position.set(x,y,z);par.add(m);return m}
+const box=(w,h,d,c,x,y,z,p)=>mesh(new T.BoxGeometry(w,h,d),c,x,y,z,p);
+const ball=(r,c,x,y,z,p)=>mesh(new T.SphereGeometry(r,20,16),c,x,y,z,p);
+const cyl=(a,b,h,c,x,y,z,p)=>mesh(new T.CylinderGeometry(a,b,h,12),c,x,y,z,p);
+const cone=(r,h,c,x,y,z,p,n=12)=>mesh(new T.ConeGeometry(r,h,n),c,x,y,z,p);
+const group=(x=0,y=0,z=0,p=scene)=>{const g=new T.Group();g.position.set(x,y,z);p.add(g);return g};
+box(400,1,400,"#79b86a",0,-.5,0);
+/* ground textures are painted on small canvases, so no image files are needed */
+function paint(base,dots,joints){const c=document.createElement("canvas");c.width=c.height=128;const g=c.getContext("2d");g.fillStyle=base;g.fillRect(0,0,128,128);
+ for(let i=0;i<900;i++){g.fillStyle=dots[i%dots.length];g.fillRect((i*73+i*i*7)%128,(i*151+i*i*3)%128,2,2)}
+ if(joints){g.fillStyle=joints;for(let y=0;y<128;y+=32){g.fillRect(0,y,128,3);for(let x=(y/32%2)*32;x<128;x+=64)g.fillRect(x,y,3,32)}}return c}
+const GRASS=paint("#79ad5c",["#6a9c4f","#8bbd6b","#97b85f"]),ASPHALT=paint("#4d5058",["#44474e","#5b5e66","#6b6d73"]),PAVE=paint("#c9b49a",["#bda78d","#d6c3aa"],"#94816b");
+function surface(img,geo,y,rx,ry){const t=new T.CanvasTexture(img);t.wrapS=t.wrapT=T.RepeatWrapping;t.repeat.set(rx,ry);t.anisotropy=4;const m=new T.Mesh(geo,new T.MeshLambertMaterial({map:t}));m.rotation.x=-Math.PI/2;m.position.y=y;scene.add(m);return m}
+const strip=(img,w,len,x,z,y)=>{const m=surface(img,new T.PlaneGeometry(w,len),y,w/2,len/2);m.position.x=x;m.position.z=z;return m};
+surface(GRASS,new T.CircleGeometry(30,64),.03,20,20);strip(GRASS,27,58,0,-55,.028);
+strip(ASPHALT,11,109,0,-25,.045);
+for(const k of[-1,1]){strip(PAVE,2.2,109,k*6.6,-25,.055);box(.25,.16,109,"#d9d6ce",k*5.55,.08,-25);box(.14,.02,109,"#eeeeee",k*5.1,.06,-25)}
+for(let z=-78;z<28;z+=4)box(.22,.02,2,"#ffd21f",0,.065,z);
+/* footpaths from the pavement to every door: [door x, door z] */
+for(const[x,z]of[[-21,.84],[20.2,2.5],[-17.6,11.8],[8.6,20.6],[15,-15],[-17,-15]]){const k=x<0?-1:1,len=Math.abs(x-k*7.6);if(len>.3){const m=strip(PAVE,len,2,k*(7.6+len/2),z,.05);m.material.map.repeat.set(len/2,1)}}
+const TOWNTREES=[[-11,-22],[11,-22],[-12,-4],[12,-4],[-17,9],[17,8],[-10,17],[15,20],[-17,-6],[19,-6],[-9,26],[23,11]];
+for(const[x,z]of TOWNTREES){cyl(.22,.32,2.4,"#7b553a",x,1.2,z);for(const[a,b,c,r]of[[0,3.3,0,1.3],[.7,2.9,.2,.8],[-.6,3,-.3,.9]])ball(r,r>1?"#4f9a52":"#438a4a",x+a,b,z+c);
+ for(let i=0;i<6;i++)ball(.09,i%2?"#ffe066":"#f2769b",x+Math.cos(i)*.85,.14,z+Math.sin(i)*.85)}
+for(const z of[-22,-8,7,16])for(const x of[-8,8]){cyl(.07,.1,3.2,"#3a3f55",x,1.6,z);ball(.22,"#ffe9a0",x,3.3,z)}
+for(const[x,z]of[[-23,5],[-22,-4],[22,7],[22,-2],[-19,18],[-23,10],[13,25],[7,25],[16,-20],[-16,-20]])for(let i=0;i<3;i++)ball(.45-i*.07,"#3f8a57",x+i*.45,.3,z+(i%2)*.3);
+function house(x,z,col,ry=0,par=scene){const g=group(x,0,z,par);g.rotation.y=ry;box(5,3.4,4,col,0,1.7,0,g);const r=cone(4,2.4,"#7a3d55",0,4.6,0,g,4);r.rotation.y=Math.PI/4;box(1,1.8,.1,"#4a3550",0,.9,2.03,g);for(const s of[-1.6,1.6])box(.9,.9,.1,"#fff3b0",s,2,2.03,g);return g}
+const HOMES=[[-25,1,"#fbe0b5"],[24,3,"#bfe3d0"],[-21,14,"#c9d4f5"],[10,24,"#f6c5cf"]];for(const[x,z,c]of HOMES)house(x,z,c,Math.atan2(-x,-z));
+/* mountain */
+const mount=group(0,0,-42);ball(1,"#c4356f",0,0,0,mount);
+for(let i=0;i<34;i++){const t=mesh(new T.TorusGeometry(1.004+(i%3)*.006,.022,6,64),i%2?"#e8739f":"#a82a5c",0,0,0,mount);t.rotation.set(i*1.7,i*2.9,i*.8)}
+let mr=14.5;
+for(const c of["#c4356f","#e8739f","#a82a5c"]){M(c).emissive=new T.Color(c);M(c).emissiveIntensity=.28}
+/* ---------- clothes ---------- */
+const KINDS=["shirt","pants","sweater","sock","hat","scarf"],ART={shirt:"a shirt",pants:"a pair of pants",sweater:"a sweater",sock:"a pair of socks",hat:"a woolly hat",scarf:"a scarf"};
+const COL={shirt:["#2f86d6","#1f5f9c"],pants:["#6a55b8","#493a85"],sweater:["#d6456f","#9c2c4e"],sock:["#f2a81d","#b87a0a"],hat:["#2a9d78","#1c6e54"],scarf:["#e4572e","#a83a1b"]};
+function flat(pts,col,par,x=0,y=0){const sh=new T.Shape();pts.forEach((q,i)=>i?sh.lineTo(q[0],q[1]):sh.moveTo(q[0],q[1]));
+ const geo=new T.ExtrudeGeometry(sh,{depth:.12,bevelEnabled:true,bevelSize:.025,bevelThickness:.03,bevelSegments:2});geo.translate(0,0,-.06);return mesh(geo,col,x,y,0,par)}
+/* every piece is about 1 unit tall, so callers only choose a scale */
+function garment(kind,par){const g=group(0,0,0,par),[c,d]=COL[kind],trim=(w,h,x,y)=>box(w,h,.2,d,x,y,0,g);
+ if(kind==="shirt"){flat([[-.3,-.5],[.3,-.5],[.3,.14],[.42,.08],[.56,.3],[.3,.5],[.13,.5],[0,.38],[-.13,.5],[-.3,.5],[-.56,.3],[-.42,.08],[-.3,.14]],c,g);trim(.6,.06,0,-.47);for(const y of[.22,.04,-.14,-.32])ball(.028,"#ffffff",0,y,.1,g)}
+ if(kind==="pants"){flat([[-.34,.5],[.34,.5],[.4,-.5],[.11,-.5],[0,.08],[-.11,-.5],[-.4,-.5]],c,g);trim(.68,.11,0,.45);trim(.28,.07,-.255,-.47);trim(.28,.07,.255,-.47)}
+ if(kind==="sweater"){flat([[-.28,-.5],[.28,-.5],[.3,.18],[.43,-.34],[.6,-.3],[.45,.42],[.18,.5],[-.18,.5],[-.45,.42],[-.6,-.3],[-.43,-.34],[-.3,.18]],c,g);trim(.58,.1,0,-.45);trim(.34,.09,0,.5);for(const y of[.14,-.08])trim(.54,.05,0,y)}
+ if(kind==="sock")for(const x of[-.27,.23]){flat([[-.14,.5],[.12,.5],[.12,-.14],[.34,-.3],[.26,-.5],[0,-.46],[-.14,-.26]],c,g,x);trim(.3,.12,x-.01,.44)}
+ if(kind==="hat"){flat([[-.44,-.34],[.44,-.34],[.4,.02],[.24,.26],[0,.34],[-.24,.26],[-.4,.02]],c,g);trim(.96,.18,0,-.34);ball(.13,"#ffffff",0,.42,0,g)}
+ if(kind==="scarf"){flat([[-.17,-.5],[.17,-.5],[.17,.5],[-.17,.5]],c,g);for(const y of[-.34,-.2,.2,.34])trim(.36,.07,0,y);for(let i=-2;i<=2;i++)box(.03,.14,.05,d,i*.07,-.57,0,g)}
+ return g}
+/* one of each kind, show() picks which is visible */
+function wardrobe(par,size){const root=group(0,0,0,par),all=KINDS.map(k=>{const g=garment(k,root);g.scale.setScalar(size);return g});return{root,show(i){all.forEach((g,n)=>g.visible=n===i%6)}}}
+/* stations */
+const signs=[];function sign(text,x,y,z,p=scene){const c=document.createElement("canvas");c.width=512;c.height=128;const g=c.getContext("2d");g.fillStyle="#fff";g.fillRect(0,0,512,128);g.fillStyle="#252a4a";g.font="800 62px Nunito,sans-serif";g.textAlign="center";g.textBaseline="middle";g.fillText(text,256,66);const s=new T.Sprite(new T.SpriteMaterial({map:new T.CanvasTexture(c)}));s.scale.set(2.8,.7,1);s.position.set(x,y,z);p.add(s);signs.push(s);return s}
+/* jointed people: hips, knees, shoulders and elbows are pivots that animate() swings */
+const FOLK=[],SKINS=["#c98d66","#e0a47e","#a86f4c","#f0c39b","#8a5a3c"],HAIR=["#2b1d16","#4a2d20","#111111","#8a5a2b","#b9b6b0"],LEGS=["#333a5c","#4a4a55","#5b4636","#2f5d7c"];
+function person(col,p=scene){const n=FOLK.length,skin=SKINS[n%5],hair=HAIR[(n*3)%5],leg=LEGS[(n*7)%4],g=group(0,0,0,p),body=group(0,0,0,g);
+ const limb=(r,len,c,par)=>cyl(r,r*.82,len,c,0,-len/2,0,par);
+ const legs=[-.14,.14].map(x=>{const hip=group(x,.9,0,body);limb(.12,.44,leg,hip);const knee=group(0,-.44,0,hip);ball(.1,leg,0,0,0,knee);limb(.1,.42,leg,knee);box(.18,.1,.32,"#2a211c",0,-.42,.07,knee);return{hip,knee}});
+ cyl(.25,.23,.16,leg,0,.93,0,body);cyl(.29,.23,.55,col,0,1.27,0,body).scale.z=.7;ball(.29,col,0,1.52,0,body).scale.set(1,.45,.7);
+ cyl(.08,.08,.12,skin,0,1.66,0,body);const head=group(0,1.88,0,body);ball(.22,skin,0,0,0,head);
+ mesh(new T.SphereGeometry(.235,16,10,0,6.2832,0,1.35),hair,0,.015,-.02,head).rotation.x=-.3;if(n%2)ball(.14,hair,0,-.06,-.17,head);
+ for(const x of[-.08,.08])ball(.028,"#222222",x,.01,.2,head);box(.09,.02,.02,"#8a3b3b",0,-.09,.2,head);ball(.035,skin,0,-.035,.22,head);
+ const arms=[-1,1].map(k=>{const sh=group(k*.34,1.5,0,body);ball(.1,col,0,0,0,sh);limb(.085,.32,col,sh);const el=group(0,-.32,0,sh);ball(.07,col,0,0,0,el);limb(.065,.3,skin,el);ball(.075,skin,0,-.33,0,el);return{sh,el,k}});
+ FOLK.push({g,body,head,legs,arms,x:0,z:0,ph:n*1.3,a:0});return g}
+function animate(dt){if(!(dt>0))return;for(const f of FOLK){const{x,z}=f.g.position,d=Math.hypot(x-f.x,z-f.z);f.x=x;f.z=z;
+  /* a: 0 standing, 1 walking. Big jumps are teleports, not steps */
+  const moving=d>.002&&d<1;f.a+=((moving?1:0)-f.a)*Math.min(1,dt*10);if(moving)f.ph+=d*3.5;
+  const a=f.a,carry=f.g.userData.carry,cheer=S.done&&!carry,idle=Math.sin(clock*1.6+f.ph);
+  f.legs.forEach((l,i)=>{const w=f.ph+i*Math.PI;l.hip.rotation.x=Math.sin(w)*.55*a;l.knee.rotation.x=Math.max(0,-Math.cos(w))*.95*a});
+  f.arms.forEach((m,i)=>{const w=f.ph+i*Math.PI;let up=-Math.sin(w)*.5*a+idle*.03,bend=-.12-.3*a,out=.09;
+   if(carry){up=-.35;bend=-1.25;out=.04}if(f.g.userData.work){up=-.6+Math.sin(clock*9+i*Math.PI)*.15;bend=-.9}if(cheer){up=-2.6+Math.sin(clock*8+i)*.3;out=.35;bend=-.2}
+   m.sh.rotation.set(up,0,m.k*out);m.el.rotation.x=bend});
+  f.body.position.y=Math.abs(Math.cos(f.ph))*.05*a-.02*a;f.body.rotation.x=.05*a;f.head.rotation.y=Math.sin(clock*.5+f.ph)*.35*(1-a)}}
+const ST=[{n:"Pull yarn",x:0,z:-21},{n:"Knit",x:0,z:-3},{n:"Sell",x:0,z:17}];
+{const g=group(0,0,-21);for(const s of[-1,1])box(.25,1.8,.25,"#7b553a",s,.9,0,g);const r=cyl(.55,.55,1.6,"#e8739f",0,1.4,0,g);r.rotation.z=1.57;sign("1. Pull yarn",0,2.8,0,g)}
+const strand=cyl(.07,.07,1,"#c4356f",0,1.4,0);strand.rotation.x=1.57;
+const tableYarn=[],tableNeedles=[],folded=[];
+const tableG=group(0,0,-3);{const g=tableG;box(2.4,.18,1.4,"#a46a3f",0,1,0,g);for(const a of[-1,1])for(const b of[-.5,.5])box(.14,1,.14,"#7b553a",a,.5,b,g);for(const[x,y,z]of[[.75,1.3,.2],[.35,1.3,.05],[.8,1.3,-.3],[.6,1.66,.02],[.3,1.3,-.38]])tableYarn.push(ball(.22,"#c4356f",x,y,z,g));for(const s of[-1,1]){const n=cyl(.02,.02,.8,"#ddd",-.1+s*.02,1.12,-.35,g);n.rotation.set(1.57,0,s*.6);tableNeedles.push(n)}
+ for(let i=0;i<8;i++){const w=wardrobe(g,.36),q=w.root;q.userData.w=w;q.rotation.x=-1.5708;q.position.set(-.96+(i%3)*.39,1.13,-.42+Math.floor(i/3)*.42);folded.push(q)}sign("2. Knit",0,2.9,-3)}
+const loom=group(0,0,-3),shuttle=box(.34,.08,.12,"#c4356f",0,1.09,.12,loom);loom.visible=false;
+{const W="#b5601f",D="#8f4715",b=(w,h,d,x,y,z,c=W)=>box(w,h,d,c,x,y,z,loom);
+ for(const x of[-.9,.9]){b(.18,1.15,.18,x,.575,.65);b(.18,1.15,.18,x,.575,-.65);b(.14,2.1,.14,x*.82,1.05,-.25);b(.14,.12,1.5,x,.3,0,D);b(.14,.12,1.5,x,.92,0,D)}
+ for(const z of[.65,-.65]){b(2,.14,.12,0,.2,z);b(1.9,.12,.12,0,1,z)}
+ b(1.9,.17,.17,0,2,-.25);for(const x of[-.45,.45])b(.07,.5,.04,x,1.72,-.14,"#c9ced8");
+ b(1.45,.08,.08,0,1.55,-.25,D);b(1.45,.08,.08,0,1.02,-.25,D);
+ for(let i=0;i<25;i++){const x=-.6+i*.05;b(.008,.55,.008,x,1.29,-.25,"#efe9dc");b(.008,.008,.95,x,1.07,.22,"#efe9dc");b(.008,.6,.008,x,.77,.72,"#efe9dc")}
+ const r=cyl(.13,.13,1.35,"#f4efe2",0,.46,.68,loom);r.rotation.z=1.5708}
+{const g=group(0,0,17);box(2.6,1,1.1,"#a46a3f",0,.5,0,g);for(const s of[-1.3,1.3])box(.14,2.8,.14,"#7b553a",s,1.4,0,g);for(let i=0;i<6;i++)box(.45,.15,1.6,i%2?"#fff":"#c4356f",-1.12+i*.45,2.8,0,g);sign("3. Sell",0,3.5,0,g)}
+/* walk-in rooms. d: which way the door faces on x */
+const ROOMS=[[19,-15,-1,"#f2c14e","My house"],[-21,-15,1,"#e8905a","Shop"]],WALLS=[];
+for(const[x,z,d,c,name]of ROOMS){for(const[a,b,w,l]of[[-4*d,0,.3,7],[0,-3.5,8,.3],[0,3.5,8,.3],[4*d,-2.35,.3,2.3],[4*d,2.35,.3,2.3]]){box(w,3.4,l,c,x+a,1.7,z+b);WALLS.push([x+a,z+b,w/2,l/2])}
+ box(8.3,.2,7.3,"#7a3d55",x,3.5,z);box(7.6,.05,6.6,"#c79a6b",x,.07,z);sign(name,x+4.6*d,3.9,z)}
+/* wardrobe in the house */
+box(.8,2.6,2.6,"#7b553a",22.4,1.3,-15);for(let i=0;i<4;i++){const g=garment(["shirt","sweater","pants","hat"][i],scene);g.position.set(21.9,1.6,-15.9+i*.6);g.rotation.y=-1.57;g.scale.setScalar(.5)}
+/* shop counter */
+box(.9,1,3,"#a46a3f",-23,.5,-15);const keeper=person("#d1495b");keeper.position.set(-24,0,-15);keeper.rotation.y=1.57;
+for(let i=0;i<64;i++){const a=i/64*6.2832,x=Math.cos(a)*30.3,z=Math.sin(a)*30.3;if(z<0&&Math.abs(x)<13.5)continue;box(.8,1.8,3.1,"#9a8f86",x,.9,z).rotation.y=-a}
+for(let z=-27;z>-84;z-=3)for(const s of[-13.7,13.7])box(.8,1.8,3.1,"#9a8f86",s,.9,z);
+for(let i=0;i<150;i++){const a=i*2.4,d=33+(i*7)%24,x=Math.cos(a)*d,z=Math.sin(a)*d;if(z<0&&Math.abs(x)<17)continue;if(i%4){cyl(.3,.4,1.6,"#7b553a",x,.8,z);cone(1.7,3.4,"#3f8a57",x,3.2,z)}else ball(1.3,"#77757d",x,.5,z)}
+/* the line at the selling table: slot 0 is being served */
+const slot=i=>[0,19+i*1.7],homeDoor=i=>{const h=HOMES[i%HOMES.length];return[h[0]*.84,h[1]*.84]};
+const people=["#5aa9e6","#d1495b","#2a9d78","#f4a300","#8e5bd1","#f28c52","#4a78c2","#c35a9a","#6a994e","#b5651d","#3d8b8b","#7d6b91"].map(c=>{const g=person(c),bag=group(0,1.2,.42,g);g.visible=false;return{g,bag,items:[],path:[]}});
+const queue=people.slice(0,5);queue.forEach((c,i)=>{c.g.visible=true;c.g.position.set(0,0,slot(i)[1]);c.g.rotation.y=Math.PI;c.path=[slot(i)]});
+let visits=0,autoT=0;
+const ready=()=>{const c=queue[0];return Math.hypot(c.g.position.x,c.g.position.z-slot(0)[1])<.05};
+/* put every bought piece in the buyer's arms: one, a pair side by side, or a stack two wide */
+function holdUp(c,kinds){const n=kinds.length,size=n<2?.6:n<3?.45:.34;
+ while(c.items.length<n)c.items.push(wardrobe(c.bag,1));
+ c.items.forEach((w,i)=>{w.root.visible=i<n;if(i>=n)return;w.show(kinds[i]);w.root.scale.setScalar(size);
+  w.root.position.set(n<2||(i===n-1&&n%2)?0:(i%2?1:-1)*size*.6,n<3?0:Math.floor(i/2)*size*.95-.15,i*.004)})}
+function nextCustomer(kinds){const c=queue.shift(),home=homeDoor(visits++),side=home[0]<0?-1:1;
+ /* the buyer holds up the purchase for a moment, steps out of line to their own side and walks home */
+ holdUp(c,kinds);c.wait=.4;c.speed=3.5;c.path=[[side*2.6,19],[side*6.6,home[1]],home];
+ /* everyone steps forward one after another, not all at once */
+ queue.forEach((p,i)=>{p.wait=.7+i*.25;p.speed=2.8;if(p.path.length>1)p.path[p.path.length-1]=slot(i);else p.path=[slot(i)]});
+ /* once the end of the line is free, a new person walks up from behind */
+ const idle=people.filter(p=>p!==c&&!queue.includes(p)),n=idle.find(p=>!p.g.visible)||idle[0];
+ people.push(...people.splice(people.indexOf(n),1));
+ n.g.visible=false;holdUp(n,[]);n.g.position.set(visits%2?4:-4,0,28.4);n.wait=1.8;n.speed=4;n.joining=true;n.path=[[0,27.4],slot(4)];queue.push(n)}
+function moveCustomers(dt){for(const c of people){const at=c.g.position,inLine=queue.includes(c);
+  if(c.wait>0){c.wait-=dt;if(c.wait>0)continue}
+  if(c.joining){c.joining=false;c.g.visible=true}
+  if(!c.g.visible)continue;let step=(c.speed||3)*dt;
+  while(c.path.length&&step>0){const[x,z]=c.path[0],d=Math.hypot(x-at.x,z-at.z);if(d>.01)c.face=Math.atan2(x-at.x,z-at.z);
+   if(d<=step){at.x=x;at.z=z;step-=d;c.path.shift()}else{at.x+=(x-at.x)/d*step;at.z+=(z-at.z)/d*step;step=0}}
+  if(!c.path.length){if(inLine)c.face=Math.PI;else c.g.visible=false}
+  {const t=c.face===undefined?Math.PI:c.face,turn=Math.atan2(Math.sin(t-c.g.rotation.y),Math.cos(t-c.g.rotation.y));c.g.rotation.y+=turn*Math.min(1,dt*10)}
+  c.g.userData.carry=c.items.some(w=>w.root.visible);
+  at.y=S.done?Math.abs(Math.sin(clock*5+at.x+at.z))*.25:0}}
+const arrow=group();const tip=cone(.45,.9,"#ffd21f",0,0,0,arrow,4);tip.rotation.x=Math.PI;tip.material=new T.MeshBasicMaterial({color:"#ffcc00"});
+/* hands: drawn in their own pass so the table and reel never cut through them */
+const hs=new T.Scene(),hc=new T.PerspectiveCamera(72,1,.05,20);R3.autoClear=false;
+hs.add(new T.HemisphereLight("#ffffff","#8a6a55",.75));{const l=new T.DirectionalLight("#fff4dc",.45);l.position.set(-1,2,1);hs.add(l)}
+const SKIN="#e0a47e",SLEEVE="#0f7c78";
+function seg(len,r,par){const c=cyl(r*.92,r,len,SKIN,0,0,-len/2,par);c.rotation.x=-Math.PI/2;ball(r,SKIN,0,0,0,par);ball(r*.92,SKIN,0,0,-len,par)}
+function makeHand(mirror){const side=group(0,0,0,hs);if(mirror)side.scale.x=-1;const h=group(0,0,0,side),joints=[],tips=[];
+ ball(1,SKIN,0,0,0,h).scale.set(.085,.047,.095);
+ for(const[x,l]of[[-.052,1.05],[.004,1.1],[.058,.9]]){const a=group(x,0,-.066,h);seg(.066*l,.028,a);const b=group(0,0,-.066*l,a);seg(.055*l,.026,b);joints.push(a);tips.push(b)}
+ const base=group(-.068,-.008,.025,h);base.rotation.y=.75;seg(.066,.032,base);const tip=group(0,0,-.066,base);seg(.05,.029,tip);
+ const tube=(a,b,len,z,col)=>{const c=cyl(a,b,len,col,0,0,z,h);c.rotation.x=-Math.PI/2};
+ tube(.058,.064,.13,.13,SKIN);tube(.08,.098,.34,.35,SLEEVE);tube(.09,.09,.04,.19,"#0b5f5c");
+ const needle=group(-.02,.01,-.09,h);needle.quaternion.setFromUnitVectors(new T.Vector3(0,1,0),new T.Vector3(-.82,-.38,-.42).normalize());
+ cyl(.009,.009,.42,"#e8e8ee",0,.07,0,needle);ball(.018,"#f2b134",0,-.14,0,needle);needle.visible=false;
+ return{h,joints,tips,base,tip,needle,cur:null}}
+const handR=makeHand(false),handL=makeHand(true);
+const hYarn=group(0,0,0,hs);ball(.115,"#c4356f",0,0,0,hYarn);for(let i=0;i<6;i++)mesh(new T.TorusGeometry(.117,.007,6,30),"#e8739f",0,0,0,hYarn).rotation.set(i*1.1,i*1.9,i*.6);
+const hGood=group(0,0,0,hs),held=wardrobe(hGood,.3),held2=wardrobe(hGood,.3);
+const tray=group(0,0,0,hs);box(.52,.03,.3,"#a46a3f",0,0,0,tray);for(const z of[-.15,.15])box(.54,.06,.025,"#7b553a",0,.01,z,tray);
+const trayItems=Array.from({length:8},(_,i)=>{const w=wardrobe(tray,.11),q=w.root;q.userData.w=w;q.rotation.x=-1.5708;q.position.set(-.18+(i%4)*.12,.035,i<4?-.07:.065);return q});
+const work=group(0,0,0,hs);ball(.065,"#c4356f",0,-.04,0,work);const making=wardrobe(work,.2);
+/* the pulled thread lives in the world: one end stays on the reel, the other follows your hands */
+const pulled=cyl(.012,.012,1,"#c4356f",0,0,0),REEL=new T.Vector3(0,1.4,-20.5),UPWARD=new T.Vector3(0,1,0);pulled.visible=false;
+function stretchThread(){if(!pulled.visible)return;cam.updateMatrixWorld();const end=cam.localToWorld(new T.Vector3(0,cam.aspect<.8?-.25:-.38,-.8)),dir=end.clone().sub(REEL);
+ pulled.scale.y=dir.length();pulled.position.copy(REEL).add(end).multiplyScalar(.5);pulled.quaternion.setFromUnitVectors(UPWARD,dir.normalize())}
+/* pose: x, y, z, pitch, yaw, roll, finger curl */
+function pose(hand,p,dt){if(!hand.cur)hand.cur=p.slice();const c=hand.cur,k=Math.min(1,dt*14);for(let i=0;i<7;i++)c[i]+=(p[i]-c[i])*k;
+ hand.h.position.set(c[0],c[1],c[2]);hand.h.rotation.set(c[3],c[4],c[5]);hand.joints.forEach((j,i)=>j.rotation.x=-c[6]*(1+i*.08));hand.tips.forEach(j=>j.rotation.x=-c[6]*.9);hand.base.rotation.x=-c[6]*.25;hand.tip.rotation.y=-c[6]*.45}
+function animateHands(dt,moving){
+ if(hc.aspect!==cam.aspect){hc.aspect=cam.aspect;hc.updateProjectionMatrix()}
+ const narrow=cam.aspect<.8,kx=narrow?Math.max(.55,cam.aspect*1.15):1,up=narrow?.17:.04,kind=job&&job.kind,q=job?Math.min(1,job.t/job.dur):0;
+ const trayOn=S.hand==="goods"&&!!S.o.tray,sway=moving?Math.sin(clock*11)*.018:Math.sin(clock*1.8)*.006;
+ for(const[hand,ph]of[[handR,0],[handL,Math.PI]]){let p;
+  if(kind==="pull"){const w=Math.sin(clock*9+ph);p=[.13,-.42+Math.max(0,Math.cos(clock*9+ph))*.05,-.86+w*.15,.2,.3,-1.3,w>0?1.3:.55]}
+  else if(kind==="knit"){const w=Math.sin(clock*12+ph);p=[.21+w*.012,-.4+w*.02,-.86,.25,.45,-.85,1.05]}
+  else if(trayOn)p=[.27,-.48,-.9,.1,.15,-2.75,.3];
+  else if(S.hand)p=[.19,-.44,-.95,.25,.4,-1.35,.6];
+  else p=[.43,-.45+sway*(ph?-1:1),-.93,.45,.3,-.75,.45];
+  if(kind==="serve"){const r=Math.sin(q*Math.PI);p[2]-=r*.4;p[1]+=r*.08}
+  if(kind==="drop"||kind==="take")p[1]-=Math.sin(q*Math.PI)*.12;
+  p[0]*=kx;p[1]+=up;pose(hand,p,dt);hand.needle.visible=kind==="knit"&&!S.o.loom}
+ const reach=kind==="serve"?Math.sin(q*Math.PI):0,size=1+Math.min(.45,Math.log10(1+S.hn)/14),dip=kind==="drop"?Math.sin(q*Math.PI)*.12:0;
+ hYarn.visible=S.hand==="yarn";hYarn.position.set(0,-.37+up+sway-dip,-.98);hYarn.scale.setScalar(size);
+ hGood.visible=S.hand==="goods"&&!trayOn;{const two=S.hn>1;held.show(carried(0));held2.show(carried(1));held2.root.visible=two;held.root.position.x=two?-.11:0;held2.root.position.x=.11;held.root.scale.setScalar(two?.75:1);held2.root.scale.setScalar(.75)}
+ trayItems.forEach((q,i)=>{q.visible=i<Math.ceil(S.hn);q.userData.w.show(carried(i))});hGood.position.set(0,-.36+up+sway+reach*.08,-.98-reach*.4);
+ tray.visible=trayOn;tray.position.set(0,-.4+up+sway+reach*.08,-.95-reach*.4);tray.scale.setScalar(Math.min(1,kx+.1));
+ work.visible=kind==="knit";making.show(S.made);making.root.scale.y=.2+.8*q;making.root.position.y=.14-.08*q;work.position.set(0,-.42+up+Math.sin(clock*12)*.008,-.92);
+ pulled.visible=kind==="pull"}
+/* things that appear with upgrades */
+const extras=[];const add=(n,g)=>{g.userData.need=n;extras.push(g);return g};
+const nani=add("auto",person("#8e5bd1"));
+const goats=[0,1,2,3].map(i=>{const g=group();box(1,.55,.55,"#f3efe6",0,.7,0,g);ball(.27,"#f3efe6",.65,1,0,g);for(const a of[-.35,.35])for(const b of[-.18,.18])box(.12,.45,.12,"#555",a,.22,b,g);box(.55,.25,.6,"#c4356f",0,1.08,0,g);return add(i<2?"reel":"cart",g)});
+const truck=add("truck",group());box(2.4,1.4,1.6,"#f4a300",0,1.2,0,truck);box(1,1,1.6,"#d1495b",1.75,1,0,truck);for(const a of[-.8,1.6])for(const b of[-.85,.85])ball(.35,"#222",a,.35,b,truck);
+const factory=add("motor",group(-44,0,8));box(8,5,7,"#8d93b5",0,2.5,0,factory);for(const s of[-2,2])cyl(.6,.7,5,"#666c8c",s,7,0,factory);for(let i=-3;i<4;i+=2)box(.1,1.2,1,"#ffe27a",4.05,2.5,i,factory);
+const crank=add("crank",group(-2.5,0,-3));box(1,1,1,"#666c8c",0,.5,0,crank);const wheel=mesh(new T.TorusGeometry(.45,.08,8,20),"#333",0,1.3,0,crank);
+const spiders=Array.from({length:9},(_,i)=>{const g=group();ball(.6,"#2b2f45",0,0,0,g);for(let k=0;k<8;k++){const l=box(1.8,.1,.1,"#2b2f45",0,0,0,g);l.rotation.set(0,k*.8,.3)}return add(i<3?"belt":"loader",g)});
+const cranes=[-1,1].map((s,i)=>{const g=group(s*20,0,-36);box(.8,22,.8,"#d98e04",0,11,0,g);box(14,.6,.6,"#d98e04",-s*6,22,0,g);const r=box(.1,8,.1,"#444",-s*12,18,0,g);ball(1.2,"#e8739f",-s*12,13,0,g);return add(i?"mega":"wheel",g)});
+const ships=[0,1,2].map(i=>{const g=group();const b=ball(2,"#f28c52",0,0,0,g);b.scale.set(2.2,1,1);box(2.4,.8,1.2,"#7a3d55",0,-2.3,0,g);return add(i?"twin":"drum",g)});
+/* trapped things */
+const SPOTS=[[-4,-23],[5,-18],[-10,-8],[10,-6],[-16,5],[15,10],[-11,22],[-10,8],[20,16],[8,8]];
+const finds=SPOTS.map(([x,z],i)=>{const g=group(x,0,z);g.visible=false;
+ if(i==0){const b=cyl(.3,.3,.1,"#f2b134",0,.06,0,g)}
+ if(i==1){ball(.45,"#5aa9e6",0,.45,0,g);const s=cyl(.08,.12,.6,"#5aa9e6",.55,.6,0,g);s.rotation.z=-.9}
+ if(i==2){for(const s of[-.6,.6])mesh(new T.TorusGeometry(.45,.06,8,20),"#252a4a",s,.5,0,g);box(1.2,.1,.1,"#d1495b",0,.8,0,g);box(.1,.6,.1,"#d1495b",0,.7,0,g)}
+ if(i==3){cyl(.05,.05,2.4,"#444",0,1.2,0,g);cone(1.3,.7,"#8e5bd1",0,2.5,0,g)}
+ if(i==4){box(1.8,.9,.9,"#fff",0,.55,0,g);ball(.45,"#fff",1.1,.9,0,g);ball(.3,"#333",-.3,.9,.35,g)}
+ if(i==5){box(2,1.2,.8,"#222",0,1,0,g);box(1.9,.1,.35,"#fff",0,.95,.55,g);for(const s of[-.8,.8])box(.15,.5,.15,"#222",s,.25,0,g)}
+ if(i==6)house(0,0,"#f2c14e",0,g);
+ if(i==7){box(5,2,2,"#f4a300",0,1.5,0,g);for(let k=-2;k<2;k++)box(.7,.7,2.05,"#cfefff",k*1.1+.4,1.9,0,g);for(const a of[-1.6,1.6])for(const b of[-1,1])ball(.45,"#222",a,.45,b,g)}
+ if(i==8){cyl(1,1.5,9,"#fff",0,4.5,0,g);for(const y of[3,6])cyl(1.3,1.35,1,"#d1495b",0,y,0,g);ball(.9,"#ffe27a",0,9.6,0,g)}
+ if(i==9){const p=cyl(1.4,1.4,.1,"#6b4a5e",0,.08,0,g);for(const[a,b]of[[-1.7,-1],[-.6,-2],[.6,-2],[1.7,-1]])cyl(.5,.5,.1,"#6b4a5e",a,.08,b,g)}
+ return g});
+const belt=add("belt",group());box(1,.12,16,"#555a70",-3,.55,-13,belt);const lumps=Array.from({length:9},()=>ball(.28,"#c4356f",-3,.85,0,belt));
+const zipG=add("zip",group());for(const z of[-3,17])box(.12,4.6,.12,"#666c8c",4,2.3,z,zipG);box(.05,.05,20,"#333",4,4.5,7,zipG);const parcels=[0,1,2].map(()=>box(.4,.4,.5,"#d9a066",4,4.2,0,zipG));
+const cars=["#2f86d6","#f4a300","#2a9d78"].map(c=>{const g=group();box(2,.8,3.6,c,0,.8,0,g);box(1.8,.7,1.8,"#cfefff",0,1.5,0,g);for(const a of[-1,1])for(const b of[-1.2,1.2])ball(.4,"#222",a,.4,b,g);return g});
+
+/* ---------- collisions ---------- */
+/* [x, z, half width, half depth, rounding, when it exists]. A circle is a box of size 0 with rounding. */
+const own=id=>()=>!!S.o[id],got=i=>()=>S.found>i;
+const SOLIDS=[...WALLS,...TOWNTREES.map(([x,z])=>[x,z,0,0,.32]),...[-22,-8,7,16].flatMap(z=>[[-8,z,0,0,.1],[8,z,0,0,.1]]),...HOMES.map(([x,z])=>[x,z,0,0,2.8]),
+ [0,-21,1.1,.55],[0,-3,1.2,.7,0,()=>!S.o.loom],[2.7,-3,1.2,.7,0,own("loom")],[0,-3,1,.75,0,own("loom")],[0,17,1.3,.55],[0,22.4,0,3.4,.4],[22.4,-15,.4,1.3],[-23,-15,.45,1.5],[-24,-15,0,0,.4],
+ [-2.5,-3,.5,.5,0,own("crank")],[0,-4.2,0,0,.4,own("auto")],[-3,-13,.5,8,0,own("belt")],[4,-3,.06,.06,0,own("zip")],[4,17,.06,.06,0,own("zip")],
+ [-4,-23,0,0,.3,got(0)],[5,-18,0,0,.55,got(1)],[-10,-8,1.1,.15,0,got(2)],[10,-6,0,0,.1,got(3)],[-15.8,5,1.2,.45,0,got(4)],[15,10,1,.45,0,got(5)],
+ [-11,22,2.5,2,0,got(6)],[-10,8,2.5,1.2,0,got(7)],[20,16,0,0,1.5,got(8)]];
+const inRoom=i=>Math.abs(me.x-ROOMS[i][0])<3.9&&Math.abs(me.z-ROOMS[i][1])<3.4;
+const atRobe=()=>Math.hypot(me.x-22,me.z+15)<2.4;
+/* stay inside the round town or on the road */
+function bounds(){const d=Math.hypot(me.x,me.z),R=29.4;if(d<=R||(Math.abs(me.x)<=12.8&&me.z<0&&me.z>=-78))return;
+ const a=[me.x*R/d,me.z*R/d],b=[Math.max(-12.8,Math.min(12.8,me.x)),Math.max(-78,Math.min(0,me.z))],far=q=>Math.hypot(q[0]-me.x,q[1]-me.z);[me.x,me.z]=far(a)<far(b)?a:b}
+const OUTFITS=[["teal","#0f7c78"],["red","#c0392b"],["blue","#2f62c9"],["purple","#7a4bb5"],["mustard","#d69a12"]];
+const wear=()=>M(SLEEVE).color.set(OUTFITS[(S.outfit||0)%5][1]);
+function collide(){const R=.4;for(const[x,z,hx,hz,round=0,on]of SOLIDS){if(on&&!on())continue;
+ const dx=me.x-x,dz=me.z-z,ex=dx-Math.max(-hx,Math.min(hx,dx)),ez=dz-Math.max(-hz,Math.min(hz,dz)),d=Math.hypot(ex,ez),min=R+round;
+ if(d>=min)continue;
+ if(d>1e-6){me.x+=ex/d*(min-d);me.z+=ez/d*(min-d)}
+ else if(hx+min-Math.abs(dx)<hz+min-Math.abs(dz))me.x=x+(dx<0?-1:1)*(hx+min);
+ else me.z=z+(dz<0?-1:1)*(hz+min)}}
+
+/* ---------- play ---------- */
+const me={x:19,z:-15},look={yaw:1.5708,pitch:.02},keys={},stick={x:0,y:0};
+const unpulled=()=>Math.max(0,TOTAL-S.used-S.bin-S.out-S.hn);
+const nearest=()=>ST.findIndex(s=>Math.hypot(me.x-s.x,me.z-s.z)<2.8);
+function stack(kind,m){S.pile=(S.pile||[]).concat(Array(Math.max(0,Math.min(8,Math.ceil(m)))).fill(kind%6)).slice(-8)}
+/* kind of the i-th piece being carried */
+const carried=i=>S.load&&S.load.length?S.load[i%S.load.length]:((S.ht-i)%6+6)%6;
+function sell(m){S.used+=m;S.money+=m}
+/* the station that needs you next, or -1 when everything runs itself */
+function target(){if(S.hand==="yarn")return 1;if(S.hand==="goods")return 2;
+ if(!P.zip&&S.out>0&&(S.out>=P.D||S.bin<.001||P.auto))return 1;if(!P.auto&&S.bin>=.001)return 1;
+ if(unpulled()>=.001&&(!P.belt||S.o.loader))return 0;if(!P.zip&&S.out>0)return 1;return -1}
+/* knitting lasts only while E, Space, the mouse button or Use is held down */
+let mouseHeld=false,actHeld=false,knitT=0;
+const holding=()=>!!(keys.KeyE||keys.Space||mouseHeld||actHeld);
+/* by hand or loom it is one piece at a time; the bigger machines still make a batch */
+const knitTime=()=>P.K<=2?P.tk/P.K:P.tk;
+const canKnit=()=>playing&&!S.done&&nearest()===1&&!S.hand&&!P.auto&&S.bin>=.001;
+function start(kind,dur,i){job={kind,dur,i,t:0};if(kind==="knit")job.t=job.from=Math.min(knitT,dur*.95);beep(330)}
+/* letting go keeps the half-made piece for later. A quick tap picks up finished goods instead */
+function release(){const tap=!job.chained&&job.t-job.from<.25;knitT=tap?job.from:job.t;job=null;if(tap&&!P.zip&&S.out>0)start("take",P.dump,1)}
+function act(){if(!playing||S.done)return;const i=nearest();
+ if(atRobe()){S.outfit=((S.outfit||0)+1)%5;wear();say(`You changed into your ${OUTFITS[S.outfit][0]} outfit.`);save();return}
+ if(inRoom(1)){shopShut=false;return}
+ if(job){if(job.kind!=="knit")job.t+=job.dur*.08;return}
+ if(i<0){const t=target();say(t<0?"Everything is running by itself. Buy upgrades from the shop.":`Walk to the sign "${t+1}. ${ST[t].n}" first.`);return}
+ if(i===0){if(S.hand==="goods")say("Your hands are full. Sell those first.");else if(S.hand==="yarn")say("Take this yarn to the knitting table.");else if(unpulled()<.001)say("No yarn left to pull.");else start("pull",P.tg,0)}
+ if(i===1){if(S.hand==="yarn")start("drop",P.dump,1);else if(S.hand==="goods")say("Take these to the stall.");
+   else if(!P.auto&&S.bin>=.001)start("knit",knitTime(),1);else if(!P.zip&&S.out>0)start("take",P.dump,1);else say("Nothing to knit yet. Bring yarn from the reel.")}
+ if(i===2){if(S.hand==="goods"){if(ready())start("serve",P.serve,2);else say("The next customer is stepping up.")}else say("Bring clothes here to sell them.")}}
+function done(k){
+ if(k==="pull"){S.hand="yarn";S.hn=Math.min(P.G,unpulled())}
+ if(k==="drop"){S.bin+=S.hn;S.hand=null;S.hn=0;}
+ if(k==="knit"){const m=Math.min(P.K<=2?1:P.K,S.bin);knitT=0;S.bin-=m;S.out+=m;stack(S.made,m);S.made++;if(holding()&&canKnit()){start("knit",knitTime(),1);job.chained=true}}
+ if(k==="take"){S.hand="goods";S.ht=Math.max(0,S.made-1);S.hn=Math.min(P.D,S.out);S.out-=S.hn;S.load=(S.pile||[]).splice(0,Math.min(8,Math.ceil(S.hn)));if(S.load.length)S.ht=S.load[0]}
+ if(k==="serve"){const m=S.hn;S.hand=null;S.hn=0;sell(m);nextCustomer(Array.from({length:Math.max(1,Math.min(8,Math.ceil(m)))},(_,i)=>carried(i)));say(m<=2?`Sold ${(m>1?[0,1]:[0]).map(i=>ART[KINDS[carried(i)]]).join(" and ")} for $${fmt(m)}.`:`Sold ${fmt(m)} m of clothes for $${fmt(m)}.`);beep(660,.15)}}
+function step(dt){if(S.done||!playing)return;if(S.used>0||S.hn>0)S.time+=dt;
+ if(job&&job.kind==="knit"&&!holding())release();
+ if(job){if(job.i!==nearest()){job=null}else{job.t+=dt;if(job.t>=job.dur){const k=job.kind;job=null;done(k)}}}
+ /* machines that work without you */
+ if(P.belt){const room=Math.max(0,P.bin-S.bin);S.bin+=Math.min(P.belt*dt,room,unpulled())}
+ if(P.auto){kp+=dt/P.tk;const cycles=Math.floor(kp);if(cycles){kp-=cycles;const m=Math.min(cycles*P.K,S.bin);S.bin-=m;S.out+=m;if(m>0){for(let j=Math.max(0,cycles-8);j<cycles;j++)stack(S.made+j,m/cycles);S.made+=cycles}}}
+ if(P.zip){const m=Math.min(P.zip*dt,S.out);S.out-=m;sell(m)}
+ while(S.n<FREE.length&&S.used>=FREE[S.n][0]-1e-6){say(`Free upgrade: ${FREE[S.n][1].toLowerCase()}.`);S.n++;P=params(S.o,S.n);beep(880,.2);save()}
+ while(S.found<FINDS.length&&S.used>=FINDS[S.found][1]){say(`A ${FINDS[S.found][0].toLowerCase()} came out of the yarn!`);S.found++;beep(980,.3)}
+ if(TOTAL-S.used<.5){S.used=TOTAL;S.done=true;job=null;S.hand=null;S.hn=0;save();finish()}}
+function buy(id){const it=shopList(S.o).find(x=>x.id===id);if(!it||S.money<it.price-1e-6)return;S.money-=it.price;S.o[id]=(S.o[id]||0)+1;P=params(S.o,S.n);say(`${it.name}: ${it.eff.toLowerCase()}.`);beep(700,.15);shopKey=null;save();hud()}
+function hud(){$("money").textContent="$"+fmt(S.money+1e-6);$("left").textContent=Math.ceil(TOTAL-S.used).toLocaleString("en-US");
+ $("inv").textContent=(S.hand?`In your hands: ${fmt(S.hn)} m of ${S.hand}`:"Your hands are empty");
+ $("rate").textContent=`Table: ${fmt(S.bin)} m yarn, ${fmt(S.out)} m knitted`;
+ $("found").textContent=`Free upgrades: ${S.n} of ${FREE.length}`+(S.n<FREE.length?`, next at ${fmt(FREE[S.n][0])} m`:"");
+ const t=target(),i=nearest();
+ $("goal").textContent=atRobe()?"Click to change clothes":inRoom(1)?"Welcome to the shop":S.done?"The town is free":job?{pull:"Pulling…",drop:"Unloading…",knit:`${S.o.loom?"Weaving":"Knitting"} ${ART[KINDS[S.made%6]]}…`,take:"Picking up…",serve:"Selling…"}[job.kind]:t<0?"The machines are doing everything":i===1&&canKnit()?(!P.zip&&S.out>0?"Hold E to knit · tap to pick up":"Hold E to knit"):i===t?["Click to pull yarn",S.hand?"Click to unload yarn":"Click to pick up goods","Click to sell"][t]:`Go to ${t+1}. ${ST[t].n}`;
+ $("cyc").style.width=job?Math.min(100,job.t/job.dur*100)+"%":"0";
+ $("chapter").innerHTML=`Your money: <b>$${fmt(S.money+1e-6)}</b> · ${Object.values(S.o).reduce((a,b)=>a+b,0)} of 69 bought`;
+ const key=JSON.stringify(S.o);if(key!==shopKey){shopKey=key;catalogue()}
+ for(const b of $("shop").querySelectorAll("button[data-price]"))b.disabled=S.money<+b.dataset.price-1e-6}
+/* every item in the game: owned, for sale, or locked with what it needs */
+function catalogue(){const name=id=>EQ.find(e=>e[0]===id)[1],box=$("shop");box.textContent="";
+ const head=t=>{const h=document.createElement("h3");h.textContent=t;box.appendChild(h)};
+ const card=(id,title,note,price,label,locked)=>{const el=document.createElement("div");el.className="up"+(locked?" locked":"");
+  el.innerHTML=`<span>${title}</span><small>${note}</small><button ${label?"disabled":`data-id="${id}" data-price="${price}"`}>${label||"$"+fmt(price)}</button>`;box.appendChild(el)};
+ head("Machines and equipment");
+ for(const[id,title,price,needs,eff]of EQ){const miss=needs.filter(x=>!S.o[x]);card(id,title,miss.length?`${eff}. Needs: ${miss.map(name).join(", ")} ($${fmt(price)})`:eff,price,S.o[id]?"Owned":miss.length?"Locked":"",miss.length>0)}
+ head("Improvements (4 levels each)");
+ for(const[id,title,needs,eff,costs]of AD){const l=S.o[id]||0,open=needs.some(x=>S.o[x]);card(id,`${title} (level ${l} of 4)`,open?eff:`${eff}. Needs: ${needs.map(name).join(" or ")}`,costs[Math.min(l,3)],l>=4?"Maxed":open?"":"Locked",!open)}}
+const FINDS=[["Lost button",40],["Teapot",600],["Bicycle",8e3],["Umbrella stand",1e5],["Sleepy cow",1e6],["Piano",1e7],["Whole house",5e7],["School bus",2e8],["Lighthouse",5e8],["Giant paw print",9.5e8]];
+function finish(){me.x=0;me.z=-10;look.yaw=0;look.pitch=.1;document.exitPointerLock&&document.exitPointerLock();const m=Math.floor(S.time/60);
+ $("endtext").textContent=`You unravelled all 1,000,000,000 metres in ${Math.floor(m/60)} h ${m%60} min. The road is open, cars are driving through and the whole town is celebrating you.`;$("end").hidden=false}
+S.found=S.found||0;
+let clock=0,hudT=0,saveT=0,prev=performance.now(),shown=null;
+function frame(now){const dt=Math.max(0,Math.min(.1,(now-prev)/1000));prev=now;clock+=dt;step(dt);
+ const w=$("game").clientWidth,h=$("game").clientHeight;if(shown!==w+"x"+h){shown=w+"x"+h;R3.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix()}
+ let f=(keys.KeyW?1:0)-(keys.KeyS?1:0)-stick.y,r=(keys.KeyD?1:0)-(keys.KeyA?1:0)+stick.x;
+ if(playing){look.yaw+=((keys.ArrowLeft?1:0)-(keys.ArrowRight?1:0))*2.2*dt;look.pitch=Math.max(-1.2,Math.min(1.2,look.pitch+((keys.ArrowUp?1:0)-(keys.ArrowDown?1:0))*1.6*dt))}
+ const len=Math.hypot(f,r);if(len>1){f/=len;r/=len}
+ if(playing){const v=(S.hand==="yarn"?P.vYarn:S.hand==="goods"?P.vGood:P.walk)*dt,s=Math.sin(look.yaw),c=Math.cos(look.yaw);me.x+=(-s*f+c*r)*v;me.z+=(-c*f-s*r)*v}
+ collide();bounds();
+ const frac=1-S.used/TOTAL;mr+=((frac>0?2+12.5*Math.sqrt(frac):.01)-mr)*Math.min(1,dt*3);mount.scale.setScalar(mr);mount.position.set(0,mr*.93,-42);mount.visible=!S.done;
+ if(!S.done){const dx=me.x,dz=me.z+42,d=Math.hypot(dx,dz)||1,min=mr+.6;if(d<min){me.x=dx/d*min;me.z=-42+dz/d*min}}
+ cam.position.set(me.x,1.75+(len>.1?Math.sin(clock*11)*.06:0),me.z);cam.rotation.set(look.pitch,look.yaw,0);
+ const from=-42+mr*.7,L=Math.max(.1,-21-from);strand.scale.y=L;strand.position.z=from+L/2;strand.visible=!S.done&&from<-21;
+ const wig=job?Math.sin(clock*14):0,knitting=job&&job.kind==="knit";animateHands(dt,len>.1&&playing);stretchThread();
+ const t=target();arrow.visible=t>=0&&!S.done&&!job;if(t>=0)arrow.position.set(ST[t].x,4.2+Math.sin(clock*4)*.25,ST[t].z);arrow.rotation.y=clock*2;arrow.scale.setScalar(Math.max(.3,Math.min(.8,Math.hypot(me.x-arrow.position.x,me.z-arrow.position.z)/12)));
+ {const w=new T.Vector3();for(const g of signs){g.getWorldPosition(w);const k=Math.max(.35,Math.min(1,Math.hypot(me.x-w.x,me.z-w.z)/9));g.scale.set(2.8*k,.7*k,1)}}
+ /* automatic deliveries keep the line moving too */
+ if(playing&&!S.done&&P.zip&&S.out>0&&(autoT+=dt)>2.5&&ready()){autoT=0;nextCustomer((S.pile&&S.pile.length?S.pile.slice(-2):[Math.max(0,S.made-1)%6]))}
+ moveCustomers(dt);nani.userData.work=!!S.o.auto;animate(dt);
+ {const n=S.bin<1?0:Math.min(5,1+Math.floor(Math.log10(S.bin)/1.3));tableYarn.forEach((b,i)=>b.visible=i<n);const k=Math.min(8,Math.ceil(S.out-.001)),pile=S.pile||[];folded.forEach((q,i)=>{q.visible=i<k;if(i<k)q.userData.w.show(i<pile.length?pile[i]:((S.made-1-i)%6+6)%6)});for(const q of tableNeedles)q.visible=!knitting}
+ /* the loom takes the centre spot and the table moves beside it */
+ loom.visible=!!S.o.loom;tableG.position.x=S.o.loom?2.7:0;shuttle.position.x=knitting?Math.sin(clock*7)*.55:-.55;if(S.o.loom)for(const q of tableNeedles)q.visible=false;
+ for(const e of extras)e.visible=!!S.o[e.userData.need];
+ nani.position.set(0,0,-4.2);nani.rotation.y=0;
+ goats.forEach((g,i)=>{const q=(clock*.12+i*.25)%1;g.position.set(6+i*.5,0,-20+q*36);g.rotation.y=-1.5708});
+ truck.position.set(-7,0,((clock*9)%46)-24);truck.rotation.y=-1.5708;wheel.rotation.z=knitting||S.o.auto?clock*5:0;
+ spiders.forEach((g,i)=>{const a=(i-4)*.28+Math.sin(clock*.4+i)*.15,b=.15+(i%3)*.3;g.position.set(Math.sin(a)*Math.cos(b)*mr,mount.position.y+Math.sin(b)*mr,-42+Math.cos(a)*Math.cos(b)*mr);if(S.done)g.visible=false});
+ ships.forEach((g,i)=>g.position.set(((clock*4+i*40)%120)-60,26+i*5,-15-i*8));
+ lumps.forEach((b,i)=>b.position.z=-21+((clock*4+i*1.8)%16));parcels.forEach((b,i)=>b.position.z=-3+((clock*4+i*7)%20));
+ finds.forEach((g,i)=>g.visible=i<S.found);
+ cars.forEach((c,i)=>{c.visible=S.done;c.position.set(i%2?3:-3,0,((i%2?1:-1)*clock*12+i*30)%90*(i%2?1:1));c.position.z=((c.position.z+90)%90)-80});
+ {const inShop=inRoom(1);if(!inShop)shopShut=false;const show=playing&&inShop&&!shopShut;if(show&&$("shopbox").hidden&&document.pointerLockElement)document.exitPointerLock();$("shopbox").hidden=!show}
+ R3.clear();R3.render(scene,cam);R3.clearDepth();R3.render(hs,hc);hudT+=dt;saveT+=dt;if(hudT>.1){hud();hudT=0}if(saveT>3){save();saveT=0}requestAnimationFrame(frame)}
+
+/* ---------- input ---------- */
+const view=$("view"),touch=matchMedia("(pointer:coarse)").matches;let drag=null;
+const mouseLook=()=>{if(document.pointerLockElement){document.exitPointerLock();return}const no=()=>say("Mouse look is not available here. Drag or use the arrow keys.");try{const q=view.requestPointerLock();q&&q.catch&&q.catch(no)}catch(e){no()}};
+$("mlook").onclick=mouseLook;
+document.addEventListener("pointerlockchange",()=>{drag=null;say(document.pointerLockElement?"Mouse look on. Press Esc to use the buttons.":"Mouse look off. Drag to look.")});
+view.addEventListener("pointerdown",e=>{if(document.pointerLockElement===view){mouseHeld=true;act();return}drag={id:e.pointerId,x:e.clientX,y:e.clientY,moved:0};if(e.pointerType==="mouse"&&e.button===0&&!job&&canKnit()){mouseHeld=true;drag.used=true;act()}try{view.setPointerCapture(e.pointerId)}catch(x){}});
+addEventListener("pointermove",e=>{let dx,dy;if(document.pointerLockElement===view){dx=e.movementX;dy=e.movementY}else if(drag&&e.pointerId===drag.id){dx=e.clientX-drag.x;dy=e.clientY-drag.y;drag.x=e.clientX;drag.y=e.clientY;drag.moved+=Math.abs(dx)+Math.abs(dy);dx*=1.8;dy*=1.8}else return;look.yaw-=dx*.0025;look.pitch=Math.max(-1.2,Math.min(1.2,look.pitch-dy*.0025))});
+addEventListener("pointerup",e=>{if(e.pointerType==="mouse")mouseHeld=false;if(drag&&e.pointerId===drag.id){if(e.pointerType==="mouse"&&drag.moved<12&&!drag.used)act();drag=null}});addEventListener("pointercancel",()=>{drag=null;mouseHeld=false});
+const st_=$("stick"),knob=st_.firstElementChild;let sid=null;
+function move(e){const b=st_.getBoundingClientRect();let x=(e.clientX-b.left-52)/40,y=(e.clientY-b.top-52)/40,l=Math.hypot(x,y);if(l>1){x/=l;y/=l}stick.x=x;stick.y=y;knob.style.transform=`translate(${x*30}px,${y*30}px)`}
+st_.onpointerdown=e=>{sid=e.pointerId;st_.setPointerCapture(sid);move(e)};st_.onpointermove=e=>{if(e.pointerId===sid)move(e)};
+st_.onpointerup=st_.onpointercancel=()=>{sid=null;stick.x=stick.y=0;knob.style.transform=""};
+$("act").onpointerdown=e=>{e.preventDefault();actHeld=true;try{$("act").setPointerCapture(e.pointerId)}catch(x){}act()};
+$("act").onpointerup=$("act").onpointercancel=$("act").onlostpointercapture=()=>{actHeld=false};
+addEventListener("keydown",e=>{if(e.ctrlKey||e.metaKey||e.altKey)return;keys[e.code]=true;if(e.code.startsWith("Arrow"))e.preventDefault();if(e.repeat)return;if(e.code==="KeyE"||e.code==="Space"){e.preventDefault();act()}if(e.code==="KeyV")mouseLook();});
+addEventListener("keyup",e=>keys[e.code]=false);addEventListener("blur",()=>{for(const k in keys)keys[k]=false;mouseHeld=actHeld=false});
+$("shut").onclick=()=>{shopShut=true};addEventListener("keydown",e=>{if(e.key==="Escape")shopShut=true});
+$("shop").onclick=e=>{const b=e.target.closest("button");if(b)buy(b.dataset.id)};
+$("snd").onclick=e=>{sound=!sound;e.target.textContent=sound?"Sound on":"Sound off";beep(600)};
+$("start").onclick=()=>{playing=true;$("intro").hidden=true;if(S.done)finish()};
+function restart(){S=fill();P=params(S.o,0);job=null;kp=0;knitT=0;shopKey=null;S.found=0;$("end").hidden=true;me.x=19;me.z=-15;look.yaw=1.5708;wear();look.pitch=.02;mr=14.5;save();hud();say("A fresh billion metres. Follow the yellow arrow.")}
+let armed=0;$("reset").onclick=e=>{if(Date.now()-armed<4000){armed=0;e.target.textContent="Restart";restart()}else{armed=Date.now();e.target.textContent="Tap again to erase";setTimeout(()=>e.target.textContent="Restart",4000)}};
+$("again").onclick=restart;$("close").onclick=()=>$("end").hidden=true;
+for(const b of document.querySelectorAll("button"))b.addEventListener("click",()=>b.blur());
+addEventListener("visibilitychange",()=>{save();prev=performance.now()});addEventListener("pagehide",save);
+wear();hud();requestAnimationFrame(frame);
+</script>
