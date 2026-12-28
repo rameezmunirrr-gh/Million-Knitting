@@ -3,13 +3,14 @@ const hs=new T.Scene(),hc=new T.PerspectiveCamera(72,1,.05,20);R3.autoClear=fals
 hs.add(new T.HemisphereLight("#ffffff","#8a6a55",.75));{const l=new T.DirectionalLight("#fff4dc",.45);l.position.set(-1,2,1);hs.add(l)}
 const SLEEVE="#0f7c78";
 const tex=src=>{const t=new T.TextureLoader().load(src);t.anisotropy=4;return t};
-const skinMat=new T.MeshPhongMaterial({map:tex(HANDMESH.skin),normalMap:tex(HANDMESH.bump),side:T.DoubleSide,shininess:12,specular:"#2a1d18"});
+/* part of the skin glows with its own texture, so shading cannot muddy it and the colour matches the supplied model */
+const skinMap=tex(HANDMESH.skin),skinMat=new T.MeshPhongMaterial({map:skinMap,emissiveMap:skinMap,color:"#999999",emissive:"#76767c",normalMap:tex(HANDMESH.bump),normalScale:new T.Vector2(.45,.45),side:T.DoubleSide,shininess:12,specular:"#2a1d18"});
 /* one hand's own copy of the mesh, so each can bend its fingers separately */
 function handMesh(){const{uv,index,pid}=HANDMESH,g=new T.BufferGeometry();g.setIndex(index);g.setAttribute("uv",new T.Float32BufferAttribute(uv,2));
  for(const n of["position","normal"])g.setAttribute(n,new T.BufferAttribute(new Float32Array(pid.length*3),3));
  const m=new T.Mesh(g,skinMat);m.frustumCulled=false;return m}
 /* how far the skin is pushed outwards to make fingers and arm chunkier, and how much wider and deeper the whole hand is */
-const PLUMP=.0046,GIRTH=1.45;
+const PLUMP=.0036,GIRTH=1.39;
 /* bends the fingers: every vertex turns about each joint it sits beyond, fingertip joint first */
 const V3=()=>new T.Vector3(),J=HANDMESH.joints.map(([pivots,axis])=>({p:pivots.map(q=>V3().fromArray(q)),a:V3().fromArray(axis)}));
 const bent=HANDMESH.rig.map(V3),norms=HANDMESH.rig.map(V3),tv=V3(),e1=V3(),e2=V3();
