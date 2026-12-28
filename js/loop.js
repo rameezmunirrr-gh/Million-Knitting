@@ -6,7 +6,8 @@ function frame(now){const dt=Math.max(0,Math.min(.1,(now-prev)/1000));prev=now;c
  const len=Math.hypot(f,r);if(len>1){f/=len;r/=len}
  if(playing){const v=(S.hand==="yarn"?P.vYarn:S.hand==="goods"?P.vGood:P.walk)*dt,s=Math.sin(look.yaw),c=Math.cos(look.yaw);me.x+=(-s*f+c*r)*v;me.z+=(-c*f-s*r)*v}
  collide();bounds();
- const frac=1-S.used/TOTAL;mr+=((frac>0?2+12.5*Math.sqrt(frac):.01)-mr)*Math.min(1,dt*3);mount.scale.setScalar(mr);mount.position.set(0,mr*.93,-42);mount.visible=!S.done;
+ /* the ball is only the yarn still on it, including the part of a pull already under way */
+ const frac=Math.max(0,unpulled()-(job&&job.kind==="pull"?(job.spun||0)*Math.min(P.G,unpulled()):0))/TOTAL;mr+=((frac>0?2+12.5*Math.sqrt(frac):.01)-mr)*Math.min(1,dt*3);mount.scale.setScalar(mr);mount.position.set(0,mr*.93,-42);mount.visible=!S.done;
  if(!S.done){const dx=me.x,dz=me.z+42,d=Math.hypot(dx,dz)||1,min=mr+.6;if(d<min){me.x=dx/d*min;me.z=-42+dz/d*min}}
  cam.position.set(me.x,1.75+(len>.1?Math.sin(clock*11)*.06:0),me.z);cam.rotation.set(look.pitch,look.yaw,0);
  /* one turn per circumference of yarn pulled, eased, and never faster than a turn every 2 s */
