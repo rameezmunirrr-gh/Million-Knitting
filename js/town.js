@@ -60,7 +60,10 @@ function garment(kind,par){const g=group(0,0,0,par),[c,d]=COL[kind],trim=(w,h,x,
  if(kind==="hat"){flat([[-.44,-.34],[.44,-.34],[.4,.02],[.24,.26],[0,.34],[-.24,.26],[-.4,.02]],c,g);trim(.96,.18,0,-.34);ball(.13,"#ffffff",0,.42,0,g)}
  if(kind==="scarf"){flat([[-.17,-.5],[.17,-.5],[.17,.5],[-.17,.5]],c,g);for(const y of[-.34,-.2,.2,.34])trim(.36,.07,0,y);for(let i=-2;i<=2;i++)box(.03,.14,.05,d,i*.07,-.57,0,g)}
  return g}
+/* piece code = kind + 6 x colour. Colour 0 is the pink of the huge yarn */
+const DYES=[["#e8739f","#c4356f"],["#4a90e2","#2b5fa8"],["#f4c430","#c99a10"],["#4caf6e","#2f7d4a"],["#9b6bd3","#6c42a3"]];
+function dye(g,k,c){g.traverse(m=>{if(!m.isMesh)return;if(m.userData.role===undefined)m.userData.role=m.material===M(COL[KINDS[k]][0])?0:m.material===M(COL[KINDS[k]][1])?1:-1;if(m.userData.role>=0)m.material=M(DYES[c][m.userData.role])})}
 /* one of each kind, show() picks which is visible */
-function wardrobe(par,size){const root=group(0,0,0,par),all=KINDS.map(k=>{const g=garment(k,root);g.scale.setScalar(size);return g});return{root,show(i){all.forEach((g,n)=>g.visible=n===i%6)}}}
+function wardrobe(par,size){const root=group(0,0,0,par),all=KINDS.map(k=>{const g=garment(k,root);g.scale.setScalar(size);return g});return{root,show(i){all.forEach((g,n)=>g.visible=n===i%6);dye(all[i%6],i%6,Math.floor(i/6)%5)}}}
 /* stations */
 const signs=[];function sign(text,x,y,z,p=scene){const c=document.createElement("canvas");c.width=512;c.height=128;const g=c.getContext("2d");g.fillStyle="#fff";g.fillRect(0,0,512,128);g.fillStyle="#252a4a";g.font="800 62px Nunito,sans-serif";g.textAlign="center";g.textBaseline="middle";g.fillText(text,256,66);const s=new T.Sprite(new T.SpriteMaterial({map:new T.CanvasTexture(c)}));s.scale.set(2.8,.7,1);s.position.set(x,y,z);p.add(s);signs.push(s);return s}

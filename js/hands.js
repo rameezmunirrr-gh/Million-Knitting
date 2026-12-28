@@ -41,23 +41,25 @@ function stretchThread(){if(!pulled.visible)return;cam.updateMatrixWorld();const
 /* pose: x, y, z, pitch, yaw, roll, finger curl */
 function pose(hand,p,dt){if(!hand.cur)hand.cur=p.slice();const c=hand.cur,k=Math.min(1,dt*14);for(let i=0;i<7;i++)c[i]+=(p[i]-c[i])*k;
  hand.h.position.set(c[0],c[1],c[2]);hand.h.rotation.set(c[3],c[4],c[5]);if(hand.bend===null||Math.abs(c[6]-hand.bend)>.004){hand.bend=c[6];curl(hand.skin,c[6])}}
+const hCloth=new T.Group();hs.add(hCloth);for(let i=0;i<4;i++)box(.3,.028,.2,i%2?"#e8739f":"#d9588a",0,i*.032,0,hCloth);
 function animateHands(dt,moving){
  if(hc.aspect!==cam.aspect){hc.aspect=cam.aspect;hc.updateProjectionMatrix()}
  const narrow=cam.aspect<.8,kx=narrow?Math.max(.55,cam.aspect*1.15):1,up=narrow?.17:.04,kind=job&&job.kind,q=job?Math.min(1,job.t/job.dur):0;
  const trayOn=S.hand==="goods"&&!!S.o.tray,sway=moving?Math.sin(clock*11)*.018:Math.sin(clock*1.8)*.006;
  for(const[hand,ph]of[[handR,0],[handL,Math.PI]]){let p;
   if(kind==="pull"){const w=Math.sin(clock*9+ph);p=[.13,-.42+Math.max(0,Math.cos(clock*9+ph))*.05,-.86+w*.15,.2,.3,-1.3,w>0?1.3:.55]}
-  else if(kind==="knit"){const w=Math.sin(clock*12+ph);p=[.21+w*.012,-.4+w*.02,-.86,.25,.45,-.85,1.05]}
+  else if(kind==="knit"||kind==="sew"){const w=Math.sin(clock*12+ph);p=[.21+w*.012,-.4+w*.02,-.86,.25,.45,-.85,1.05]}
   else if(trayOn)p=[.27,-.48,-.9,.1,.15,-2.75,.3];
   else if(S.hand)p=[.19,-.44,-.95,.25,.4,-1.35,.6];
   else p=[.43,-.45+sway*(ph?-1:1),-.93,.45,.3,-.75,.45];
   if(kind==="serve"){const r=Math.sin(q*Math.PI);p[2]-=r*.4;p[1]+=r*.08}
   if(kind==="drop"||kind==="take")p[1]-=Math.sin(q*Math.PI)*.12;
-  p[0]*=kx;p[1]+=up;pose(hand,p,dt);hand.needle.visible=kind==="knit"&&!S.o.loom}
+  p[0]*=kx;p[1]+=up;pose(hand,p,dt);hand.needle.visible=(kind==="knit"&&!S.o.loom)||(kind==="sew"&&!S.o.sew)}
+ hCloth.visible=S.hand==="cloth"||kind==="knit";hCloth.position.set(0,-.42+up+sway,-.95);hCloth.scale.y=kind==="knit"?.2+.8*q:1;
  const reach=kind==="serve"?Math.sin(q*Math.PI):0,size=1+Math.min(.45,Math.log10(1+S.hn)/14),dip=kind==="drop"?Math.sin(q*Math.PI)*.12:0;
  hYarn.visible=S.hand==="yarn";hYarn.position.set(0,-.37+up+sway-dip,-.98);hYarn.scale.setScalar(size);
  hGood.visible=S.hand==="goods"&&!trayOn;{const two=S.hn>1;held.show(carried(0));held2.show(carried(1));held2.root.visible=two;held.root.position.x=two?-.11:0;held2.root.position.x=.11;held.root.scale.setScalar(two?.75:1);held2.root.scale.setScalar(.75)}
  trayItems.forEach((q,i)=>{q.visible=i<Math.ceil(S.hn);q.userData.w.show(carried(i))});hGood.position.set(0,-.36+up+sway+reach*.08,-.98-reach*.4);
  tray.visible=trayOn;tray.position.set(0,-.4+up+sway+reach*.08,-.95-reach*.4);tray.scale.setScalar(Math.min(1,kx+.1));
- work.visible=kind==="knit";making.show(S.made);making.root.scale.y=.2+.8*q;making.root.position.y=.14-.08*q;work.position.set(0,-.42+up+Math.sin(clock*12)*.008,-.92);
+ work.visible=kind==="sew";making.show(dyed(S.sn));making.root.scale.y=.2+.8*q;making.root.position.y=.14-.08*q;work.position.set(0,-.42+up+Math.sin(clock*12)*.008,-.92);
  pulled.visible=kind==="pull"}

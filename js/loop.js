@@ -4,7 +4,7 @@ function frame(now){const dt=Math.max(0,Math.min(.1,(now-prev)/1000));prev=now;c
  let f=(keys.KeyW?1:0)-(keys.KeyS?1:0)-stick.y,r=(keys.KeyD?1:0)-(keys.KeyA?1:0)+stick.x;
  if(playing){look.yaw+=((keys.ArrowLeft?1:0)-(keys.ArrowRight?1:0))*2.2*dt;look.pitch=Math.max(-1.2,Math.min(1.2,look.pitch+((keys.ArrowUp?1:0)-(keys.ArrowDown?1:0))*1.6*dt))}
  const len=Math.hypot(f,r);if(len>1){f/=len;r/=len}
- if(playing){const v=(S.hand==="yarn"?P.vYarn:S.hand==="goods"?P.vGood:P.walk)*dt,s=Math.sin(look.yaw),c=Math.cos(look.yaw);me.x+=(-s*f+c*r)*v;me.z+=(-c*f-s*r)*v}
+ if(playing){const v=(S.hand==="yarn"?P.vYarn:S.hand==="goods"||S.hand==="cloth"?P.vGood:P.walk)*dt,s=Math.sin(look.yaw),c=Math.cos(look.yaw);me.x+=(-s*f+c*r)*v;me.z+=(-c*f-s*r)*v}
  collide();bounds();
  /* the ball is only the yarn still on it, including the part of a pull already under way */
  const frac=Math.max(0,unpulled()-(job&&job.kind==="pull"?(job.spun||0)*Math.min(P.G,unpulled()):0))/TOTAL;mr+=((frac>0?2+12.5*Math.sqrt(frac):.01)-mr)*Math.min(1,dt*3);mount.scale.setScalar(mr);mount.position.set(0,mr*.93,-42);mount.visible=!S.done;
@@ -19,9 +19,10 @@ function frame(now){const dt=Math.max(0,Math.min(.1,(now-prev)/1000));prev=now;c
  const t=target();arrow.visible=t>=0&&!S.done&&!job;if(t>=0)arrow.position.set(ST[t].x,4.2+Math.sin(clock*4)*.25,ST[t].z);arrow.rotation.y=clock*2;arrow.scale.setScalar(Math.max(.3,Math.min(.8,Math.hypot(me.x-arrow.position.x,me.z-arrow.position.z)/12)));
  {const w=new T.Vector3();for(const g of signs){g.getWorldPosition(w);const k=Math.max(.35,Math.min(1,Math.hypot(me.x-w.x,me.z-w.z)/9));g.scale.set(2.8*k,.7*k,1)}}
  /* automatic deliveries keep the line moving too */
- if(playing&&!S.done&&P.zip&&S.out>0&&(autoT+=dt)>2.5&&ready()){autoT=0;nextCustomer((S.pile&&S.pile.length?S.pile.slice(-2):[Math.max(0,S.made-1)%6]))}
+ if(playing&&!S.done&&P.zip&&S.out>0&&(autoT+=dt)>2.5&&ready()){autoT=0;nextCustomer((S.pile&&S.pile.length?S.pile.slice(-2):[0]))}
  moveCustomers(dt);nani.userData.work=!!S.o.auto;animate(dt);
- {const n=S.bin<1?0:Math.min(5,1+Math.floor(Math.log10(S.bin)/1.3));tableYarn.forEach((b,i)=>b.visible=i<n);const k=Math.min(8,Math.ceil(S.out-.001)),pile=S.pile||[];folded.forEach((q,i)=>{q.visible=i<k;if(i<k)q.userData.w.show(i<pile.length?pile[i]:((S.made-1-i)%6+6)%6)});for(const q of tableNeedles)q.visible=!knitting}
+ {const n=S.bin<1?0:Math.min(5,1+Math.floor(Math.log10(S.bin)/1.3));tableYarn.forEach((b,i)=>b.visible=i<n);folded.forEach((q,i)=>q.visible=i<Math.ceil(S.out-.001));const k=Math.min(8,Math.ceil(S.sewn-.001)),pile=S.pile||[];sewn.forEach((q,i)=>{q.visible=i<k;if(i<k)q.userData.w.show(pile.length?pile[i%pile.length]:0)});for(const q of tableNeedles)q.visible=!knitting}
+ sewNeedle.position.y=1.42+(job&&job.kind==="sew"||S.o.tailor&&S.cloth>=.001?Math.abs(Math.sin(clock*18))*.1:0);tailor.userData.work=S.cloth>=.001;
  /* the loom takes the centre spot and the table moves beside it */
  loom.visible=!!S.o.loom;tableG.position.x=S.o.loom?2.7:0;shuttle.position.x=knitting?Math.sin(clock*7)*.55:-.55;if(S.o.loom)for(const q of tableNeedles)q.visible=false;
  for(const e of extras)e.visible=!S.done&&!!S.o[e.userData.need];
