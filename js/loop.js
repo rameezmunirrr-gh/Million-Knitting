@@ -23,6 +23,7 @@ function frame(now){const dt=Math.max(0,Math.min(.1,(now-prev)/1000));prev=now;c
  nani.position.set(0,0,-4.2);nani.rotation.y=0;
  goats.forEach((g,i)=>{const q=(clock*.12+i*.25)%1;g.position.set(6+i*.5,0,-20+q*36);g.rotation.y=-1.5708});
  truck.position.set(-7,0,((clock*9)%46)-24);truck.rotation.y=-1.5708;wheel.rotation.z=knitting||S.o.auto?clock*5:0;
+  {const on=knitting||S.o.auto,q=on?Math.sin(clock*6):0;circHead.rotation.y=on?clock*4:0;beater.rotation.z=q*.3;treadles.forEach((p,i)=>p.rotation.z=(i?-q:q)*.14)}
  spiders.forEach((g,i)=>{const a=(i-4)*.28+Math.sin(clock*.4+i)*.15,b=.15+(i%3)*.3;g.position.set(Math.sin(a)*Math.cos(b)*mr,mount.position.y+Math.sin(b)*mr,-42+Math.cos(a)*Math.cos(b)*mr);if(S.done)g.visible=false});
  ships.forEach((g,i)=>g.position.set(((clock*4+i*40)%120)-60,26+i*5,-15-i*8));
  lumps.forEach((b,i)=>b.position.z=-21+((clock*4+i*1.8)%16));parcels.forEach((b,i)=>b.position.z=-3+((clock*4+i*7)%20));
