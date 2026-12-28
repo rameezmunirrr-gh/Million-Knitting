@@ -13,6 +13,8 @@ Yarn falls from the sky and blocks the road, so nobody can drive in or out. The 
 W A S D walk. Arrow keys, drag or mouse look (V) turn the head. E, Space or click to work; hold to knit; tap to pick up goods. Touch: left circle walks, drag looks, Use works.
 
 ## Done
+- Four stations: pull, loom (cloth), sew, sell. Sewing is by hand, then a sewing machine ($30), then a hired tailor ($500). Zipline and truck carry cloth to sewing and clothes to buyers.
+- Four dyes (pots beside the loom) colour new clothes; each adds 5% to prices.
 - All 21 machines and equipment appear as objects once bought (goat, spider, ship, crane and factory stand-ins removed). Improvements are stats only.
 - The ball shrinks as yarn is pulled, not when it is sold.
 - The yarn ball is wound from thin strands and turns by the metres pulled (one turn per circumference, at most one every 2 s), by hand or belt.
