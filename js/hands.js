@@ -1,11 +1,12 @@
 /* hands: drawn in their own pass so the table and reel never cut through them */
 const hs=new T.Scene(),hc=new T.PerspectiveCamera(72,1,.05,20);R3.autoClear=false;
 hs.add(new T.HemisphereLight("#ffffff","#8a6a55",.75));{const l=new T.DirectionalLight("#fff4dc",.45);l.position.set(-1,2,1);hs.add(l)}
-const SKIN="#e0a47e",SLEEVE="#0f7c78";
+const SKIN="#e0a47e",SLEEVE="#0f7c78",NAIL="#f3c4ae";
 function seg(len,r,par){const c=cyl(r*.92,r,len,SKIN,0,0,-len/2,par);c.rotation.x=-Math.PI/2;ball(r,SKIN,0,0,0,par);ball(r*.92,SKIN,0,0,-len,par)}
 function makeHand(mirror){const side=group(0,0,0,hs);if(mirror)side.scale.x=-1;const h=group(0,0,0,side),joints=[],tips=[];
  ball(1,SKIN,0,0,0,h).scale.set(.085,.047,.095);
- for(const[x,l]of[[-.052,1.05],[.004,1.1],[.058,.9]]){const a=group(x,0,-.066,h);seg(.066*l,.028,a);const b=group(0,0,-.066*l,a);seg(.055*l,.026,b);joints.push(a);tips.push(b)}
+ for(const[x,l]of[[-.059,.98],[-.02,1.1],[.02,1.05],[.058,.83]]){const a=group(x,0,-.066,h);seg(.066*l,.022,a);const b=group(0,0,-.066*l,a);seg(.055*l,.02,b);joints.push(a);tips.push(b);
+  ball(.012,NAIL,0,.0155,-.043*l,b).scale.set(1,.4,1.5)}
  const base=group(-.068,-.008,.025,h);base.rotation.y=.75;seg(.066,.032,base);const tip=group(0,0,-.066,base);seg(.05,.029,tip);
  const tube=(a,b,len,z,col)=>{const c=cyl(a,b,len,col,0,0,z,h);c.rotation.x=-Math.PI/2};
  tube(.058,.064,.13,.13,SKIN);tube(.08,.098,.34,.35,SLEEVE);tube(.09,.09,.04,.19,"#0b5f5c");
