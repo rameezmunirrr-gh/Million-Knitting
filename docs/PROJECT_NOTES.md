@@ -31,7 +31,7 @@ W A S D walk. Arrow keys, drag or mouse look (V) turn the head. E, Space or clic
 
 ## To do
 - [ ] Intro video. On hold, because the look of the town, people and animation may still change.
-- [ ] Visual stages for bigger upgrades (waiting for the owner's ideas). Circular and pedal knitters have no model yet.
+- [ ] Visual stages for bigger upgrades (waiting for the owner's ideas). Circular and pedal knitters now have models (left of the table); check them by eye.
 - [ ] Optional: realistic animated character models (.glb).
 - [ ] Check by eye and on a phone: walking animation, loose clothes, hands, queue, touch hold-to-knit, catalogue layout, frame rate.
 
