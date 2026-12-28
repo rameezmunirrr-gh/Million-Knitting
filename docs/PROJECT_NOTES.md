@@ -24,11 +24,16 @@ W A S D walk. Arrow keys, drag or mouse look (V) turn the head. E, Space or clic
 - Goats and the truck block the player.
 - Touch screens show "Tap Use" prompts in place of "Click" and "E".
 
+## Hand tuning
+- Thickness: `PLUMP` (how chunky the fingers are) and `GIRTH` (overall width and depth) in `js/hands.js`.
+- Colour and shading: `skinMat` in `js/hands.js`.
+- The skin texture in `js/hand-model.js` has its blotches evened out, and the mesh was turned right side out with the nail openings closed. The converter script and the original model are not in the repository, so converting the model again would lose these fixes.
+
 ## To do
 - [ ] Intro video. On hold, because the look of the town, people and animation may still change.
 - [ ] Visual stages for bigger upgrades (waiting for the owner's ideas). Circular and pedal knitters have no model yet.
 - [ ] Optional: realistic animated character models (.glb).
-- [ ] Check by eye and on a phone: walking animation, queue, touch hold-to-knit, catalogue layout.
+- [ ] Check by eye and on a phone: walking animation, loose clothes, hands, queue, touch hold-to-knit, catalogue layout, frame rate.
 
 ## Code guide
 `index.html` is the page (HUD and menus), styled by `css/style.css`. The scripts in `js/` share one global scope and load in this order, so keep it:
