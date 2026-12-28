@@ -8,6 +8,8 @@ const skinMat=new T.MeshPhongMaterial({map:tex(HANDMESH.skin),normalMap:tex(HAND
 function handMesh(){const{uv,index,pid}=HANDMESH,g=new T.BufferGeometry();g.setIndex(index);g.setAttribute("uv",new T.Float32BufferAttribute(uv,2));
  for(const n of["position","normal"])g.setAttribute(n,new T.BufferAttribute(new Float32Array(pid.length*3),3));
  const m=new T.Mesh(g,skinMat);m.frustumCulled=false;return m}
+/* how far the skin is pushed outwards to make fingers and arm chunkier, and how much wider and deeper the whole hand is */
+const PLUMP=.0046,GIRTH=1.45;
 /* bends the fingers: every vertex turns about each joint it sits beyond, fingertip joint first */
 const V3=()=>new T.Vector3(),J=HANDMESH.joints.map(([pivots,axis])=>({p:pivots.map(q=>V3().fromArray(q)),a:V3().fromArray(axis)}));
 const bent=HANDMESH.rig.map(V3),norms=HANDMESH.rig.map(V3),tv=V3(),e1=V3(),e2=V3();
@@ -18,10 +20,10 @@ function curl(mesh,c){const{pos,rig,pid,index}=HANDMESH;
  for(const n of norms)n.set(0,0,0);
  for(let i=0;i<index.length;i+=3){const a=pid[index[i]],b=pid[index[i+1]],d=pid[index[i+2]];e1.subVectors(bent[b],bent[a]);e2.subVectors(bent[d],bent[a]);e1.cross(e2);norms[a].add(e1);norms[b].add(e1);norms[d].add(e1)}
  for(const n of norms)n.normalize();
- const P=mesh.geometry.attributes.position,N=mesh.geometry.attributes.normal;pid.forEach((v,i)=>{const p=bent[v],n=norms[v];P.setXYZ(i,p.x,p.y,p.z);N.setXYZ(i,n.x,n.y,n.z)});P.needsUpdate=N.needsUpdate=true}
-function makeHand(mirror){const side=group(0,0,0,hs);if(mirror)side.scale.x=-1;const h=group(0,0,0,side),skin=handMesh();h.add(skin);
+ const P=mesh.geometry.attributes.position,N=mesh.geometry.attributes.normal;pid.forEach((v,i)=>{const p=bent[v],n=norms[v];P.setXYZ(i,p.x+n.x*PLUMP,p.y+n.y*PLUMP,p.z+n.z*PLUMP);N.setXYZ(i,n.x,n.y,n.z)});P.needsUpdate=N.needsUpdate=true}
+function makeHand(mirror){const side=group(0,0,0,hs);if(mirror)side.scale.x=-1;const h=group(0,0,0,side),skin=handMesh();skin.scale.set(GIRTH,GIRTH,1.18);h.add(skin);
  const tube=(a,b,len,z,col)=>{const c=cyl(a,b,len,col,0,0,z,h);c.rotation.x=-Math.PI/2};
- tube(.08,.098,.34,.35,SLEEVE);tube(.09,.09,.04,.19,"#0b5f5c");
+ tube(.07,.09,.34,.37,SLEEVE);tube(.078,.078,.04,.21,"#0b5f5c");
  const needle=group(-.02,.01,-.09,h);needle.quaternion.setFromUnitVectors(new T.Vector3(0,1,0),new T.Vector3(-.82,-.38,-.42).normalize());
  cyl(.009,.009,.42,"#e8e8ee",0,.07,0,needle);ball(.018,"#f2b134",0,-.14,0,needle);needle.visible=false;
  return{h,skin,needle,cur:null,bend:null}}
