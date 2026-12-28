@@ -1,4 +1,6 @@
 let spinTo=0,spin=0,clock=0,hudT=0,saveT=0,prev=performance.now(),shown=null;
+/* only the machine doing the knitting moves */
+const run=id=>P.mach===id&&(!!job&&job.kind==="knit"||!!S.o.auto&&S.bin>=.001);
 function frame(now){const dt=Math.max(0,Math.min(.1,(now-prev)/1000));prev=now;clock+=dt;step(dt);
  const w=$("game").clientWidth,h=$("game").clientHeight;if(shown!==w+"x"+h){shown=w+"x"+h;R3.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix()}
  let f=(keys.KeyW?1:0)-(keys.KeyS?1:0)-stick.y,r=(keys.KeyD?1:0)-(keys.KeyA?1:0)+stick.x;
@@ -20,17 +22,16 @@ function frame(now){const dt=Math.max(0,Math.min(.1,(now-prev)/1000));prev=now;c
  {const w=new T.Vector3();for(const g of signs){g.getWorldPosition(w);const k=Math.max(.35,Math.min(1,Math.hypot(me.x-w.x,me.z-w.z)/9));g.scale.set(2.8*k,.7*k,1)}}
  /* automatic deliveries keep the line moving too */
  if(playing&&!S.done&&P.zip&&S.out>0&&(autoT+=dt)>2.5&&ready()){autoT=0;nextCustomer((S.pile&&S.pile.length?S.pile.slice(-2):[0]))}
- moveCustomers(dt);nani.userData.work=!!S.o.auto;animate(dt);
+ moveCustomers(dt);animate(dt);
  {const n=S.bin<1?0:Math.min(5,1+Math.floor(Math.log10(S.bin)/1.3));tableYarn.forEach((b,i)=>b.visible=i<n);folded.forEach((q,i)=>q.visible=i<Math.ceil(S.out-.001));const k=Math.min(8,Math.ceil(S.sewn-.001)),pile=S.pile||[];sewn.forEach((q,i)=>{q.visible=i<k;if(i<k)q.userData.w.show(pile.length?pile[i%pile.length]:0)});for(const q of tableNeedles)q.visible=!knitting}
  sewNeedle.position.y=1.42+(job&&job.kind==="sew"||S.o.tailor&&S.cloth>=.001?Math.abs(Math.sin(clock*18))*.1:0);tailor.userData.work=S.cloth>=.001;
  /* the loom takes the centre spot and the table moves beside it */
- loom.visible=!!S.o.loom;tableG.position.x=S.o.loom?2.7:0;shuttle.position.x=knitting?Math.sin(clock*7)*.55:-.55;if(S.o.loom)for(const q of tableNeedles)q.visible=false;
- for(const e of extras)e.visible=!S.done&&!!S.o[e.userData.need];
-  {const busy=n=>knitting||!!S.o.auto||((n==="reel"||n==="wheel")&&!!job&&job.kind==="pull");for(const r of spun)if(busy(r.userData.by))r.rotation.x+=dt*(r.userData.by==="wheel"?1.5:4);
-   for(const a of bobbing)a.rotation.z=Math.sin(clock*1.5)*.18;bars.forEach(b=>b.position.y=b.userData.y+(busy()?Math.sin(clock*4)*.35:0))}
- nani.position.set(0,0,-4.2);nani.rotation.y=0;
- truck.position.set(-7,0,((clock*9)%46)-24);truck.rotation.y=-1.5708;wheel.rotation.z=knitting||S.o.auto?clock*5:0;
-  {const on=knitting||S.o.auto,q=on?Math.sin(clock*6):0;circHead.rotation.y=on?clock*4:0;beater.rotation.z=q*.3;treadles.forEach((p,i)=>p.rotation.z=(i?-q:q)*.14)}
+ loom.visible=!!S.o.loom;tableG.position.x=S.o.loom?2.7:0;shuttle.position.x=run("loom")?Math.sin(clock*7)*.55:-.55;if(S.o.loom)for(const q of tableNeedles)q.visible=false;
+ for(const e of extras)e.visible=!S.done&&!!S.o[e.userData.need];moveGear();
+  {const pulling=!!job&&job.kind==="pull",busy=n=>n==="reel"||n==="wheel"?pulling:n==="auto"?!!S.o.auto&&S.bin>=.001:n==="twin"?run("mega"):run(n);for(const r of spun)if(busy(r.userData.by))r.rotation.x+=dt*(r.userData.by==="wheel"?1.5:4);
+   for(const a of bobbing)a.rotation.z=Math.sin(clock*1.5)*.18;bars.forEach(b=>b.position.y=b.userData.y+(run("mega")?Math.sin(clock*4)*.35:0))}
+ truck.position.set(-7,0,((clock*9)%46)-24);truck.rotation.y=-1.5708;wheel.rotation.z=run("crank")?clock*5:0;
+  {const q=run("pedal")?Math.sin(clock*6):0;circHead.rotation.y=run("circ")?clock*4:0;beater.rotation.z=q*.3;treadles.forEach((p,i)=>p.rotation.z=(i?-q:q)*.14)}
  lumps.forEach((b,i)=>b.position.z=-21+((clock*4+i*1.8)%16));parcels.forEach((b,i)=>b.position.z=-3+((clock*4+i*7)%20));
  finds.forEach((g,i)=>g.visible=i<S.found);
  cars.forEach((c,i)=>{c.visible=S.done;c.position.set(i%2?3:-3,0,((i%2?1:-1)*clock*12+i*30)%90*(i%2?1:1));c.position.z=((c.position.z+90)%90)-80});

@@ -11,10 +11,10 @@ function params(o,n){const h=id=>!!o[id],L=id=>o[id]||0,m=i=>n>=i;
  let veh=(1+.15*L("lgears"))*(m(22)?1.25:1);
  if(h("loader")){G=24000*(1+.25*L("claws"));tg=3/veh}if(h("wheel")){G=1e6*(1+.25*L("claws"));tg=3.3/(1+.2*L("gears"))}tg/=1+.2*L("pull");
  const ks=1+.2*L("gears"),early=m(3)?1.15:1,big=(m(34)?1.25:1)*(m(38)?1.1:1)*(m(39)?1.1:1);
- const list=[[1,3.5/1]];if(h("needles"))list.push([1,2.05/early]);if(h("loom"))list.push([1,1.08/early]);if(h("crank"))list.push([m(5)?16:m(4)?12:8,.74]);if(h("circ"))list.push([m(8)?64:32,1.76]);if(h("pedal"))list.push([m(14)?512:m(11)?256:160,1.4]);
- if(h("motor")){let k=m(32)?350000:m(30)?300000:m(23)?8192:1024;list.push([k*big,1.52/(m(18)?1.15:1)])}
- if(h("drum"))list.push([120000*big,4/veh]);const dbl=h("twin")?2:1;if(h("mega"))list.push([1e6*big*dbl,3.3]);
- let K=1,tk=9;for(const[a,b]of list)if(a/b>K/tk){K=a;tk=b}if(!h("needles")){K=2;tk=4}tk/=ks*(m(1)?1.1:1);
+ const list=[[1,3.5/1]];if(h("needles"))list.push([1,2.05/early,"needles"]);if(h("loom"))list.push([1,1.08/early,"loom"]);if(h("crank"))list.push([m(5)?16:m(4)?12:8,.74,"crank"]);if(h("circ"))list.push([m(8)?64:32,1.76,"circ"]);if(h("pedal"))list.push([m(14)?512:m(11)?256:160,1.4,"pedal"]);
+ if(h("motor")){let k=m(32)?350000:m(30)?300000:m(23)?8192:1024;list.push([k*big,1.52/(m(18)?1.15:1),"motor"])}
+ if(h("drum"))list.push([120000*big,4/veh,"drum"]);const dbl=h("twin")?2:1;if(h("mega"))list.push([1e6*big*dbl,3.3,"mega"]);
+ let K=1,tk=9,mach="";for(const[a,b,id]of list)if(a/b>K/tk){K=a;tk=b;mach=id||""}if(!h("needles")){K=2;tk=4}tk/=ks*(m(1)?1.1:1);
  let D=2;if(h("tray"))D=8;if(h("sack"))D=32;if(h("cart"))D=m(10)?256:160;
  const serve=1.5/(1+.2*L("wrap"))/(m(2)?1.2:1)/(m(12)?1.25:1);
  const dump=1.2/(1+.15*L("unload"))/(m(12)?1.25:1)/(m(16)?2:1);
@@ -24,6 +24,6 @@ function params(o,n){const h=id=>!!o[id],L=id=>o[id]||0,m=i=>n>=i;
  const walk=9*(1+.08*L("shoes")),strap=1+.1*L("strap");
  const vYarn=walk*Math.min(1,strap*(m(17)?1:m(9)?.875:.75)),vGood=walk*Math.min(1,strap*(m(6)?1:.85));
  const SK=h("sew")?Math.max(8,Math.round(K)):1,st=h("sew")?Math.max(.6,tk*.7):1,price=1+.05*[1,2,3,4].filter(i=>h("dye"+i)).length;
- return{SK,st,price,tailor:h("tailor"),G:Math.round(G),tg,K:Math.round(K),tk,D,serve,dump,zip,belt,bin,walk,vYarn,vGood,auto:h("auto"),again:m(1)}}
+ return{mach,SK,st,price,tailor:h("tailor"),G:Math.round(G),tg,K:Math.round(K),tk,D,serve,dump,zip,belt,bin,walk,vYarn,vGood,auto:h("auto"),again:m(1)}}
 function shopList(o){const out=[];for(const[id,name,price,needs,eff]of EQ)if(!o[id]&&needs.every(x=>o[x]))out.push({id,name,price,eff});
  for(const[id,name,needs,eff,costs]of AD){const l=o[id]||0;if(l<4&&needs.some(x=>o[x]))out.push({id,name:name+" "+(l+1),price:costs[l],eff})}return out.sort((a,b)=>a.price-b.price)}

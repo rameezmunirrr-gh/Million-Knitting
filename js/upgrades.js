@@ -1,6 +1,5 @@
 /* things that appear with upgrades */
 const extras=[];const add=(n,g)=>{g.userData.need=n;extras.push(g);return g};
-const nani=add("auto",person("#8e5bd1"));
 const truck=add("truck",group());box(2.4,1.4,1.6,"#f4a300",0,1.2,0,truck);box(1,1,1.6,"#d1495b",1.75,1,0,truck);for(const a of[-.8,1.6])for(const b of[-.85,.85])ball(.35,"#222",a,.35,b,truck);
 /* crank knitter: table, needle cylinder, spoked flywheel and handle */
 const crank=add("crank",group(-2.5,0,-3));box(1,.1,1,"#8a5a32",0,.75,0,crank);for(const a of[-.4,.4])for(const b of[-.4,.4])box(.1,.75,.1,"#5e3c22",a,.37,b,crank);
@@ -98,3 +97,15 @@ truck.clear();{const t=truck,Y="#f4a300",C="#d1495b";box(3.9,.2,1.5,DARK,.4,.55,
 const machine=at("sew",.15,6.95),sewNeedle=box(.03,.3,.03,SILVER,-.22,1.42,0,machine);box(.75,.09,.34,DARK,0,1.07,0,machine);box(.16,.5,.22,"#2b2f45",.25,1.35,0,machine);box(.62,.16,.2,"#2b2f45",0,1.65,0,machine);box(.14,.14,.16,"#2b2f45",-.22,1.55,0,machine);spokes(machine,.14,GOLD,.4,1.62,0,"x",6);spool(machine,.18,1.9,0,.6);box(.3,.03,.4,ROSE,-.25,1.13,.05,machine);
 const tailor=add("tailor",person("#2a9d78"));tailor.position.set(0,0,5.9);
 for(let i=1;i<5;i++){const g=at("dye"+i,-2.45+i*.3,-1.45),c=DYES[i][0];cyl(.13,.1,.28,"#e4e7ee",0,.64,0,g);cyl(.11,.11,.02,c,0,.79,0,g);ring(g,.13,.014,c,0,.68,0,"y");box(.3,.05,.3,WOOD,0,.47,0,g);box(.07,.45,.07,DW,0,.23,0,g);strut(g,[0,.7,0],[.1,1.05,.05],.015,WOOD)}
+
+/* carts travel with you while loaded, and the auto-knit motor sits at whichever machine is working */
+const gear_=id=>extras.find(e=>e.userData.need===id),HOME=new Map(["reel","barrow","basket","cart","sack"].map(id=>[id,gear_(id).position.clone()]));
+const AUTO_AT={loom:[-1.1,-4.6],crank:[-2.5,-4],circ:[-4.4,-4.1],pedal:[-4.3,1.9],motor:[-4.4,-8.2],drum:[4.1,-14.6],mega:[4.2,-10.2]};
+/* id of the carrier in use, or null: the best one you own for what is in your hands */
+const carrier=()=>!S.hand||S.done?null:(S.hand==="yarn"?["reel","barrow","basket"]:["cart","sack"]).find(id=>S.o[id])||null;
+function moveGear(){const c=carrier(),f=[-Math.sin(look.yaw),-Math.cos(look.yaw)];
+ for(const[id,home]of HOME){const g=gear_(id);if(id!==c){g.position.copy(home);g.rotation.y=0;continue}
+  const d={reel:2.4,cart:2.5,barrow:2,basket:1.5,sack:1.5}[id],side=id==="basket"||id==="sack"?.85:0;
+  g.position.set(me.x+f[0]*d-f[1]*side,0,me.z+f[1]*d+f[0]*side);g.rotation.y=id==="barrow"?look.yaw-1.5708:look.yaw}
+ const a=AUTO_AT[P.mach]||AUTO_AT.loom,m=gear_("auto");m.position.set(a[0],0,a[1]);
+ const solid=SOLIDS.find(q=>q.auto);if(solid){solid[0]=a[0];solid[1]=a[1]}}
