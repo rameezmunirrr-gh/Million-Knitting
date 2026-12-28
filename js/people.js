@@ -30,23 +30,35 @@ function hand(el,skin,k){const wrist=group(0,-.29,0,el),h=group(0,.29,0,wrist);w
  oval(.05,skin,0,-.325,0,.62,1.15,1,h);
  [-.033,-.011,.011,.033].forEach((z,i)=>{const len=[.07,.082,.085,.072][i];rod(.013,.011,len,skin,-k*.006,-.365-len/2,z,h).rotation.z=-k*.2;oval(.011,skin,-k*(.006+len*.1),-.365-len,z,1,1,1,h)});
  rod(.017,.012,.07,skin,-k*.014,-.34,.052,h).rotation.x=-.55;oval(.012,skin,-k*.014,-.37,.07,1,1,1,h)}
+/* loose clothes: each garment is one tube of cloth bent by the joints under it, so elbows and knees do not show.
+   A ring is [height, half width, half depth, x, weight of each bone] */
+const CLOTH={},cloth=c=>CLOTH[c]||(CLOTH[c]=new T.MeshLambertMaterial({color:c,skinning:true,side:T.DoubleSide}));
+function tubeShape(rings){const N=18,pos=[],bone=[],weight=[],index=[];
+ rings.forEach(([y,rx,rz,x,w],i)=>{for(let j=0;j<N;j++){const a=j/N*6.2832,fold=1+.035*Math.sin(a*5+i*2.3)*(i&&i<rings.length-1?1:.3);
+  pos.push(x+Math.sin(a)*rx*fold,y,Math.cos(a)*rz*fold);bone.push(0,1,2,0);weight.push(w[0]||0,w[1]||0,w[2]||0,0);
+  if(i){const q=(i-1)*N+j,r=(i-1)*N+(j+1)%N;index.push(q,q+N,r,r,q+N,r+N)}}});
+ const g=new T.BufferGeometry();g.setIndex(index);g.setAttribute("position",new T.Float32BufferAttribute(pos,3));g.setAttribute("skinIndex",new T.Uint16BufferAttribute(bone,4));g.setAttribute("skinWeight",new T.Float32BufferAttribute(weight,4));g.computeVertexNormals();return g}
+function wear1(key,rings,c,bones,body){const m=new T.SkinnedMesh(geo(key,()=>tubeShape(rings())),cloth(c));m.frustumCulled=false;body.add(m);body.updateWorldMatrix(true,true);m.bind(new T.Skeleton(bones),m.matrixWorld)}
+/* the rings are listed from the top down */
+const shirtRings=()=>[[1.625,.1,.095,0,[1]],[1.585,.2,.14,0,[1]],[1.53,.3,.175,0,[1]],[1.44,.325,.2,0,[1]],[1.3,.285,.2,0,[1]],[1.14,.262,.188,0,[1]],[1,.268,.19,0,[1]],[.885,.285,.2,0,[1]]];
+const sleeveRings=(k,long)=>()=>{const x=k*.34,top=[[1.575,.05,.06,k*.27,[1]],[1.535,.088,.095,k*.305,[.6,.4]],[1.47,.103,.106,x,[.15,.85]],[1.39,.1,.102,x,[0,1]]];
+ return long?[...top,[1.27,.092,.095,x,[0,1]],[1.21,.09,.092,x,[0,.75,.25]],[1.17,.089,.091,x,[0,.5,.5]],[1.13,.087,.089,x,[0,.25,.75]],[1.02,.08,.082,x,[0,0,1]],[.92,.07,.072,x,[0,0,1]]]
+  :[...top,[1.3,.108,.108,x,[0,1]],[1.26,.11,.11,x,[0,1]]]};
+const legRings=x=>()=>[[1,.108,.128,x*.9,[1]],[.9,.128,.14,x,[.5,.5]],[.8,.125,.132,x,[0,1]],[.62,.11,.116,x,[0,1]],[.52,.105,.11,x,[0,.75,.25]],[.46,.104,.109,x,[0,.5,.5]],[.4,.103,.108,x,[0,.25,.75]],[.28,.1,.104,x,[0,0,1]],[.14,.1,.106,x,[0,0,1]],[.085,.107,.122,x,[0,0,1]]];
 function person(col,p=scene){const n=FOLK.length,skin=SKINS[n%5],hair=HAIR[(n*3)%5],leg=LEGS[(n*7)%4],g=group(0,0,0,p),body=group(0,0,0,g);
  const trim="#"+new T.Color(col).multiplyScalar(.68).getHexString(),longSleeves=n%3!==1;
- const legs=[-.12,.12].map(x=>{const hip=group(x,.9,0,body);turned("thigh",[[0,-.47],[.074,-.44],[.09,-.34],[.118,-.16],[.122,-.04],[.085,.03],[0,.05]],leg,hip);
-  const knee=group(0,-.44,0,hip);oval(.076,leg,0,0,.004,1,1.1,1,knee);turned("calf",[[0,-.42],[.052,-.4],[.056,-.34],[.09,-.15],[.084,-.05],[.072,.02],[0,.04]],leg,knee);
-  rod(.06,.064,.05,trim,0,-.375,0,knee);oval(.082,"#3a2b22",0,-.417,.055,1,.7,1.75,knee);box(.166,.03,.3,"#1d1612",0,-.458,.055,knee);for(const z of[.075,.115])box(.07,.012,.012,"#e8e2d6",0,-.358-(z-.075)*.4,z,knee);return{hip,knee}});
+ const legs=[-.12,.12].map(x=>{const hip=group(x,.9,0,body);const knee=group(0,-.44,0,hip);rod(.05,.045,.09,skin,0,-.375,0,knee);oval(.082,"#3a2b22",0,-.417,.055,1,.7,1.75,knee);box(.166,.03,.3,"#1d1612",0,-.458,.055,knee);for(const z of[.075,.115])box(.07,.012,.012,"#e8e2d6",0,-.358-(z-.075)*.4,z,knee);return{hip,knee}});
  turned("hips",[[0,.83],[.14,.85],[.215,.93],[.205,1.03],[0,1.04]],leg,body).scale.z=.68;
- turned("torso",[[0,.99],[.2,1],[.195,1.1],[.235,1.25],[.295,1.4],[.3,1.47],[.265,1.535],[.18,1.59],[.1,1.62],[0,1.625]],col,body).scale.z=.64;
- rod(.208,.208,.055,"#2a211c",0,1.015,0,body).scale.z=.68;box(.07,.045,.02,"#d9b44a",0,1.015,.142,body);
  rod(.075,.095,.16,skin,0,1.66,0,body);mesh(geo("collar",()=>new T.TorusGeometry(.093,.022,8,20)),trim,0,1.605,0,body).rotation.x=1.5708;
- if(n%2===0)for(const y of[1.5,1.39,1.28,1.17])oval(.016,"#ffffff",0,y,.15+(y-1.17)*.12,1,1,.6,body);
+ if(n%2===0)for(const[y,z]of[[1.47,.201],[1.33,.203],[1.19,.195],[1.05,.19]])oval(.016,"#ffffff",0,y,z,1,1,.6,body);
  const head=group(0,1.87,0,body);face(head,skin,hair,n);
- const arms=[-1,1].map(k=>{const sh=group(k*.34,1.49,0,body);turned("upper",[[0,-.34],[.05,-.32],[.066,-.2],[.082,-.08],[.082,-.01],[0,.02]],longSleeves?col:skin,sh);
-  if(!longSleeves)turned("short",[[.079,-.15],[.093,-.06],[.09,-.01],[0,.03]],col,sh);
-  oval(.093,col,0,-.012,0,1.04,.85,1,sh);
-  const el=group(0,-.32,0,sh);oval(.052,longSleeves?col:skin,0,0,0,1,1,1,el);turned("fore",[[0,-.3],[.033,-.28],[.045,-.2],[.064,-.08],[.052,.01],[0,.03]],longSleeves?col:skin,el);
-  if(longSleeves)rod(.043,.043,.04,trim,0,-.26,0,el);hand(el,skin,k);return{sh,el,k}});
+ const arms=[-1,1].map(k=>{const sh=group(k*.34,1.49,0,body);if(!longSleeves)turned("upper",[[0,-.34],[.05,-.32],[.062,-.2],[.07,-.08],[0,-.04]],skin,sh);
+  const el=group(0,-.32,0,sh);if(!longSleeves){oval(.052,skin,0,0,0,1,1,1,el);turned("fore",[[0,-.3],[.033,-.28],[.045,-.2],[.058,-.08],[.052,.01],[0,.03]],skin,el)}
+  hand(el,skin,k);return{sh,el,k}});
  bake(g);
+ wear1("shirt",shirtRings,col,[body],body);
+ for(const{sh,el,k}of arms)wear1(`sleeve${k}${longSleeves}`,sleeveRings(k,longSleeves),col,[body,sh,el],body);
+ legs.forEach(({hip,knee},i)=>wear1("leg"+i,legRings(i?.12:-.12),leg,[body,hip,knee],body));
  FOLK.push({g,body,head,legs,arms,x:0,z:0,ph:n*1.3,a:0});return g}
 function animate(dt){if(!(dt>0))return;for(const f of FOLK){const{x,z}=f.g.position,d=Math.hypot(x-f.x,z-f.z);f.x=x;f.z=z;
   /* a: 0 standing, 1 walking. Big jumps are teleports, not steps */
