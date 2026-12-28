@@ -13,6 +13,7 @@ Yarn falls from the sky and blocks the road, so nobody can drive in or out. The 
 W A S D walk. Arrow keys, drag or mouse look (V) turn the head. E, Space or click to work; hold to knit; tap to pick up goods. Touch: left circle walks, drag looks, Use works.
 
 ## Done
+- The yarn ball is wound from thin strands and turns by the metres pulled (one turn per circumference, at most one every 2 s), by hand or belt.
 - Collisions, softlock fix and small bug fixes.
 - Shop catalogue with money, prices, owned and locked items (walk-in only).
 - Customer queue with jointed, walking people. Buyers hold everything they bought.
