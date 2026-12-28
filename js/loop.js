@@ -1,0 +1,33 @@
+let clock=0,hudT=0,saveT=0,prev=performance.now(),shown=null;
+function frame(now){const dt=Math.max(0,Math.min(.1,(now-prev)/1000));prev=now;clock+=dt;step(dt);
+ const w=$("game").clientWidth,h=$("game").clientHeight;if(shown!==w+"x"+h){shown=w+"x"+h;R3.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix()}
+ let f=(keys.KeyW?1:0)-(keys.KeyS?1:0)-stick.y,r=(keys.KeyD?1:0)-(keys.KeyA?1:0)+stick.x;
+ if(playing){look.yaw+=((keys.ArrowLeft?1:0)-(keys.ArrowRight?1:0))*2.2*dt;look.pitch=Math.max(-1.2,Math.min(1.2,look.pitch+((keys.ArrowUp?1:0)-(keys.ArrowDown?1:0))*1.6*dt))}
+ const len=Math.hypot(f,r);if(len>1){f/=len;r/=len}
+ if(playing){const v=(S.hand==="yarn"?P.vYarn:S.hand==="goods"?P.vGood:P.walk)*dt,s=Math.sin(look.yaw),c=Math.cos(look.yaw);me.x+=(-s*f+c*r)*v;me.z+=(-c*f-s*r)*v}
+ collide();bounds();
+ const frac=1-S.used/TOTAL;mr+=((frac>0?2+12.5*Math.sqrt(frac):.01)-mr)*Math.min(1,dt*3);mount.scale.setScalar(mr);mount.position.set(0,mr*.93,-42);mount.visible=!S.done;
+ if(!S.done){const dx=me.x,dz=me.z+42,d=Math.hypot(dx,dz)||1,min=mr+.6;if(d<min){me.x=dx/d*min;me.z=-42+dz/d*min}}
+ cam.position.set(me.x,1.75+(len>.1?Math.sin(clock*11)*.06:0),me.z);cam.rotation.set(look.pitch,look.yaw,0);
+ const from=-42+mr*.7,L=Math.max(.1,-21-from);strand.scale.y=L;strand.position.z=from+L/2;strand.visible=!S.done&&from<-21;
+ const wig=job?Math.sin(clock*14):0,knitting=job&&job.kind==="knit";animateHands(dt,len>.1&&playing);stretchThread();
+ const t=target();arrow.visible=t>=0&&!S.done&&!job;if(t>=0)arrow.position.set(ST[t].x,4.2+Math.sin(clock*4)*.25,ST[t].z);arrow.rotation.y=clock*2;arrow.scale.setScalar(Math.max(.3,Math.min(.8,Math.hypot(me.x-arrow.position.x,me.z-arrow.position.z)/12)));
+ {const w=new T.Vector3();for(const g of signs){g.getWorldPosition(w);const k=Math.max(.35,Math.min(1,Math.hypot(me.x-w.x,me.z-w.z)/9));g.scale.set(2.8*k,.7*k,1)}}
+ /* automatic deliveries keep the line moving too */
+ if(playing&&!S.done&&P.zip&&S.out>0&&(autoT+=dt)>2.5&&ready()){autoT=0;nextCustomer((S.pile&&S.pile.length?S.pile.slice(-2):[Math.max(0,S.made-1)%6]))}
+ moveCustomers(dt);nani.userData.work=!!S.o.auto;animate(dt);
+ {const n=S.bin<1?0:Math.min(5,1+Math.floor(Math.log10(S.bin)/1.3));tableYarn.forEach((b,i)=>b.visible=i<n);const k=Math.min(8,Math.ceil(S.out-.001)),pile=S.pile||[];folded.forEach((q,i)=>{q.visible=i<k;if(i<k)q.userData.w.show(i<pile.length?pile[i]:((S.made-1-i)%6+6)%6)});for(const q of tableNeedles)q.visible=!knitting}
+ /* the loom takes the centre spot and the table moves beside it */
+ loom.visible=!!S.o.loom;tableG.position.x=S.o.loom?2.7:0;shuttle.position.x=knitting?Math.sin(clock*7)*.55:-.55;if(S.o.loom)for(const q of tableNeedles)q.visible=false;
+ for(const e of extras)e.visible=!!S.o[e.userData.need];
+ nani.position.set(0,0,-4.2);nani.rotation.y=0;
+ goats.forEach((g,i)=>{const q=(clock*.12+i*.25)%1;g.position.set(6+i*.5,0,-20+q*36);g.rotation.y=-1.5708});
+ truck.position.set(-7,0,((clock*9)%46)-24);truck.rotation.y=-1.5708;wheel.rotation.z=knitting||S.o.auto?clock*5:0;
+ spiders.forEach((g,i)=>{const a=(i-4)*.28+Math.sin(clock*.4+i)*.15,b=.15+(i%3)*.3;g.position.set(Math.sin(a)*Math.cos(b)*mr,mount.position.y+Math.sin(b)*mr,-42+Math.cos(a)*Math.cos(b)*mr);if(S.done)g.visible=false});
+ ships.forEach((g,i)=>g.position.set(((clock*4+i*40)%120)-60,26+i*5,-15-i*8));
+ lumps.forEach((b,i)=>b.position.z=-21+((clock*4+i*1.8)%16));parcels.forEach((b,i)=>b.position.z=-3+((clock*4+i*7)%20));
+ finds.forEach((g,i)=>g.visible=i<S.found);
+ cars.forEach((c,i)=>{c.visible=S.done;c.position.set(i%2?3:-3,0,((i%2?1:-1)*clock*12+i*30)%90*(i%2?1:1));c.position.z=((c.position.z+90)%90)-80});
+ {const inShop=inRoom(1);if(!inShop)shopShut=false;const show=playing&&inShop&&!shopShut;if(show&&$("shopbox").hidden&&document.pointerLockElement)document.exitPointerLock();$("shopbox").hidden=!show}
+ R3.clear();R3.render(scene,cam);R3.clearDepth();R3.render(hs,hc);hudT+=dt;saveT+=dt;if(hudT>.1){hud();hudT=0}if(saveT>3){save();saveT=0}requestAnimationFrame(frame)}
+

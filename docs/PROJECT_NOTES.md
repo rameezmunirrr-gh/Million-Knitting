@@ -20,13 +20,30 @@ W A S D walk. Arrow keys, drag or mouse look (V) turn the head. E, Space or clic
 - Hand loom model replaces the table's centre spot once bought.
 - Pull thread stays anchored to the reel.
 - Hold-to-knit, piece by piece by hand or loom. Crank and bigger machines knit batches.
+- Goats and the truck block the player.
+- Touch screens show "Tap Use" prompts in place of "Click" and "E".
 
 ## To do
 - [ ] Intro video. On hold, because the look of the town, people and animation may still change.
 - [ ] Visual stages for bigger upgrades (waiting for the owner's ideas). Circular and pedal knitters have no model yet.
 - [ ] Optional: realistic animated character models (.glb).
 - [ ] Check by eye and on a phone: walking animation, queue, touch hold-to-knit, catalogue layout.
-- [ ] Goats and the truck have no collision.
 
 ## Code guide
-Everything is in `index.html` (three.js r128). Data tables: `EQ` (equipment), `AD` (add-ons), `FREE` (free upgrades); `params()` turns purchases into speeds and sizes. Progress is saved in the browser under `yarn-mountain-3d-v2`. Prices and unlock order follow Too Many Lemons 1.0.9 guides.
+`index.html` is the page (HUD and menus), styled by `css/style.css`. The scripts in `js/` share one global scope and load in this order, so keep it:
+
+| File | What is in it |
+|---|---|
+| `data.js` | `EQ` (equipment), `AD` (add-ons), `FREE` (free upgrades); `params()` turns purchases into speeds and sizes |
+| `state.js` | Saved state, formatting, sound |
+| `town.js` | Scene, road, houses, ball, clothes, signs |
+| `people.js` | Jointed people and their animation |
+| `stations.js` | Reel, table, loom, stall, shop, house, walls |
+| `customers.js` | The queue at the stall |
+| `hands.js` | First-person hands and the pulled thread |
+| `upgrades.js` | Models that appear with upgrades, and found objects |
+| `rules.js` | Collisions, actions, shop catalogue |
+| `loop.js` | The frame loop |
+| `input.js` | Keyboard, mouse, touch, buttons, startup |
+
+The game uses three.js r128. Progress is saved in the browser under `yarn-mountain-3d-v2`. Prices and unlock order follow Too Many Lemons 1.0.9 guides.
