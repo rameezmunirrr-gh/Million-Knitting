@@ -3,9 +3,9 @@ const view=$("view"),touch=matchMedia("(pointer:coarse)").matches;let drag=null;
 const mouseLook=()=>{if(document.pointerLockElement){document.exitPointerLock();return}const no=()=>say("Mouse look is not available here. Drag or use the arrow keys.");try{const q=view.requestPointerLock();q&&q.catch&&q.catch(no)}catch(e){no()}};
 $("mlook").onclick=mouseLook;
 document.addEventListener("pointerlockchange",()=>{drag=null;say(document.pointerLockElement?"Mouse look on. Press Esc to use the buttons.":"Mouse look off. Drag to look.")});
-view.addEventListener("pointerdown",e=>{if(document.pointerLockElement===view){mouseHeld=true;act();return}drag={id:e.pointerId,x:e.clientX,y:e.clientY,moved:0};if(e.pointerType==="mouse"&&e.button===0&&!job&&(canKnit()||canSew())){mouseHeld=true;drag.used=true;act()}try{view.setPointerCapture(e.pointerId)}catch(x){}});
+view.addEventListener("pointerdown",e=>{if(document.pointerLockElement===view){mouseHeld=true;act();return}drag={id:e.pointerId,x:e.clientX,y:e.clientY,moved:0};if(e.pointerType==="mouse"&&e.button===0){mouseHeld=true;act()}try{view.setPointerCapture(e.pointerId)}catch(x){}});
 addEventListener("pointermove",e=>{let dx,dy;if(document.pointerLockElement===view){dx=e.movementX;dy=e.movementY}else if(drag&&e.pointerId===drag.id){dx=e.clientX-drag.x;dy=e.clientY-drag.y;drag.x=e.clientX;drag.y=e.clientY;drag.moved+=Math.abs(dx)+Math.abs(dy);dx*=1.8;dy*=1.8}else return;look.yaw-=dx*.0025;look.pitch=Math.max(-1.2,Math.min(1.2,look.pitch-dy*.0025))});
-addEventListener("pointerup",e=>{if(e.pointerType==="mouse")mouseHeld=false;if(drag&&e.pointerId===drag.id){if(e.pointerType==="mouse"&&drag.moved<12&&!drag.used)act();drag=null}});addEventListener("pointercancel",()=>{drag=null;mouseHeld=false});
+addEventListener("pointerup",e=>{if(e.pointerType==="mouse")mouseHeld=false;if(drag&&e.pointerId===drag.id){drag=null}});addEventListener("pointercancel",()=>{drag=null;mouseHeld=false});
 const st_=$("stick"),knob=st_.firstElementChild;let sid=null;
 function move(e){const b=st_.getBoundingClientRect();let x=(e.clientX-b.left-52)/40,y=(e.clientY-b.top-52)/40,l=Math.hypot(x,y);if(l>1){x/=l;y/=l}stick.x=x;stick.y=y;knob.style.transform=`translate(${x*30}px,${y*30}px)`}
 st_.onpointerdown=e=>{sid=e.pointerId;st_.setPointerCapture(sid);move(e)};st_.onpointermove=e=>{if(e.pointerId===sid)move(e)};

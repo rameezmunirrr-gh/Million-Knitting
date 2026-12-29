@@ -13,9 +13,13 @@ const loom=group(0,0,-3),shuttle=box(.34,.08,.12,"#c4356f",0,1.09,.12,loom);loom
  for(let i=0;i<25;i++){const x=-.6+i*.05;b(.008,.55,.008,x,1.29,-.25,"#efe9dc");b(.008,.008,.95,x,1.07,.22,"#efe9dc");b(.008,.6,.008,x,.77,.72,"#efe9dc")}
  const r=cyl(.13,.13,1.35,"#f4efe2",0,.46,.68,loom);r.rotation.z=1.5708}
 {const g=group(0,0,17);box(2.6,1,1.1,"#a46a3f",0,.5,0,g);for(const s of[-1.3,1.3])box(.14,2.8,.14,"#7b553a",s,1.4,0,g);for(let i=0;i<6;i++)box(.45,.15,1.6,i%2?"#fff":"#c4356f",-1.12+i*.45,2.8,0,g);sign("4. Sell",0,3.5,0,g)}
+/* packing table: clothes go into a shopping bag here before the buyer gets them */
+const packing=group(2.35,0,17);box(1.5,.12,1,"#a46a3f",0,.94,0,packing);for(const x of[-.65,.65])for(const z of[-.4,.4])box(.1,.9,.1,"#7b553a",x,.45,z,packing);
+for(let i=0;i<4;i++)box(.36,.025,.4,i%2?"#e8739f":"#d9588a",.48,1.02+i*.027,.2,packing);cyl(.09,.09,.5,"#ffffff",.45,1.09,-.3,packing).rotation.z=1.5708;
+const packBag=shoppingBag(packing),packPile=clothPile(packing,.34);packBag.root.position.set(-.2,1.22,0);
 /* sewing table: the hand needle is free, finished clothes pile up beside it */
 const sewn=[];{const g=group(0,0,7);box(2,.14,1.1,"#a46a3f",0,.95,0,g);for(const a of[-.9,.9])for(const b of[-.45,.45])box(.12,.9,.12,"#7b553a",a,.45,b,g);ball(.11,"#c0392b",.75,1.08,.3,g);cyl(.012,.012,.4,"#eee",.75,1.22,.3,g).rotation.z=.5;
- for(let i=0;i<8;i++){const w=wardrobe(g,.34),q=w.root;q.userData.w=w;q.rotation.x=-1.5708;q.position.set(-.8+(i%2)*.36,1.04+Math.floor(i/4)*.05+i*.003,-.3+(Math.floor(i/2)%2)*.55);sewn.push(q)}sign("3. Sew",0,2.6,0,g)}
+ sewn.push(clothPile(g));sewn[0].root.position.set(-.25,1.05,0);sign("3. Sew",0,2.6,0,g)}
 /* walk-in rooms. d: which way the door faces on x */
 const ROOMS=[[19,-15,-1,"#f2c14e","My house"],[-21,-15,1,"#e8905a","Shop"]],WALLS=[];
 for(const[x,z,d,c,name]of ROOMS){for(const[a,b,w,l]of[[-4*d,0,.3,7],[0,-3.5,8,.3],[0,3.5,8,.3],[4*d,-2.35,.3,2.3],[4*d,2.35,.3,2.3]]){box(w,3.4,l,c,x+a,1.7,z+b);WALLS.push([x+a,z+b,w/2,l/2])}

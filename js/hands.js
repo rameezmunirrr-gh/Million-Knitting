@@ -30,10 +30,10 @@ function makeHand(mirror){const side=group(0,0,0,hs);if(mirror)side.scale.x=-1;c
  return{h,skin,needle,cur:null,bend:null}}
 const handR=makeHand(false),handL=makeHand(true);
 const hYarn=group(0,0,0,hs);ball(.115,"#c4356f",0,0,0,hYarn);for(let i=0;i<6;i++)mesh(new T.TorusGeometry(.117,.007,6,30),"#e8739f",0,0,0,hYarn).rotation.set(i*1.1,i*1.9,i*.6);
-const hGood=group(0,0,0,hs),held=wardrobe(hGood,.3),held2=wardrobe(hGood,.3);
-const tray=group(0,0,0,hs);box(.52,.03,.3,"#a46a3f",0,0,0,tray);for(const z of[-.15,.15])box(.54,.06,.025,"#7b553a",0,.01,z,tray);
-const trayItems=Array.from({length:8},(_,i)=>{const w=wardrobe(tray,.11),q=w.root;q.userData.w=w;q.rotation.x=-1.5708;q.position.set(-.18+(i%4)*.12,.035,i<4?-.07:.065);return q});
-const work=group(0,0,0,hs);ball(.065,"#c4356f",0,-.04,0,work);const making=wardrobe(work,.2);
+const hGood=group(0,0,0,hs),held=clothPile(hGood);
+const tray=group(0,0,0,hs);box(.48,.03,.4,"#a46a3f",0,0,0,tray);for(const z of[-.2,.2])box(.5,.06,.025,"#7b553a",0,.01,z,tray);
+const trayPile=clothPile(tray);trayPile.root.position.y=.032;
+const work=group(0,0,0,hs);ball(.065,"#c4356f",0,-.04,0,work);const making=wardrobe(work,PIECE);
 /* the pulled thread lives in the world: one end stays on the reel, the other follows your hands */
 const pulled=cyl(.012,.012,1,"#c4356f",0,0,0),REEL=new T.Vector3(0,1.4,-20.5),UPWARD=new T.Vector3(0,1,0);pulled.visible=false;
 function stretchThread(){if(!pulled.visible)return;cam.updateMatrixWorld();const end=cam.localToWorld(new T.Vector3(0,cam.aspect<.8?-.25:-.38,-.8)),dir=end.clone().sub(REEL);
@@ -58,8 +58,9 @@ function animateHands(dt,moving){
  hCloth.visible=S.hand==="cloth"||kind==="knit";hCloth.position.set(0,-.42+up+sway,-.95);hCloth.scale.y=kind==="knit"?.2+.8*q:1;
  const reach=kind==="serve"?Math.sin(q*Math.PI):0,size=1+Math.min(.45,Math.log10(1+S.hn)/14),dip=kind==="drop"?Math.sin(q*Math.PI)*.12:0;
  hYarn.visible=S.hand==="yarn";hYarn.position.set(0,-.37+up+sway-dip,-.98);hYarn.scale.setScalar(size);
- hGood.visible=S.hand==="goods"&&!trayOn;{const two=S.hn>1;held.show(carried(0));held2.show(carried(1));held2.root.visible=two;held.root.position.x=two?-.11:0;held2.root.position.x=.11;held.root.scale.setScalar(two?.75:1);held2.root.scale.setScalar(.75)}
- trayItems.forEach((q,i)=>{q.visible=i<Math.ceil(S.hn);q.userData.w.show(carried(i))});hGood.position.set(0,-.36+up+sway+reach*.08,-.98-reach*.4);
+ hGood.visible=S.hand==="goods"&&!trayOn;
+ const load=S.hand==="goods"&&!(job&&job.kind==="serve")?Array.from({length:Math.min(8,Math.ceil(S.hn))},(_,i)=>carried(i)):[],wob=moving?Math.sin(clock*11)*.004:0;held.set(load,wob);trayPile.set(load,wob);held.root.rotation.x=.18;
+ hGood.position.set(0,-.36+up+sway+reach*.08,-.98-reach*.4);
  tray.visible=trayOn;tray.position.set(0,-.4+up+sway+reach*.08,-.95-reach*.4);tray.scale.setScalar(Math.min(1,kx+.1));
- work.visible=kind==="sew";making.show(dyed(firstReady()+Math.floor(S.sewn)));making.root.scale.y=.2+.8*q;making.root.position.y=.14-.08*q;work.position.set(0,-.42+up+Math.sin(clock*12)*.008,-.92);
+ work.visible=kind==="sew";making.show(dyed(firstReady()+Math.floor(S.sewn)));making.root.scale.y=.3+.7*q;making.root.position.y=.05;work.position.set(0,-.42+up+Math.sin(clock*12)*.008,-.92);
  pulled.visible=kind==="pull"}

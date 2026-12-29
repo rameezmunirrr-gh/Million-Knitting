@@ -63,7 +63,34 @@ function garment(kind,par){const g=group(0,0,0,par),[c,d]=COL[kind],trim=(w,h,x,
 /* piece code = kind + 6 x colour. Colour 0 is the pink of the huge yarn */
 const DYES=[["#e8739f","#c4356f"],["#4a90e2","#2b5fa8"],["#f4c430","#c99a10"],["#4caf6e","#2f7d4a"],["#9b6bd3","#6c42a3"]];
 function dye(g,k,c){g.traverse(m=>{if(!m.isMesh)return;if(m.userData.role===undefined)m.userData.role=m.material===M(COL[KINDS[k]][0])?0:m.material===M(COL[KINDS[k]][1])?1:-1;if(m.userData.role>=0)m.material=M(DYES[c][m.userData.role])})}
-/* one of each kind, show() picks which is visible */
-function wardrobe(par,size){const root=group(0,0,0,par),all=KINDS.map(k=>{const g=garment(k,root);g.scale.setScalar(size);return g});return{root,show(i){all.forEach((g,n)=>g.visible=n===i%6);dye(all[i%6],i%6,Math.floor(i/6)%5)}}}
+/* folded clothes lie flat: a thin soft slab with rounded, drooping edges and a few creases */
+const PIECE=.38,SLABS={};
+function softSlab(w,t,dp,col,par,y=0){const key=`${w},${t},${dp}`;if(!SLABS[key]){const g=new T.BoxGeometry(w,t,dp,10,1,10),p=g.attributes.position;
+  for(let i=0;i<p.count;i++){const a=p.getX(i)/w*2,b=p.getZ(i)/dp*2,h=p.getY(i),edge=Math.max(a**6,b**6);
+   p.setXYZ(i,p.getX(i)*(1-.09*b**4),h*(1-.65*edge)-.022*a*a*b*b+(h>0?.007*Math.sin(a*6+b*3)*(1-edge):-.012*edge),p.getZ(i)*(1-.09*a**4))}
+  g.computeVertexNormals();SLABS[key]=g}
+ return mesh(SLABS[key],col,0,y,0,par)}
+function foldedPiece(kind,par){const g=group(0,0,0,par),[c,d]=COL[kind],top=.034,mark=(w,dp,x,z,a=0,col=d)=>{const m=box(w,.008,dp,col,x,top,z,g);m.rotation.y=a;return m};
+ if(kind==="pants"){softSlab(.84,.058,.56,c,g);mark(.1,.52,-.34,0);mark(.62,.012,.05,0);mark(.12,.012,-.22,.14,.6);mark(.06,.5,.36,0)}
+ else if(kind==="scarf"){softSlab(.8,.058,.42,c,g);for(const x of[-.26,-.16,.16,.26])mark(.05,.4,x,0);for(let i=-3;i<=3;i++)box(.09,.012,.022,d,.43,0,i*.055,g)}
+ else{softSlab(.74,.058,.72,c,g);if(kind==="shirt"){for(const s of[-1,1])mark(.17,.09,s*.085,-.27,s*.6);for(const z of[-.14,0,.14,.27])mark(.028,.028,0,z,0,"#ffffff");mark(.008,.5,0,.07)}
+  else{const n=mesh(new T.TorusGeometry(.11,.025,6,16,Math.PI),d,0,top,-.34,g);n.rotation.x=1.5708;for(const z of[.02,.14])mark(.68,.05,0,z);for(const s of[-1,1])mark(.09,.3,s*.27,-.12,s*.25);mark(.68,.07,0,.32)}}
+ return g}
+/* one of each kind, show() picks which is visible. Socks and hats keep their shapes, laid flat */
+function wardrobe(par,size){const root=group(0,0,0,par),all=KINDS.map(k=>{const soft=k!=="sock"&&k!=="hat",g=soft?foldedPiece(k,root):group(0,0,0,root);if(!soft){const f=garment(k,g);f.rotation.x=-1.5708;f.scale.set(.62,.62,.45);f.position.y=.01}g.scale.setScalar(size);return g});
+ return{root,show(i){all.forEach((g,n)=>g.visible=n===i%6);dye(all[i%6],i%6,Math.floor(i/6)%5)}}}
+/* one mixed stack: pants at the bottom, tops above, socks and hats resting on top */
+const RANK=[1,0,1,3,3,2];
+function clothPile(par,size=PIECE,max=8){const root=group(0,0,0,par),items=Array.from({length:max},()=>wardrobe(root,size));
+ return{root,set(codes,sway=0){const list=codes.slice(0,max).sort((a,b)=>RANK[a%6]-RANK[b%6]),soft=list.filter(k=>RANK[k%6]<3).length,loose=list.length-soft;
+  items.forEach((w,i)=>{const q=w.root;q.visible=i<list.length;if(!q.visible)return;w.show(list[i]);const j=i-soft,side=j>=0&&loose>1;
+   q.position.set((side?(j%2?.2:-.2):Math.sin(i*2.3)*.025)*size+sway*i,(Math.min(i,soft)*.056+(side?Math.floor(j/4)*.09:0))*size,(side?(j%4<2?-.14:.18):Math.cos(i*1.7)*.025)*size);
+   q.rotation.y=Math.sin(i*4.1)*(j<0?.07:.5)})}}}
 /* stations */
 const signs=[];function sign(text,x,y,z,p=scene){const c=document.createElement("canvas");c.width=512;c.height=128;const g=c.getContext("2d");g.fillStyle="#fff";g.fillRect(0,0,512,128);g.fillStyle="#252a4a";g.font="800 62px Nunito,sans-serif";g.textAlign="center";g.textBaseline="middle";g.fillText(text,256,66);const s=new T.Sprite(new T.SpriteMaterial({map:new T.CanvasTexture(c)}));s.scale.set(2.8,.7,1);s.position.set(x,y,z);p.add(s);signs.push(s);return s}
+/* a paper shopping bag, about 0.4 wide, with rope handles and tissue showing */
+function shoppingBag(par){const g=group(0,0,0,par),body=box(.36,.4,.19,DYES[0][0],0,0,0,g),rim=box(.37,.05,.2,DYES[0][1],0,.2,0,g);
+ for(const z of[-.07,.07])mesh(new T.TorusGeometry(.085,.012,6,16,Math.PI),"#7b553a",0,.22,z,g);
+ for(const[x,a]of[[-.09,.3],[0,-.1],[.09,-.35]])cone(.055,.13,"#ffffff",x,.25,0,g).rotation.z=a;
+ box(.13,.13,.012,"#ffffff",0,0,.1,g);
+ return{root:g,dye(code){const c=DYES[Math.floor(code/6)%5];body.material=M(c[0]);rim.material=M(c[1])}}}
