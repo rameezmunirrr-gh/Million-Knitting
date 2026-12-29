@@ -13,6 +13,9 @@ Yarn falls from the sky and blocks the road, so nobody can drive in or out. The 
 W A S D walk. Arrow keys, drag or mouse look (V) turn the head. E, Space or click to work; hold to knit; tap to pick up goods. Touch: left circle walks, drag looks, Use works.
 
 ## Done
+- Every action in the world is hold-to-do (E, Space, left mouse or the Use button). Menu buttons are still clicks.
+- A packing table beside the stall: clothes are packed into a shopping bag during the sale, and buyers carry bags home. No extra step for the player.
+- Shirts, pants, sweaters and scarves are thin folded cloth, the same size everywhere, carried as one mixed stack with socks and hats on top.
 - Each finished piece keeps its colour from table to customer, however many are waiting.
 - Only the fastest owned knitting machine animates, with the auto-knit motor beside it (the helper woman is gone). Carts, wheelbarrow, basket and sack travel with you while loaded.
 - Four stations: pull, loom (cloth), sew, sell. Sewing is by hand, then a sewing machine ($30), then a hired tailor ($500). Zipline and truck carry cloth to sewing and clothes to buyers.
