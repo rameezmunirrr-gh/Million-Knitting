@@ -6,7 +6,7 @@ revealBox.className="rv";revealBox.innerHTML="<div></div><small style='font-size
 SFX.slam=()=>{note(110,.7,.3,0,"sine",35);note(523,.5,.08,0,"square",180);note(1245,.9,.05,.02);rustle(300,.6,.4);rustle(3200,.25,.15)};
 
 function reveal(id,item){const objs=id==="loom"?[loom]:extras.filter(e=>e.userData.need===id);if(!objs.length)return;
- const col=OUTFITS[(S.outfit||0)%5][1],hero=HEROES[col]||(HEROES[col]=person(col));
+ const col=OUTFITS[(S.outfit||0)%5][1],hero=HEROES[col]||(window.forceMan=true,HEROES[col]=person(col));window.forceMan=false;
  if(id==="loom")loom.visible=true;
  const box3=new T.Box3();for(const o of objs){o.visible=true;box3.expandByObject(o)}
  const c=box3.getCenter(new T.Vector3()),size=box3.getSize(new T.Vector3()),[rx,rz,d]=ROOMS[1],far=Math.max(4.5,Math.min(11,Math.max(size.x,size.z)*.9+3));

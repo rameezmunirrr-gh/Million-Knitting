@@ -77,6 +77,7 @@ W A S D walk. Arrow keys, drag or mouse look (V) turn the head. E, Space or clic
 | `upgrades.js` | Models that appear with upgrades, and found objects |
 | `townsfolk.js` | Walkers, cyclists and people on benches |
 | `reveal.js` | The purchase reveal |
+| `anime.js` | Heads for everyone; replaces `face()` in `people.js` |
 | `rules.js` | Collisions, actions, shop catalogue |
 | `loop.js` | The frame loop |
 | `input.js` | Keyboard, mouse, touch, buttons, startup |
