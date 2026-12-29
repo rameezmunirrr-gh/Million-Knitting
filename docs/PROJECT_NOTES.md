@@ -13,6 +13,7 @@ Yarn falls from the sky and blocks the road, so nobody can drive in or out. The 
 W A S D walk. Arrow keys, drag or mouse look (V) turn the head. E, Space or click to work; hold to knit; tap to pick up goods. Touch: left circle walks, drag looks, Use works.
 
 ## Done
+- One hold carries on at a station: unload, then knit or sew, then pick up.
 - Clothes keep the colour they were made with when a new dye is bought (`S.dm` in the save).
 - Knit texture on garments, painted on a canvas.
 - Synthesised sound effects and a background tune with its own Music button (`js/sound.js`).
@@ -44,6 +45,8 @@ W A S D walk. Arrow keys, drag or mouse look (V) turn the head. E, Space or clic
 - The skin texture in `js/hand-model.js` has its blotches evened out, and the mesh was turned right side out with the nail openings closed. The converter script and the original model are not in the repository, so converting the model again would lose these fixes.
 
 ## To do
+- Laptop first. Phone work waits until the game is final (owner, 29 December).
+- [ ] Before publishing: confirm the hand model's licence from its download page. The owner says it is free licensed, from a free 3D model website.
 - [ ] Intro video. On hold, because the look of the town, people and animation may still change.
 - [ ] Visual stages for bigger upgrades (waiting for the owner's ideas). Circular and pedal knitters now have models (left of the table); check them by eye.
 - [ ] Optional: realistic animated character models (.glb).
