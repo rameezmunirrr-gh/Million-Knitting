@@ -18,7 +18,7 @@ function bounds(){const d=Math.hypot(me.x,me.z),R=29.4;if(d<=R||(Math.abs(me.x)<
 const OUTFITS=[["teal","#0f7c78"],["red","#c0392b"],["blue","#2f62c9"],["purple","#7a4bb5"],["mustard","#d69a12"]];
 const wear=()=>M(SLEEVE).color.set(OUTFITS[(S.outfit||0)%5][1]);
 /* the truck moves, so its box is rebuilt every frame. They come first so fixed walls and posts win */
-const movers=()=>[...(truck.visible?[[truck.position.x,truck.position.z+.5,1.1,1.75]]:[])];
+const movers=()=>[...townBodies(),...(truck.visible?[[truck.position.x,truck.position.z+.5,1.1,1.75]]:[])];
 function collide(){const R=.4;for(const[x,z,hx,hz,round=0,on]of[...movers(),...SOLIDS]){if(on&&!on())continue;
  const dx=me.x-x,dz=me.z-z,ex=dx-Math.max(-hx,Math.min(hx,dx)),ez=dz-Math.max(-hz,Math.min(hz,dz)),d=Math.hypot(ex,ez),min=R+round;
  if(d>=min)continue;

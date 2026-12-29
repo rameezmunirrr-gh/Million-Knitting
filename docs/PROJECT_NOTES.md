@@ -13,6 +13,7 @@ Yarn falls from the sky and blocks the road, so nobody can drive in or out. The 
 W A S D walk. Arrow keys, drag or mouse look (V) turn the head. E, Space or click to work; hold to knit; tap to pick up goods. Touch: left circle walks, drag looks, Use works.
 
 ## Done
+- Sculpted faces in five shapes. Townspeople stroll at different speeds, ride bicycles and sit on benches (`js/townsfolk.js`).
 - Houses: four different shapes with brick, board, plaster and timber finishes; wallpaper inside the shop and player house (`js/houses.js`).
 - Road layout: four areas with coloured floor pads (pull, loom, sew, sell), each with its machines beside it.
 - One hold carries on at a station: unload, then knit or sew, then pick up.
@@ -70,6 +71,7 @@ W A S D walk. Arrow keys, drag or mouse look (V) turn the head. E, Space or clic
 | `hand-model.js` | The hand mesh, finger weights and textures |
 | `hands.js` | First-person hands and the pulled thread |
 | `upgrades.js` | Models that appear with upgrades, and found objects |
+| `townsfolk.js` | Walkers, cyclists and people on benches |
 | `rules.js` | Collisions, actions, shop catalogue |
 | `loop.js` | The frame loop |
 | `input.js` | Keyboard, mouse, touch, buttons, startup |
