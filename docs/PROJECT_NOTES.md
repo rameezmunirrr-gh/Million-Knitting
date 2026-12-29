@@ -13,6 +13,7 @@ Yarn falls from the sky and blocks the road, so nobody can drive in or out. The 
 W A S D walk. Arrow keys, drag or mouse look (V) turn the head. E, Space or click to work; hold to knit; tap to pick up goods. Touch: left circle walks, drag looks, Use works.
 
 ## Done
+- Polish pass: merged machine meshes for phones, station rings, smaller hands and a full-screen shop on narrow screens, knitting names, Continue button, sound on after Start, icon and description. A simulated full run finishes in about 2.7 hours.
 - Every action in the world is hold-to-do (E, Space, left mouse or the Use button). Menu buttons are still clicks.
 - A packing table beside the stall: clothes are packed into a shopping bag during the sale, and buyers carry bags home. No extra step for the player.
 - Shirts, pants, sweaters and scarves are thin folded cloth, the same size everywhere, carried as one mixed stack with socks and hats on top.

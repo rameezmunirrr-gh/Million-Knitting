@@ -40,3 +40,7 @@ h1,h2{font-family:"Baloo 2",system-ui,sans-serif;color:var(--yarn);margin:0}
 #shop h3{grid-column:1/-1;margin:8px 0 0;font-size:15px}
 #shop{grid-template-columns:repeat(auto-fill,minmax(220px,1fr))}
 .up.locked{opacity:.6}
+
+#shopbox{background:#fff}
+@media (max-width:640px){#shopbox:not([hidden]){transform:none;margin:0;z-index:5;top:8px;bottom:8px;left:8px;right:8px;width:auto;max-height:none;align-content:start}
+ #shopbox:not([hidden])~#bottom,#shopbox:not([hidden])~#stick,#shopbox:not([hidden])~#act{visibility:hidden}}

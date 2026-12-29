@@ -26,6 +26,7 @@ function frame(now){const dt=Math.max(0,Math.min(.1,(now-prev)/1000));prev=now;c
  {const n=S.bin<1?0:Math.min(5,1+Math.floor(Math.log10(S.bin)/1.3));tableYarn.forEach((b,i)=>b.visible=i<n);folded.forEach((q,i)=>q.visible=i<Math.ceil(S.out-.001));const k=Math.min(8,Math.ceil(S.sewn-.001));sewn[0].set(Array.from({length:Math.max(0,k)},(_,i)=>dyed(firstReady()+i)));for(const q of tableNeedles)q.visible=!knitting}
  {const on=!!job&&job.kind==="serve",q=on?Math.min(1,job.t/job.dur):0,load=on?Array.from({length:Math.min(8,Math.ceil(S.hn))},(_,i)=>carried(i)):[];
   packBag.root.visible=on;if(on)packBag.dye(load[0]||0);packPile.set(q<.75?load:[]);packPile.root.position.set(-.2,1.75-q*.7,0);packPile.root.scale.setScalar(1-q*.45)}
+ {const t=S.done?-1:target();rings.forEach((r,i)=>{r.visible=!S.done;r.material.color.set(i===t?"#ffd21f":"#ffffff");r.material.opacity=i===t?.65+Math.sin(clock*4)*.25:.28})}
  sewNeedle.position.y=1.42+(job&&job.kind==="sew"||S.o.tailor&&S.cloth>=.001?Math.abs(Math.sin(clock*18))*.1:0);tailor.userData.work=S.cloth>=.001;
  /* the loom takes the centre spot and the table moves beside it */
  loom.visible=!!S.o.loom;tableG.position.x=S.o.loom?2.7:0;shuttle.position.x=run("loom")?Math.sin(clock*7)*.55:-.55;if(S.o.loom)for(const q of tableNeedles)q.visible=false;

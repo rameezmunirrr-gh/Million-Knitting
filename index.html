@@ -2,6 +2,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Yarn Mountain 3D</title>
+<meta name="description" content="Unravel a billion-metre ball of yarn: pull, knit, sew, sell and automate until the road is free.">
+<meta name="theme-color" content="#c4356f">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%A7%B6%3C/text%3E%3C/svg%3E">
 <meta name="claude:search" content="A first-person 3D incremental game. Walk around a village, unravel a billion-metre ball of yarn, knit, serve customers, buy upgrades and automate until the road is open.">
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito:wght@500;700;800&display=swap">
@@ -22,7 +25,7 @@
 <button id="start">Start</button></div></div>
 <div id="end" hidden><div><h2>The town is free</h2><p id="endtext"></p><button id="again">Play again</button> <button id="close">Explore the village</button></div></div>
 </div>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js" onerror="document.querySelector('#intro p').textContent='The game could not load. Check your internet connection and reload the page.'"></script>
 <script src="js/data.js"></script>
 <script src="js/state.js"></script>
 <script src="js/town.js"></script>

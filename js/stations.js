@@ -31,3 +31,4 @@ box(.9,1,3,"#a46a3f",-23,.5,-15);const keeper=person("#d1495b");keeper.position.
 for(let i=0;i<64;i++){const a=i/64*6.2832,x=Math.cos(a)*30.3,z=Math.sin(a)*30.3;if(z<0&&Math.abs(x)<13.5)continue;box(.8,1.8,3.1,"#9a8f86",x,.9,z).rotation.y=-a}
 for(let z=-27;z>-84;z-=3)for(const s of[-13.7,13.7])box(.8,1.8,3.1,"#9a8f86",s,.9,z);
 for(let i=0;i<150;i++){const a=i*2.4,d=33+(i*7)%24,x=Math.cos(a)*d,z=Math.sin(a)*d;if(z<0&&Math.abs(x)<17)continue;if(i%4){cyl(.3,.4,1.6,"#7b553a",x,.8,z);cone(1.7,3.4,"#3f8a57",x,3.2,z)}else ball(1.3,"#77757d",x,.5,z)}
+const rings=ST.map(s=>{const m=new T.Mesh(new T.RingGeometry(2.45,2.7,48),new T.MeshBasicMaterial({color:"#ffffff",transparent:true,opacity:.3,depthWrite:false}));m.rotation.x=-1.5708;m.position.set(s.x,.06,s.z);scene.add(m);return m});

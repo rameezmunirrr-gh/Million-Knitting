@@ -3,7 +3,7 @@
 const own=id=>()=>!S.done&&!!S.o[id],got=i=>()=>S.found>i;
 const SOLIDS=[...WALLS,...TOWNTREES.map(([x,z])=>[x,z,0,0,.32]),...[-22,-8,7,16].flatMap(z=>[[-8,z,0,0,.1],[8,z,0,0,.1]]),...HOMES.map(([x,z])=>[x,z,0,0,2.8]),
  [0,-21,1.1,.55],[0,-3,1.2,.7,0,()=>!S.o.loom],[2.7,-3,1.2,.7,0,own("loom")],[0,-3,1,.75,0,own("loom")],[0,17,1.3,.55],[0,22.4,0,3.4,.4],[22.4,-15,.4,1.3],[-23,-15,.45,1.5],[-24,-15,0,0,.4],
- [-2.5,-3,.5,.5,0,own("crank")],[0,7,1,.55],[2.35,17,.75,.5],[0,5.9,0,0,.35,own("tailor")],[-1.7,-1.45,.6,.15,0,()=>!S.done&&[1,2,3,4].some(i=>S.o["dye"+i])],
+ [-2.5,-3,.5,.5,0,own("crank")],[0,7,1,.55],[2.35,17,.75,.5],[-1.65,7,0,0,.35,own("tailor")],[-1.7,-1.45,.6,.15,0,()=>!S.done&&[1,2,3,4].some(i=>S.o["dye"+i])],
  ...[["needles",1.55,-1.7,.25,.25],["basket",1.9,-20.6,0,0,.6],["barrow",3.6,-20.3,.8,.4],["tray",2,15.8,.5,.35],["sack",-2,15.6,0,0,.5],["reel",3.8,-17.4,.8,.95],["cart",-3.9,13.6,.8,1.1],["auto",-1.1,-4.6,.3,.3],
   ["motor",-4.4,-6.6,.75,1.2],["loader",-4.6,-18.5,.5,.6],["wheel",-4.7,-12.5,.5,1.9],["drum",4.1,-12.4,.9,1.35],["mega",4.2,-8,.8,1.55],["twin",4.3,7,.8,1.9]].map(([id,x,z,hx,hz,r=0])=>[x,z,hx,hz,r,own(id)]),[-4.4,-3,0,0,.75,own("circ")],[-3.98,.7,.82,.82,0,own("pedal")],[-3,-13,.5,8,0,own("belt")],[4,-3,.06,.06,0,own("zip")],[4,17,.06,.06,0,own("zip")],
  [-4,-23,0,0,.3,got(0)],[5,-18,0,0,.55,got(1)],[-10,-8,1.1,.15,0,got(2)],[10,-6,0,0,.1,got(3)],[-15.8,5,1.2,.45,0,got(4)],[15,10,1,.45,0,got(5)],
@@ -92,8 +92,8 @@ function step(dt){if(S.done||!playing)return;if(S.used>0||S.hn>0)S.time+=dt;
  if(TOTAL-S.used<.5){S.used=TOTAL;S.done=true;job=null;S.hand=null;S.hn=0;save();finish()}}
 function buy(id){const it=shopList(S.o).find(x=>x.id===id);if(!it||S.money<it.price-1e-6)return;S.money-=it.price;S.o[id]=(S.o[id]||0)+1;P=params(S.o,S.n);say(`${it.name}: ${it.eff.toLowerCase()}.`);beep(700,.15);shopKey=null;save();hud()}
 function hud(){$("money").textContent="$"+fmt(S.money+1e-6);$("left").textContent=Math.ceil(TOTAL-S.used).toLocaleString("en-US");
- $("inv").textContent=(S.hand?`In your hands: ${fmt(S.hn)} m of ${S.hand}`:"Your hands are empty");
- $("rate").textContent=`Loom: ${fmt(S.bin)} m yarn, ${fmt(S.out)} m cloth · Sewing: ${fmt(S.cloth)} m to sew, ${fmt(S.sewn)} m ready`;
+ $("inv").textContent=(S.hand?`In your hands: ${fmt(S.hn)} m of ${S.hand==="goods"?"clothes":S.hand}`:"Your hands are empty");
+ $("rate").textContent=`${[[S.bin,"yarn at the loom"],[S.out,"cloth at the loom"],[S.cloth,"to sew"],[S.sewn,"clothes ready"]].filter(a=>a[0]>=.001).map(a=>fmt(a[0])+" "+a[1]).join(" · ")}`;
  $("found").textContent=`Free upgrades: ${S.n} of ${FREE.length}`+(S.n<FREE.length?`, next at ${fmt(FREE[S.n][0])} m`:"");
  const t=target(),i=nearest(),tap=touch?"Tap Use":"Click",useKey=touch?"Use":"E";
  $("goal").textContent=atRobe()?`Hold ${useKey} to change clothes`:inRoom(1)?"Welcome to the shop":S.done?"The town is free":job?{pull:"Pulling…",drop:"Unloading…",knit:`${S.o.loom?"Weaving":"Knitting"} cloth…`,sew:"Sewing…",take:"Picking up…",serve:"Packing…",change:"Changing…"}[job.kind]:t<0?"The machines are doing everything":i===3&&canSew()?`Hold ${useKey} to sew`:i===1&&canKnit()?`Hold ${useKey} to knit`:i===t?[`Hold ${useKey} to pull yarn`,S.hand?`Hold ${useKey} to unload yarn`:`Hold ${useKey} to pick up cloth`,`Hold ${useKey} to pack and sell`,S.hand?`Hold ${useKey} to unload cloth`:`Hold ${useKey} to pick up clothes`][t]:`Go to ${ST[t].num}. ${ST[t].n}`;

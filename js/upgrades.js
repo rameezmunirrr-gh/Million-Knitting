@@ -95,7 +95,7 @@ for(const z of[-.82,.82])turn(gear(pedal,.22,-.7,1,z),"pedal");spool(pedal,-.1,2
 truck.clear();{const t=truck,Y="#f4a300",C="#d1495b";box(3.9,.2,1.5,DARK,.4,.55,0,t);box(2.4,.1,1.7,WOOD,0,.72,0,t);for(const z of[-.82,.82])for(const y of[.95,1.25])box(2.4,.2,.07,Y,0,y,z,t);box(.08,.6,1.7,Y,-1.2,1.05,0,t);box(1,.75,1.6,C,1.8,1.05,0,t);box(.85,.65,1.5,C,1.7,1.72,0,t);box(.95,.08,1.66,CREAM,1.7,2.09,0,t);box(.03,.48,1.3,GLASS,2.14,1.74,0,t);for(const z of[-.76,.76]){box(.6,.45,.02,GLASS,1.72,1.75,z,t);box(.14,.04,.03,BLACK,1.5,1.35,z*1.07,t);ball(.11,"#ffe27a",2.3,.95,z*.75,t);box(.08,.2,.2,DARK,2.15,1.6,z*1.18,t)}for(let i=0;i<4;i++)box(.04,.05,.8,SILVER,2.32,.8+i*.11,0,t);box(.15,.16,1.75,SILVER,2.35,.6,0,t);for(const x of[-.7,1.7])for(const z of[-.85,.85]){ring(t,.28,.13,BLACK,x,.4,z);spokes(t,.22,SILVER,x,.4,z,"z",6)}for(const[x,z]of[[-.7,-.35],[0,.3],[.65,-.3]])parcel(t,x,1.07,z,.6);yarn(t,.35,-.5,1.1,.45)}
 /* sewing machine, hired tailor and the dye pots beside the loom */
 const machine=at("sew",.15,6.95),sewNeedle=box(.03,.3,.03,SILVER,-.22,1.42,0,machine);box(.75,.09,.34,DARK,0,1.07,0,machine);box(.16,.5,.22,"#2b2f45",.25,1.35,0,machine);box(.62,.16,.2,"#2b2f45",0,1.65,0,machine);box(.14,.14,.16,"#2b2f45",-.22,1.55,0,machine);spokes(machine,.14,GOLD,.4,1.62,0,"x",6);spool(machine,.18,1.9,0,.6);box(.3,.03,.4,ROSE,-.25,1.13,.05,machine);
-const tailor=add("tailor",person("#2a9d78"));tailor.position.set(0,0,5.9);
+const tailor=add("tailor",person("#2a9d78"));tailor.position.set(-1.65,0,7);tailor.rotation.y=1.5708;
 for(let i=1;i<5;i++){const g=at("dye"+i,-2.45+i*.3,-1.45),c=DYES[i][0];cyl(.13,.1,.28,"#e4e7ee",0,.64,0,g);cyl(.11,.11,.02,c,0,.79,0,g);ring(g,.13,.014,c,0,.68,0,"y");box(.3,.05,.3,WOOD,0,.47,0,g);box(.07,.45,.07,DW,0,.23,0,g);strut(g,[0,.7,0],[.1,1.05,.05],.015,WOOD)}
 
 /* carts travel with you while loaded, and the auto-knit motor sits at whichever machine is working */
@@ -109,3 +109,12 @@ function moveGear(){const c=carrier(),f=[-Math.sin(look.yaw),-Math.cos(look.yaw)
   g.position.set(me.x+f[0]*d-f[1]*side,0,me.z+f[1]*d+f[0]*side);g.rotation.y=id==="barrow"?look.yaw-1.5708:look.yaw}
  const a=AUTO_AT[P.mach]||AUTO_AT.loom,m=gear_("auto");m.position.set(a[0],0,a[1]);
  const solid=SOLIDS.find(q=>q.auto);if(solid){solid[0]=a[0];solid[1]=a[1]}}
+/* join the still parts of each machine that share a material, so phones draw far fewer objects.
+   Parts that another file moves on its own are left alone */
+{const keep=new Set([sewNeedle,...bars,...parcels,...lumps,shuttle]);
+ const join=g=>{const by=new Map();for(const m of[...g.children]){if(m.children.length)join(m);else if(m.isMesh&&!m.isInstancedMesh&&!m.isSkinnedMesh&&!keep.has(m)&&m.geometry.attributes.uv&&m.geometry.attributes.normal)(by.get(m.material)||by.set(m.material,[]).get(m.material)).push(m)}
+  for(const[mat,list]of by){if(list.length<2)continue;const pos=[],nor=[],uv=[];
+   for(const m of list){m.updateMatrix();const q=m.geometry.index?m.geometry.toNonIndexed():m.geometry.clone();q.applyMatrix4(m.matrix);
+    for(const[a,out]of[["position",pos],["normal",nor],["uv",uv]])for(const v of q.attributes[a].array)out.push(v);q.dispose();g.remove(m)}
+   const all=new T.BufferGeometry();[["position",pos,3],["normal",nor,3],["uv",uv,2]].forEach(([a,v,n])=>all.setAttribute(a,new T.Float32BufferAttribute(v,n)));g.add(new T.Mesh(all,mat))}};
+ new Set([...extras.filter(e=>e!==tailor),loom]).forEach(join)}
