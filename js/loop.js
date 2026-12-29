@@ -35,7 +35,7 @@ function frame(now){const dt=Math.max(0,Math.min(.1,(now-prev)/1000));prev=now;c
    for(const a of bobbing)a.rotation.z=Math.sin(clock*1.5)*.18;bars.forEach(b=>b.position.y=b.userData.y+(run("mega")?Math.sin(clock*4)*.35:0))}
  truck.position.set(-7,0,((clock*9)%46)-24);truck.rotation.y=-1.5708;wheel.rotation.z=run("crank")?clock*5:0;
   {const q=run("pedal")?Math.sin(clock*6):0;circHead.rotation.y=run("circ")?clock*4:0;beater.rotation.z=q*.3;treadles.forEach((p,i)=>p.rotation.z=(i?-q:q)*.14)}
- lumps.forEach((b,i)=>b.position.z=-21+((clock*4+i*1.8)%16));parcels.forEach((b,i)=>b.position.z=-3+((clock*4+i*7)%20));
+ lumps.forEach((b,i)=>b.position.z=-21+((clock*4+i*1.3)%12));parcels.forEach((b,i)=>b.position.z=1+((clock*4+i*5.33)%16));
  finds.forEach((g,i)=>g.visible=i<S.found);
  cars.forEach((c,i)=>{c.visible=S.done;c.position.set(i%2?3:-3,0,((i%2?1:-1)*clock*12+i*30)%90*(i%2?1:1));c.position.z=((c.position.z+90)%90)-80});
  {const inShop=inRoom(1);if(!inShop)shopShut=false;const show=playing&&inShop&&!shopShut;if(show&&$("shopbox").hidden&&document.pointerLockElement)document.exitPointerLock();$("shopbox").hidden=!show}

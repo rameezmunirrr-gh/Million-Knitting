@@ -13,6 +13,7 @@ Yarn falls from the sky and blocks the road, so nobody can drive in or out. The 
 W A S D walk. Arrow keys, drag or mouse look (V) turn the head. E, Space or click to work; hold to knit; tap to pick up goods. Touch: left circle walks, drag looks, Use works.
 
 ## Done
+- Road layout: four areas with coloured floor pads (pull, loom, sew, sell), each with its machines beside it.
 - One hold carries on at a station: unload, then knit or sew, then pick up.
 - Clothes keep the colour they were made with when a new dye is bought (`S.dm` in the save).
 - Knit texture on garments, painted on a canvas.
