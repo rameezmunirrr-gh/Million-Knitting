@@ -43,7 +43,7 @@ function sell(m){S.used+=m;S.money+=m*P.price}
 /* the station that needs you next, or -1 when everything runs itself */
 function target(){if(S.hand==="yarn")return 1;if(S.hand==="goods")return 2;if(S.hand==="cloth")return 3;
  if((!P.tailor&&S.cloth>=.001)||(!P.zip&&S.sewn>=.001))return 3;
- if(!P.zip&&S.out>0&&(S.out>=P.D||S.bin<.001||P.auto))return 1;if(!P.auto&&S.bin>=.001)return 1;
+ if(!P.zip&&S.out>0&&(S.out>=P.DC||S.bin<.001||P.auto))return 1;if(!P.auto&&S.bin>=.001)return 1;
  if(unpulled()>=.001&&(!P.belt||S.o.loader))return 0;if(!P.zip&&S.out>0)return 1;return -1}
 /* knitting lasts only while E, Space, the mouse button or Use is held down */
 let mouseHeld=false,actHeld=false,knitT=0;
@@ -75,7 +75,7 @@ function done(k,i){
  if(k==="drop"){if(i===3)S.cloth+=S.hn;else S.bin+=S.hn;S.hand=null;S.hn=0;}
  if(k==="knit"){const m=Math.min(P.K<=2?1:P.K,S.bin);knitT=0;S.bin-=m;S.out+=m;S.made++;if(holding()&&canKnit()){start("knit",knitTime(),1);job.chained=true}}
  if(k==="change"){S.outfit=((S.outfit||0)+1)%5;wear();say(`You changed into your ${OUTFITS[S.outfit][0]} outfit.`);save()}
- if(k==="take"&&i===1){S.hand="cloth";S.hn=Math.min(P.D,S.out);S.out-=S.hn}
+ if(k==="take"&&i===1){S.hand="cloth";S.hn=Math.min(P.DC,S.out);S.out-=S.hn}
  if(k==="sew"){knitT=0;sew(Math.min(P.SK,S.cloth));if(holding()&&canSew()){start("sew",sewTime(),3);job.chained=true}}
  if(k==="take"&&i===3){S.hand="goods";S.ht=firstReady();S.hn=Math.min(P.D,S.sewn);S.sewn-=S.hn;S.first+=S.hn}
  if(k==="serve"){const m=S.hn;S.hand=null;S.hn=0;sell(m);nextCustomer(Array.from({length:Math.max(1,Math.min(8,Math.ceil(m)))},(_,i)=>carried(i)));say(m<=2?`Sold ${(m>1?[0,1]:[0]).map(i=>ART[KINDS[carried(i)%6]]).join(" and ")} for $${fmt(m*P.price)}.`:`Sold ${fmt(m)} m of clothes for $${fmt(m*P.price)}.`);sfx("sell")}}
@@ -102,7 +102,7 @@ function step(dt){if(S.done||!playing)return;if(S.used>0||S.hn>0)S.time+=dt;
 function buy(id){const it=shopList(S.o).find(x=>x.id===id);if(!it||S.money<it.price-1e-6)return;S.money-=it.price;S.o[id]=(S.o[id]||0)+1;if(id.startsWith("dye")){const from=Math.ceil(S.first+S.sewn-1e-6);S.dm=S.dm.filter(m=>m[0]<from).concat([[from,owned(S.o)]])}P=params(S.o,S.n);say(`${it.name}: ${it.eff.toLowerCase()}.`);sfx("buy");shopKey=null;save();hud();if(EQ.some(e=>e[0]===id))reveal(id,it)}
 function hud(){$("money").textContent="$"+fmt(S.money+1e-6);$("left").textContent=Math.ceil(TOTAL-S.used).toLocaleString("en-US");
  $("inv").textContent=(S.hand?`In your hands: ${fmt(S.hn)} m of ${S.hand==="goods"?"clothes":S.hand}`:"Your hands are empty");
- $("rate").textContent=`${[[S.bin,"yarn at the loom"],[S.out,"cloth at the loom"],[S.cloth,"to sew"],[S.sewn,"clothes ready"]].filter(a=>a[0]>=.001).map(a=>fmt(a[0])+" "+a[1]).join(" · ")}`;
+ $("rate").textContent=`${[[S.bin,"yarn at the loom"],[S.out,"cloth at the loom"],[S.cloth,"m of cloth to sew"],[S.sewn,"clothes ready"]].filter(a=>a[0]>=.001).map(a=>fmt(a[0])+" "+a[1]).join(" · ")}`;
  $("found").textContent=`Free upgrades: ${S.n} of ${FREE.length}`+(S.n<FREE.length?`, next at ${fmt(FREE[S.n][0])} m`:"");
  const t=target(),i=nearest(),tap=touch?"Tap Use":"Click",useKey=touch?"Use":"E";
  $("goal").textContent=atRobe()?`Hold ${useKey} to change clothes`:inRoom(1)?"Welcome to the shop":S.done?"The town is free":job?{pull:"Pulling…",drop:"Unloading…",knit:`${S.o.loom?"Weaving":"Knitting"} cloth…`,sew:"Sewing…",take:"Picking up…",serve:"Packing…",change:"Changing…"}[job.kind]:t<0?"The machines are doing everything":i===3&&canSew()?`Hold ${useKey} to sew`:i===1&&canKnit()?`Hold ${useKey} to knit`:i===t?[`Hold ${useKey} to pull yarn`,S.hand?`Hold ${useKey} to unload yarn`:`Hold ${useKey} to pick up cloth`,`Hold ${useKey} to pack and sell`,S.hand?`Hold ${useKey} to unload cloth`:`Hold ${useKey} to pick up clothes`][t]:`Go to ${ST[t].num}. ${ST[t].n}`;
