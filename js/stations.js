@@ -30,7 +30,6 @@ box(.8,2.6,2.6,"#7b553a",22.4,1.3,-15);for(let i=0;i<4;i++){const g=garment(["sh
 box(.9,1,3,"#a46a3f",-23,.5,-15);const keeper=person("#d1495b");keeper.position.set(-24,0,-15);keeper.rotation.y=1.57;
 for(let i=0;i<64;i++){const a=i/64*6.2832,x=Math.cos(a)*30.3,z=Math.sin(a)*30.3;if(z<0&&Math.abs(x)<13.5||ROOMS.some(([rx,rz])=>Math.abs(x-rx)<5&&Math.abs(z-rz)<5))continue;box(.8,1.8,3.1,"#9a8f86",x,.9,z).rotation.y=-a}
 for(let z=-27;z>-84;z-=3)for(const s of[-13.7,13.7])box(.8,1.8,3.1,"#9a8f86",s,.9,z);
-for(let i=0;i<150;i++){const a=i*2.4,d=33+(i*7)%24,x=Math.cos(a)*d,z=Math.sin(a)*d;if(z<0&&Math.abs(x)<17)continue;if(i%4){cyl(.3,.4,1.6,"#7b553a",x,.8,z);cone(1.7,3.4,"#3f8a57",x,3.2,z)}else ball(1.3,"#77757d",x,.5,z)}
 /* [from z, to z, colour]: pull, loom, sew, sell */
 for(const[a,b,c]of[[-24.5,-13.5,"#ff6fa5"],[-12.8,.2,"#4aa3ff"],[2.4,9.8,"#ffc933"],[11.6,19.8,"#4cd98a"]]){const m=new T.Mesh(new T.PlaneGeometry(10,b-a),new T.MeshBasicMaterial({color:c,transparent:true,opacity:.2,depthWrite:false}));m.rotation.x=-1.5708;m.position.set(0,.048,(a+b)/2);scene.add(m)}
 const rings=ST.map(s=>{const m=new T.Mesh(new T.RingGeometry(2.45,2.7,48),new T.MeshBasicMaterial({color:"#ffffff",transparent:true,opacity:.3,depthWrite:false}));m.rotation.x=-1.5708;m.position.set(s.x,.06,s.z);scene.add(m);return m});

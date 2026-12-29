@@ -15,20 +15,17 @@ box(400,1,400,"#79b86a",0,-.5,0);
 function paint(base,dots,joints){const c=document.createElement("canvas");c.width=c.height=128;const g=c.getContext("2d");g.fillStyle=base;g.fillRect(0,0,128,128);
  for(let i=0;i<900;i++){g.fillStyle=dots[i%dots.length];g.fillRect((i*73+i*i*7)%128,(i*151+i*i*3)%128,2,2)}
  if(joints){g.fillStyle=joints;for(let y=0;y<128;y+=32){g.fillRect(0,y,128,3);for(let x=(y/32%2)*32;x<128;x+=64)g.fillRect(x,y,3,32)}}return c}
-const GRASS=paint("#79ad5c",["#6a9c4f","#8bbd6b","#97b85f"]),ASPHALT=paint("#4d5058",["#44474e","#5b5e66","#6b6d73"]),PAVE=paint("#c9b49a",["#bda78d","#d6c3aa"],"#94816b");
+const GRASS=(()=>{const c=document.createElement("canvas");c.width=c.height=256;const g=c.getContext("2d");g.fillStyle="#76ab55";g.fillRect(0,0,256,256);g.lineWidth=2;
+ for(let i=0;i<2400;i++){const x=(i*97+i*i*13)%256,y=(i*57+i*i*31)%256;g.strokeStyle=["#639a47","#87ba63","#96c46a","#5d9144","#a3c96c"][i%5];g.beginPath();g.moveTo(x,y);g.lineTo(x+(i%7)-3,y-5-(i%5));g.stroke()}return c})(),ASPHALT=paint("#4d5058",["#44474e","#5b5e66","#6b6d73"]),PAVE=paint("#c9b49a",["#bda78d","#d6c3aa"],"#94816b");
 function surface(img,geo,y,rx,ry){const t=new T.CanvasTexture(img);t.wrapS=t.wrapT=T.RepeatWrapping;t.repeat.set(rx,ry);t.anisotropy=4;const m=new T.Mesh(geo,new T.MeshLambertMaterial({map:t}));m.rotation.x=-Math.PI/2;m.position.y=y;scene.add(m);return m}
 const strip=(img,w,len,x,z,y)=>{const m=surface(img,new T.PlaneGeometry(w,len),y,w/2,len/2);m.position.x=x;m.position.z=z;return m};
-surface(GRASS,new T.CircleGeometry(30,64),.03,20,20);strip(GRASS,27,58,0,-55,.028);
 strip(ASPHALT,11,109,0,-25,.045);
 for(const k of[-1,1]){strip(PAVE,2.2,109,k*6.6,-25,.055);box(.25,.16,109,"#d9d6ce",k*5.55,.08,-25);box(.14,.02,109,"#eeeeee",k*5.1,.06,-25)}
 for(let z=-78;z<28;z+=4)box(.22,.02,2,"#ffd21f",0,.065,z);
 /* footpaths from the pavement to every door: [door x, door z] */
 for(const[x,z]of[[-21,.84],[20.2,2.5],[-17.6,11.8],[8.6,20.6],[15,-15],[-17,-15]]){const k=x<0?-1:1,len=Math.abs(x-k*7.6);if(len>.3){const m=strip(PAVE,len,2,k*(7.6+len/2),z,.05);m.material.map.repeat.set(len/2,1)}}
 const TOWNTREES=[[-11,-22],[11,-22],[-12,-4],[12,-4],[-17,9],[17,8],[-10,17],[15,20],[-17,-6],[19,-6],[-9,26],[23,11]];
-for(const[x,z]of TOWNTREES){cyl(.22,.32,2.4,"#7b553a",x,1.2,z);for(const[a,b,c,r]of[[0,3.3,0,1.3],[.7,2.9,.2,.8],[-.6,3,-.3,.9]])ball(r,r>1?"#4f9a52":"#438a4a",x+a,b,z+c);
- for(let i=0;i<6;i++)ball(.09,i%2?"#ffe066":"#f2769b",x+Math.cos(i)*.85,.14,z+Math.sin(i)*.85)}
 for(const z of[-22,-8,7,16])for(const x of[-8,8]){cyl(.07,.1,3.2,"#3a3f55",x,1.6,z);ball(.22,"#ffe9a0",x,3.3,z)}
-for(const[x,z]of[[-23,5],[-22,-4],[22,7],[22,-2],[-19,18],[-23,10],[13,25],[7,25],[16,-20],[-16,-20]])for(let i=0;i<3;i++)ball(.45-i*.07,"#3f8a57",x+i*.45,.3,z+(i%2)*.3);
 /* mountain */
 const mount=group(0,0,-42),yarnBall=group(0,0,0,mount);ball(.985,"#a82a5c",0,0,0,yarnBall);
 /* wound yarn: bands of thin twisted strands lying side by side. One instanced ring keeps it to a single draw call */
