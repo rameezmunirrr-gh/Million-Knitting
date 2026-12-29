@@ -21,9 +21,9 @@ function frame(now){const dt=Math.max(0,Math.min(.1,(now-prev)/1000));prev=now;c
  const t=target();arrow.visible=t>=0&&!S.done&&!job;if(t>=0)arrow.position.set(ST[t].x,4.2+Math.sin(clock*4)*.25,ST[t].z);arrow.rotation.y=clock*2;arrow.scale.setScalar(Math.max(.3,Math.min(.8,Math.hypot(me.x-arrow.position.x,me.z-arrow.position.z)/12)));
  {const w=new T.Vector3();for(const g of signs){g.getWorldPosition(w);const k=Math.max(.35,Math.min(1,Math.hypot(me.x-w.x,me.z-w.z)/9));g.scale.set(2.8*k,.7*k,1)}}
  /* automatic deliveries keep the line moving too */
- if(playing&&!S.done&&P.zip&&S.out>0&&(autoT+=dt)>2.5&&ready()){autoT=0;nextCustomer((S.pile&&S.pile.length?S.pile.slice(-2):[0]))}
+ if(playing&&!S.done&&P.zip&&S.out>0&&(autoT+=dt)>2.5&&ready()){autoT=0;nextCustomer([1,2].map(i=>dyed(Math.max(0,firstReady()-i))))}
  moveCustomers(dt);animate(dt);
- {const n=S.bin<1?0:Math.min(5,1+Math.floor(Math.log10(S.bin)/1.3));tableYarn.forEach((b,i)=>b.visible=i<n);folded.forEach((q,i)=>q.visible=i<Math.ceil(S.out-.001));const k=Math.min(8,Math.ceil(S.sewn-.001)),pile=S.pile||[];sewn.forEach((q,i)=>{q.visible=i<k;if(i<k)q.userData.w.show(pile.length?pile[i%pile.length]:0)});for(const q of tableNeedles)q.visible=!knitting}
+ {const n=S.bin<1?0:Math.min(5,1+Math.floor(Math.log10(S.bin)/1.3));tableYarn.forEach((b,i)=>b.visible=i<n);folded.forEach((q,i)=>q.visible=i<Math.ceil(S.out-.001));const k=Math.min(8,Math.ceil(S.sewn-.001));sewn.forEach((q,i)=>{q.visible=i<k;if(i<k)q.userData.w.show(dyed(firstReady()+i))});for(const q of tableNeedles)q.visible=!knitting}
  sewNeedle.position.y=1.42+(job&&job.kind==="sew"||S.o.tailor&&S.cloth>=.001?Math.abs(Math.sin(clock*18))*.1:0);tailor.userData.work=S.cloth>=.001;
  /* the loom takes the centre spot and the table moves beside it */
  loom.visible=!!S.o.loom;tableG.position.x=S.o.loom?2.7:0;shuttle.position.x=run("loom")?Math.sin(clock*7)*.55:-.55;if(S.o.loom)for(const q of tableNeedles)q.visible=false;

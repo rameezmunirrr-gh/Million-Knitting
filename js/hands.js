@@ -61,5 +61,5 @@ function animateHands(dt,moving){
  hGood.visible=S.hand==="goods"&&!trayOn;{const two=S.hn>1;held.show(carried(0));held2.show(carried(1));held2.root.visible=two;held.root.position.x=two?-.11:0;held2.root.position.x=.11;held.root.scale.setScalar(two?.75:1);held2.root.scale.setScalar(.75)}
  trayItems.forEach((q,i)=>{q.visible=i<Math.ceil(S.hn);q.userData.w.show(carried(i))});hGood.position.set(0,-.36+up+sway+reach*.08,-.98-reach*.4);
  tray.visible=trayOn;tray.position.set(0,-.4+up+sway+reach*.08,-.95-reach*.4);tray.scale.setScalar(Math.min(1,kx+.1));
- work.visible=kind==="sew";making.show(dyed(S.sn));making.root.scale.y=.2+.8*q;making.root.position.y=.14-.08*q;work.position.set(0,-.42+up+Math.sin(clock*12)*.008,-.92);
+ work.visible=kind==="sew";making.show(dyed(firstReady()+Math.floor(S.sewn)));making.root.scale.y=.2+.8*q;making.root.position.y=.14-.08*q;work.position.set(0,-.42+up+Math.sin(clock*12)*.008,-.92);
  pulled.visible=kind==="pull"}

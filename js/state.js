@@ -1,6 +1,6 @@
 const $=id=>document.getElementById(id),KEY="yarn-mountain-3d-v2";
 if(!window.THREE){$("intro").firstElementChild.textContent="The 3D engine did not load. Check your connection and reload.";throw new Error("three missing")}
-const fill=()=>({money:0,used:0,o:{},n:0,hand:null,hn:0,made:0,ht:0,bin:0,out:0,cloth:0,sewn:0,sn:0,time:0,done:false});
+const fill=()=>({money:0,used:0,o:{},n:0,hand:null,hn:0,made:0,ht:0,bin:0,out:0,cloth:0,sewn:0,first:0,time:0,done:false});
 let S=fill();try{const x=JSON.parse(localStorage.getItem(KEY));if(x&&x.o)S=Object.assign(fill(),x)}catch(e){}
 let P=params(S.o,S.n),sound=false,ac,shopKey=null,shopShut=false,playing=false,job=null,kp=0;
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
