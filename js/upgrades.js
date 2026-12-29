@@ -32,7 +32,7 @@ const finds=SPOTS.map(([x,z],i)=>{const g=group(x,0,z);g.visible=false;
  if(i==3){cyl(.05,.05,2.4,"#444",0,1.2,0,g);cone(1.3,.7,"#8e5bd1",0,2.5,0,g)}
  if(i==4){box(1.8,.9,.9,"#fff",0,.55,0,g);ball(.45,"#fff",1.1,.9,0,g);ball(.3,"#333",-.3,.9,.35,g)}
  if(i==5){box(2,1.2,.8,"#222",0,1,0,g);box(1.9,.1,.35,"#fff",0,.95,.55,g);for(const s of[-.8,.8])box(.15,.5,.15,"#222",s,.25,0,g)}
- if(i==6)house(0,0,"#f2c14e",0,g);
+ if(i==6)house(0,0,1,0,g);
  if(i==7){box(5,2,2,"#f4a300",0,1.5,0,g);for(let k=-2;k<2;k++)box(.7,.7,2.05,"#cfefff",k*1.1+.4,1.9,0,g);for(const a of[-1.6,1.6])for(const b of[-1,1])ball(.45,"#222",a,.45,b,g)}
  if(i==8){cyl(1,1.5,9,"#fff",0,4.5,0,g);for(const y of[3,6])cyl(1.3,1.35,1,"#d1495b",0,y,0,g);ball(.9,"#ffe27a",0,9.6,0,g)}
  if(i==9){const p=cyl(1.4,1.4,.1,"#6b4a5e",0,.08,0,g);for(const[a,b]of[[-1.7,-1],[-.6,-2],[.6,-2],[1.7,-1]])cyl(.5,.5,.1,"#6b4a5e",a,.08,b,g)}

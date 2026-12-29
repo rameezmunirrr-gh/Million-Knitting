@@ -22,13 +22,13 @@ const sewn=[];{const g=group(0,0,6);box(2,.14,1.1,"#a46a3f",0,.95,0,g);for(const
  sewn.push(clothPile(g));sewn[0].root.position.set(-.25,1.05,0);sign("3. Sew",0,2.6,0,g)}
 /* walk-in rooms. d: which way the door faces on x */
 const ROOMS=[[19,-15,-1,"#f2c14e","My house"],[-21,-15,1,"#e8905a","Shop"]],WALLS=[];
-for(const[x,z,d,c,name]of ROOMS){for(const[a,b,w,l]of[[-4*d,0,.3,7],[0,-3.5,8,.3],[0,3.5,8,.3],[4*d,-2.35,.3,2.3],[4*d,2.35,.3,2.3]]){box(w,3.4,l,c,x+a,1.7,z+b);WALLS.push([x+a,z+b,w/2,l/2])}
- box(8.3,.2,7.3,"#7a3d55",x,3.5,z);box(7.6,.05,6.6,"#c79a6b",x,.07,z);sign(name,x+4.6*d,3.9,z)}
+for(const[x,z,d,c,name]of ROOMS){for(const[a,b,w,l]of[[-4*d,0,.3,7],[0,-3.5,8,.3],[0,3.5,8,.3],[4*d,-2.35,.3,2.3],[4*d,2.35,.3,2.3]]){slab(w,3.4,l,d<0?WALL.yellow:WALL.shopBrick,x+a,1.7,z+b,scene);WALLS.push([x+a,z+b,w/2,l/2])}
+ dressRoom(x,z,d,name==="Shop");sign(name,x+4.9*d,3.9,z)}
 /* wardrobe in the house */
 box(.8,2.6,2.6,"#7b553a",22.4,1.3,-15);for(let i=0;i<4;i++){const g=garment(["shirt","sweater","pants","hat"][i],scene);g.position.set(21.9,1.6,-15.9+i*.6);g.rotation.y=-1.57;g.scale.setScalar(.5)}
 /* shop counter */
 box(.9,1,3,"#a46a3f",-23,.5,-15);const keeper=person("#d1495b");keeper.position.set(-24,0,-15);keeper.rotation.y=1.57;
-for(let i=0;i<64;i++){const a=i/64*6.2832,x=Math.cos(a)*30.3,z=Math.sin(a)*30.3;if(z<0&&Math.abs(x)<13.5)continue;box(.8,1.8,3.1,"#9a8f86",x,.9,z).rotation.y=-a}
+for(let i=0;i<64;i++){const a=i/64*6.2832,x=Math.cos(a)*30.3,z=Math.sin(a)*30.3;if(z<0&&Math.abs(x)<13.5||ROOMS.some(([rx,rz])=>Math.abs(x-rx)<5&&Math.abs(z-rz)<5))continue;box(.8,1.8,3.1,"#9a8f86",x,.9,z).rotation.y=-a}
 for(let z=-27;z>-84;z-=3)for(const s of[-13.7,13.7])box(.8,1.8,3.1,"#9a8f86",s,.9,z);
 for(let i=0;i<150;i++){const a=i*2.4,d=33+(i*7)%24,x=Math.cos(a)*d,z=Math.sin(a)*d;if(z<0&&Math.abs(x)<17)continue;if(i%4){cyl(.3,.4,1.6,"#7b553a",x,.8,z);cone(1.7,3.4,"#3f8a57",x,3.2,z)}else ball(1.3,"#77757d",x,.5,z)}
 /* [from z, to z, colour]: pull, loom, sew, sell */

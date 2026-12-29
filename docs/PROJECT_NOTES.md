@@ -13,6 +13,7 @@ Yarn falls from the sky and blocks the road, so nobody can drive in or out. The 
 W A S D walk. Arrow keys, drag or mouse look (V) turn the head. E, Space or click to work; hold to knit; tap to pick up goods. Touch: left circle walks, drag looks, Use works.
 
 ## Done
+- Houses: four different shapes with brick, board, plaster and timber finishes; wallpaper inside the shop and player house (`js/houses.js`).
 - Road layout: four areas with coloured floor pads (pull, loom, sew, sell), each with its machines beside it.
 - One hold carries on at a station: unload, then knit or sew, then pick up.
 - Clothes keep the colour they were made with when a new dye is bought (`S.dm` in the save).
@@ -62,6 +63,7 @@ W A S D walk. Arrow keys, drag or mouse look (V) turn the head. E, Space or clic
 | `state.js` | Saved state, formatting, sound |
 | `sound.js` | Sound effects and music |
 | `town.js` | Scene, road, houses, ball, clothes, signs |
+| `houses.js` | Houses, wall patterns, wallpaper |
 | `people.js` | Jointed people and their animation |
 | `stations.js` | Reel, table, loom, stall, shop, house, walls |
 | `customers.js` | The queue at the stall |

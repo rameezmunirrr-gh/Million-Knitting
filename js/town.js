@@ -29,8 +29,6 @@ for(const[x,z]of TOWNTREES){cyl(.22,.32,2.4,"#7b553a",x,1.2,z);for(const[a,b,c,r
  for(let i=0;i<6;i++)ball(.09,i%2?"#ffe066":"#f2769b",x+Math.cos(i)*.85,.14,z+Math.sin(i)*.85)}
 for(const z of[-22,-8,7,16])for(const x of[-8,8]){cyl(.07,.1,3.2,"#3a3f55",x,1.6,z);ball(.22,"#ffe9a0",x,3.3,z)}
 for(const[x,z]of[[-23,5],[-22,-4],[22,7],[22,-2],[-19,18],[-23,10],[13,25],[7,25],[16,-20],[-16,-20]])for(let i=0;i<3;i++)ball(.45-i*.07,"#3f8a57",x+i*.45,.3,z+(i%2)*.3);
-function house(x,z,col,ry=0,par=scene){const g=group(x,0,z,par);g.rotation.y=ry;box(5,3.4,4,col,0,1.7,0,g);const r=cone(4,2.4,"#7a3d55",0,4.6,0,g,4);r.rotation.y=Math.PI/4;box(1,1.8,.1,"#4a3550",0,.9,2.03,g);for(const s of[-1.6,1.6])box(.9,.9,.1,"#fff3b0",s,2,2.03,g);return g}
-const HOMES=[[-25,1,"#fbe0b5"],[24,3,"#bfe3d0"],[-21,14,"#c9d4f5"],[10,24,"#f6c5cf"]];for(const[x,z,c]of HOMES)house(x,z,c,Math.atan2(-x,-z));
 /* mountain */
 const mount=group(0,0,-42),yarnBall=group(0,0,0,mount);ball(.985,"#a82a5c",0,0,0,yarnBall);
 /* wound yarn: bands of thin twisted strands lying side by side. One instanced ring keeps it to a single draw call */
