@@ -30,8 +30,9 @@ function collide(){const R=.4;for(const[x,z,hx,hz,round=0,on]of[...movers(),...S
 const me={x:19,z:-15},look={yaw:1.5708,pitch:.02},keys={},stick={x:0,y:0};
 const unpulled=()=>Math.max(0,TOTAL-S.used-S.bin-S.out-S.cloth-S.sewn-S.hn);
 const nearest=()=>ST.findIndex(s=>Math.hypot(me.x-s.x,me.z-s.z)<2.8);
+/* S.dm lists [first piece number, colours] so clothes already waiting keep theirs when a dye is bought */
 /* a new garment takes the next shape and the next colour you own */
-function dyed(n){const c=[0,1,2,3,4].filter(i=>!i||S.o["dye"+i]);return n%6+6*c[(n+Math.floor(n/6))%c.length]}
+function dyed(n){let c=S.dm[0][1];for(const[from,set]of S.dm)if(n>=from)c=set;return n%6+6*c[(n+Math.floor(n/6))%c.length]}
 function sew(m){if(m<=0)return;S.cloth-=m;S.sewn+=m}
 /* S.first numbers the oldest finished piece still on the table. A piece's number fixes its shape and colour,
    so no list is needed however many pieces are waiting */
@@ -55,7 +56,7 @@ const canKnit=()=>playing&&!S.done&&nearest()===1&&!S.hand&&!P.auto&&S.bin>=.001
 const canSew=()=>playing&&!S.done&&nearest()===3&&!S.hand&&!P.tailor&&S.cloth>=.001;
 const canServe=()=>playing&&!S.done&&nearest()===2&&S.hand==="goods"&&ready();
 const sewTime=()=>P.st;
-function start(kind,dur,i){job={kind,dur,i,t:0};if(kind==="knit"||kind==="sew")job.t=job.from=Math.min(knitT,dur*.95);beep(330)}
+function start(kind,dur,i){job={kind,dur,i,t:0};if(kind==="knit"||kind==="sew")job.t=job.from=Math.min(knitT,dur*.95);sfx("start")}
 /* letting go keeps the half-made piece for later. A quick tap picks up finished goods instead */
 /* every action is a hold: letting go stops it. Weaving and sewing keep their progress */
 function release(){if(job.kind==="knit"||job.kind==="sew")knitT=job.t;job=null}
@@ -77,20 +78,20 @@ function done(k,i){
  if(k==="take"&&i===1){S.hand="cloth";S.hn=Math.min(P.D,S.out);S.out-=S.hn}
  if(k==="sew"){knitT=0;sew(Math.min(P.SK,S.cloth));if(holding()&&canSew()){start("sew",sewTime(),3);job.chained=true}}
  if(k==="take"&&i===3){S.hand="goods";S.ht=firstReady();S.hn=Math.min(P.D,S.sewn);S.sewn-=S.hn;S.first+=S.hn}
- if(k==="serve"){const m=S.hn;S.hand=null;S.hn=0;sell(m);nextCustomer(Array.from({length:Math.max(1,Math.min(8,Math.ceil(m)))},(_,i)=>carried(i)));say(m<=2?`Sold ${(m>1?[0,1]:[0]).map(i=>ART[KINDS[carried(i)%6]]).join(" and ")} for $${fmt(m*P.price)}.`:`Sold ${fmt(m)} m of clothes for $${fmt(m*P.price)}.`);beep(660,.15)}}
+ if(k==="serve"){const m=S.hn;S.hand=null;S.hn=0;sell(m);nextCustomer(Array.from({length:Math.max(1,Math.min(8,Math.ceil(m)))},(_,i)=>carried(i)));say(m<=2?`Sold ${(m>1?[0,1]:[0]).map(i=>ART[KINDS[carried(i)%6]]).join(" and ")} for $${fmt(m*P.price)}.`:`Sold ${fmt(m)} m of clothes for $${fmt(m*P.price)}.`);sfx("sell")}}
 let skp=0;
 function step(dt){if(S.done||!playing)return;if(S.used>0||S.hn>0)S.time+=dt;
  if(job&&!holding())release();
- if(job){if(job.i!==nearest()){job=null}else{job.t+=dt;if(job.kind==="pull"){const q=Math.min(1,job.t/job.dur);reeled+=(q-(job.spun||0))*Math.min(P.G,unpulled());job.spun=q}if(job.t>=job.dur){const k=job.kind,i=job.i;job=null;done(k,i)}}}
+ if(job){if(job.i!==nearest()){job=null}else{job.t+=dt;if((job.tick=(job.tick||0)-dt)<=0&&(job.kind==="pull"||job.kind==="knit"||job.kind==="sew")){job.tick=job.kind==="sew"?.11:.19;sfx(job.kind)}if(job.kind==="pull"){const q=Math.min(1,job.t/job.dur);reeled+=(q-(job.spun||0))*Math.min(P.G,unpulled());job.spun=q}if(job.t>=job.dur){const k=job.kind,i=job.i;job=null;done(k,i)}}}
  /* machines that work without you */
  if(P.belt){const room=Math.max(0,P.bin-S.bin);const m=Math.min(P.belt*dt,room,unpulled());S.bin+=m;reeled+=m}
  if(P.auto){kp+=dt/P.tk;const cycles=Math.floor(kp);if(cycles){kp-=cycles;const m=Math.min(cycles*P.K,S.bin);S.bin-=m;S.out+=m;S.made+=cycles}}
  if(P.tailor){skp+=dt/P.st;const c=Math.floor(skp);if(c){skp-=c;sew(Math.min(c*P.SK,S.cloth))}}
  if(P.zip){const c=Math.min(P.zip*dt,S.out);S.out-=c;S.cloth+=c;const m=Math.min(P.zip*dt,S.sewn);S.sewn-=m;S.first+=m;sell(m)}
- while(S.n<FREE.length&&S.used>=FREE[S.n][0]-1e-6){say(`Free upgrade: ${FREE[S.n][1].toLowerCase()}.`);S.n++;P=params(S.o,S.n);beep(880,.2);save()}
- while(S.found<FINDS.length&&S.used>=FINDS[S.found][1]){say(`A ${FINDS[S.found][0].toLowerCase()} came out of the yarn!`);S.found++;beep(980,.3)}
+ while(S.n<FREE.length&&S.used>=FREE[S.n][0]-1e-6){say(`Free upgrade: ${FREE[S.n][1].toLowerCase()}.`);S.n++;P=params(S.o,S.n);sfx("free");save()}
+ while(S.found<FINDS.length&&S.used>=FINDS[S.found][1]){say(`A ${FINDS[S.found][0].toLowerCase()} came out of the yarn!`);S.found++;sfx("find")}
  if(TOTAL-S.used<.5){S.used=TOTAL;S.done=true;job=null;S.hand=null;S.hn=0;save();finish()}}
-function buy(id){const it=shopList(S.o).find(x=>x.id===id);if(!it||S.money<it.price-1e-6)return;S.money-=it.price;S.o[id]=(S.o[id]||0)+1;P=params(S.o,S.n);say(`${it.name}: ${it.eff.toLowerCase()}.`);beep(700,.15);shopKey=null;save();hud()}
+function buy(id){const it=shopList(S.o).find(x=>x.id===id);if(!it||S.money<it.price-1e-6)return;S.money-=it.price;S.o[id]=(S.o[id]||0)+1;if(id.startsWith("dye")){const from=Math.ceil(S.first+S.sewn-1e-6);S.dm=S.dm.filter(m=>m[0]<from).concat([[from,owned(S.o)]])}P=params(S.o,S.n);say(`${it.name}: ${it.eff.toLowerCase()}.`);sfx("buy");shopKey=null;save();hud()}
 function hud(){$("money").textContent="$"+fmt(S.money+1e-6);$("left").textContent=Math.ceil(TOTAL-S.used).toLocaleString("en-US");
  $("inv").textContent=(S.hand?`In your hands: ${fmt(S.hn)} m of ${S.hand==="goods"?"clothes":S.hand}`:"Your hands are empty");
  $("rate").textContent=`${[[S.bin,"yarn at the loom"],[S.out,"cloth at the loom"],[S.cloth,"to sew"],[S.sewn,"clothes ready"]].filter(a=>a[0]>=.001).map(a=>fmt(a[0])+" "+a[1]).join(" · ")}`;

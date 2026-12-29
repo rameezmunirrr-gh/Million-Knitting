@@ -1,4 +1,4 @@
-# Project notes (28 December 2026)
+# Project notes (29 December 2026)
 
 ## Story
 Yarn falls from the sky and blocks the road, so nobody can drive in or out. The player, a hero and businessman, sets up a pulling reel, a knitting table and a selling table. Demand never runs out. When all the yarn is sold, the road opens and the town celebrates.
@@ -13,6 +13,9 @@ Yarn falls from the sky and blocks the road, so nobody can drive in or out. The 
 W A S D walk. Arrow keys, drag or mouse look (V) turn the head. E, Space or click to work; hold to knit; tap to pick up goods. Touch: left circle walks, drag looks, Use works.
 
 ## Done
+- Clothes keep the colour they were made with when a new dye is bought (`S.dm` in the save).
+- Knit texture on garments, painted on a canvas.
+- Synthesised sound effects and a background tune with its own Music button (`js/sound.js`).
 - Polish pass: merged machine meshes for phones, station rings, smaller hands and a full-screen shop on narrow screens, knitting names, Continue button, sound on after Start, icon and description. A simulated full run finishes in about 2.7 hours.
 - Every action in the world is hold-to-do (E, Space, left mouse or the Use button). Menu buttons are still clicks.
 - A packing table beside the stall: clothes are packed into a shopping bag during the sale, and buyers carry bags home. No extra step for the player.
@@ -53,6 +56,7 @@ W A S D walk. Arrow keys, drag or mouse look (V) turn the head. E, Space or clic
 |---|---|
 | `data.js` | `EQ` (equipment), `AD` (add-ons), `FREE` (free upgrades); `params()` turns purchases into speeds and sizes |
 | `state.js` | Saved state, formatting, sound |
+| `sound.js` | Sound effects and music |
 | `town.js` | Scene, road, houses, ball, clothes, signs |
 | `people.js` | Jointed people and their animation |
 | `stations.js` | Reel, table, loom, stall, shop, house, walls |

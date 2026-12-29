@@ -16,9 +16,11 @@ addEventListener("keydown",e=>{if(e.ctrlKey||e.metaKey||e.altKey)return;keys[e.c
 addEventListener("keyup",e=>keys[e.code]=false);addEventListener("blur",()=>{for(const k in keys)keys[k]=false;mouseHeld=actHeld=false});
 $("shut").onclick=()=>{shopShut=true};addEventListener("keydown",e=>{if(e.key==="Escape")shopShut=true});
 $("shop").onclick=e=>{const b=e.target.closest("button");if(b)buy(b.dataset.id)};
-$("snd").onclick=e=>{sound=!sound;e.target.textContent=sound?"Sound on":"Sound off";beep(600)};
+$("snd").onclick=e=>{sound=!sound;e.target.textContent=sound?"Sound on":"Sound off";sfx("start")};
+$("mus").onclick=e=>{music=!music;e.target.textContent=music?"Music on":"Music off";try{localStorage.setItem(KEY+"-music",music?"on":"off")}catch(x){}if(music){sound=true;$("snd").textContent="Sound on";try{audio()}catch(x){}}};
+if(!music)$("mus").textContent="Music off";
 if(S.used>0||S.money>0||S.hand)$("start").textContent="Continue";
-$("start").onclick=()=>{sound=true;$("snd").textContent="Sound on";playing=true;$("intro").hidden=true;if(S.done)finish()};
+$("start").onclick=()=>{sound=true;$("snd").textContent="Sound on";try{audio()}catch(e){}playing=true;$("intro").hidden=true;if(S.done)finish()};
 function restart(){S=fill();P=params(S.o,0);job=null;kp=0;knitT=0;shopKey=null;S.found=0;$("end").hidden=true;me.x=19;me.z=-15;look.yaw=1.5708;wear();look.pitch=.02;mr=14.5;save();hud();say("A fresh billion metres. Follow the yellow arrow.")}
 let armed=0;$("reset").onclick=e=>{if(Date.now()-armed<4000){armed=0;e.target.textContent="Restart";restart()}else{armed=Date.now();e.target.textContent="Tap again to erase";setTimeout(()=>e.target.textContent="Restart",4000)}};
 $("again").onclick=restart;$("close").onclick=()=>$("end").hidden=true;

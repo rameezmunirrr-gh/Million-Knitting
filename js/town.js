@@ -47,12 +47,18 @@ const mount=group(0,0,-42),yarnBall=group(0,0,0,mount);ball(.985,"#a82a5c",0,0,0
 let mr=14.5;
 for(const c of["#c4356f","#e8739f","#a82a5c"]){M(c).emissive=new T.Color(c);M(c).emissiveIntensity=.28}
 /* ---------- clothes ---------- */
+/* rows of V stitches painted once. It is nearly white, so the material colour still decides the colour */
+const KNIT=(()=>{const c=document.createElement("canvas");c.width=c.height=64;const g=c.getContext("2d");g.fillStyle="#d4d4d4";g.fillRect(0,0,64,64);g.lineCap="round";g.lineWidth=5.5;g.strokeStyle="#fff";
+ for(let x=0;x<64;x+=16)for(let y=-16;y<80;y+=11){g.beginPath();g.moveTo(x+3,y);g.lineTo(x+7,y+10);g.moveTo(x+13,y);g.lineTo(x+9,y+10);g.stroke()}
+ const t=new T.CanvasTexture(c);t.wrapS=t.wrapT=T.RepeatWrapping;t.repeat.set(5,5);t.anisotropy=4;return t})();
+const knits={},knit=c=>{if(!knits[c]){const m=knits[c]=M(c).clone();m.map=KNIT;if(m.emissive.getHex())m.emissiveMap=KNIT}return knits[c]};
+const fabric=m=>{m.material=knit("#"+m.material.color.getHexString());return m};
 const KINDS=["shirt","pants","sweater","sock","hat","scarf"],ART={shirt:"a shirt",pants:"a pair of pants",sweater:"a sweater",sock:"a pair of socks",hat:"a woolly hat",scarf:"a scarf"};
 const COL={shirt:["#2f86d6","#1f5f9c"],pants:["#6a55b8","#493a85"],sweater:["#d6456f","#9c2c4e"],sock:["#f2a81d","#b87a0a"],hat:["#2a9d78","#1c6e54"],scarf:["#e4572e","#a83a1b"]};
 function flat(pts,col,par,x=0,y=0){const sh=new T.Shape();pts.forEach((q,i)=>i?sh.lineTo(q[0],q[1]):sh.moveTo(q[0],q[1]));
- const geo=new T.ExtrudeGeometry(sh,{depth:.12,bevelEnabled:true,bevelSize:.025,bevelThickness:.03,bevelSegments:2});geo.translate(0,0,-.06);return mesh(geo,col,x,y,0,par)}
+ const geo=new T.ExtrudeGeometry(sh,{depth:.12,bevelEnabled:true,bevelSize:.025,bevelThickness:.03,bevelSegments:2});geo.translate(0,0,-.06);return fabric(mesh(geo,col,x,y,0,par))}
 /* every piece is about 1 unit tall, so callers only choose a scale */
-function garment(kind,par){const g=group(0,0,0,par),[c,d]=COL[kind],trim=(w,h,x,y)=>box(w,h,.2,d,x,y,0,g);
+function garment(kind,par){const g=group(0,0,0,par),[c,d]=COL[kind],trim=(w,h,x,y)=>fabric(box(w,h,.2,d,x,y,0,g));
  if(kind==="shirt"){flat([[-.3,-.5],[.3,-.5],[.3,.14],[.42,.08],[.56,.3],[.3,.5],[.13,.5],[0,.38],[-.13,.5],[-.3,.5],[-.56,.3],[-.42,.08],[-.3,.14]],c,g);trim(.6,.06,0,-.47);for(const y of[.22,.04,-.14,-.32])ball(.028,"#ffffff",0,y,.1,g)}
  if(kind==="pants"){flat([[-.34,.5],[.34,.5],[.4,-.5],[.11,-.5],[0,.08],[-.11,-.5],[-.4,-.5]],c,g);trim(.68,.11,0,.45);trim(.28,.07,-.255,-.47);trim(.28,.07,.255,-.47)}
  if(kind==="sweater"){flat([[-.28,-.5],[.28,-.5],[.3,.18],[.43,-.34],[.6,-.3],[.45,.42],[.18,.5],[-.18,.5],[-.45,.42],[-.6,-.3],[-.43,-.34],[-.3,.18]],c,g);trim(.58,.1,0,-.45);trim(.34,.09,0,.5);for(const y of[.14,-.08])trim(.54,.05,0,y)}
@@ -62,14 +68,14 @@ function garment(kind,par){const g=group(0,0,0,par),[c,d]=COL[kind],trim=(w,h,x,
  return g}
 /* piece code = kind + 6 x colour. Colour 0 is the pink of the huge yarn */
 const DYES=[["#e8739f","#c4356f"],["#4a90e2","#2b5fa8"],["#f4c430","#c99a10"],["#4caf6e","#2f7d4a"],["#9b6bd3","#6c42a3"]];
-function dye(g,k,c){g.traverse(m=>{if(!m.isMesh)return;if(m.userData.role===undefined)m.userData.role=m.material===M(COL[KINDS[k]][0])?0:m.material===M(COL[KINDS[k]][1])?1:-1;if(m.userData.role>=0)m.material=M(DYES[c][m.userData.role])})}
+function dye(g,k,c){g.traverse(m=>{if(!m.isMesh)return;if(m.userData.role===undefined)m.userData.role=m.material===knit(COL[KINDS[k]][0])?0:m.material===knit(COL[KINDS[k]][1])?1:-1;if(m.userData.role>=0)m.material=knit(DYES[c][m.userData.role])})}
 /* folded clothes lie flat: a thin soft slab with rounded, drooping edges and a few creases */
 const PIECE=.38,SLABS={};
 function softSlab(w,t,dp,col,par,y=0){const key=`${w},${t},${dp}`;if(!SLABS[key]){const g=new T.BoxGeometry(w,t,dp,10,1,10),p=g.attributes.position;
   for(let i=0;i<p.count;i++){const a=p.getX(i)/w*2,b=p.getZ(i)/dp*2,h=p.getY(i),edge=Math.max(a**6,b**6);
    p.setXYZ(i,p.getX(i)*(1-.09*b**4),h*(1-.65*edge)-.022*a*a*b*b+(h>0?.007*Math.sin(a*6+b*3)*(1-edge):-.012*edge),p.getZ(i)*(1-.09*a**4))}
   g.computeVertexNormals();SLABS[key]=g}
- return mesh(SLABS[key],col,0,y,0,par)}
+ return fabric(mesh(SLABS[key],col,0,y,0,par))}
 function foldedPiece(kind,par){const g=group(0,0,0,par),[c,d]=COL[kind],top=.034,mark=(w,dp,x,z,a=0,col=d)=>{const m=box(w,.008,dp,col,x,top,z,g);m.rotation.y=a;return m};
  if(kind==="pants"){softSlab(.84,.058,.56,c,g);mark(.1,.52,-.34,0);mark(.62,.012,.05,0);mark(.12,.012,-.22,.14,.6);mark(.06,.5,.36,0)}
  else if(kind==="scarf"){softSlab(.8,.058,.42,c,g);for(const x of[-.26,-.16,.16,.26])mark(.05,.4,x,0);for(let i=-3;i<=3;i++)box(.09,.012,.022,d,.43,0,i*.055,g)}
