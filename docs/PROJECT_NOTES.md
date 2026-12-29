@@ -43,6 +43,8 @@ W A S D walk. Arrow keys, drag or mouse look (V) turn the head. E, Space or clic
 - Goats and the truck block the player.
 - Touch screens show "Tap Use" prompts in place of "Click" and "E".
 
+- Buying a machine or piece of equipment plays a reveal (`js/reveal.js`): the player leaves the shop in awe, then it slams down. Click to skip.
+
 ## Hand tuning
 - Thickness: `PLUMP` (how chunky the fingers are) and `GIRTH` (overall width and depth) in `js/hands.js`.
 - Colour and shading: `skinMat` in `js/hands.js`.
@@ -74,6 +76,7 @@ W A S D walk. Arrow keys, drag or mouse look (V) turn the head. E, Space or clic
 | `hands.js` | First-person hands and the pulled thread |
 | `upgrades.js` | Models that appear with upgrades, and found objects |
 | `townsfolk.js` | Walkers, cyclists and people on benches |
+| `reveal.js` | The purchase reveal |
 | `rules.js` | Collisions, actions, shop catalogue |
 | `loop.js` | The frame loop |
 | `input.js` | Keyboard, mouse, touch, buttons, startup |
