@@ -21,7 +21,7 @@ W A S D walk. Arrow keys, drag or mouse look (V) turn the head. E, Space or clic
 - Clothes keep the colour they were made with when a new dye is bought (`S.dm` in the save).
 - Knit texture on garments, painted on a canvas.
 - Synthesised sound effects and a background tune with its own Music button (`js/sound.js`).
-- Polish pass: merged machine meshes for phones, station rings, smaller hands and a full-screen shop on narrow screens, knitting names, Continue button, sound on after Start, icon and description. A simulated full run finishes in about 2.7 hours.
+- Polish pass: merged machine meshes for phones, station rings, smaller hands and a full-screen shop on narrow screens, knitting names, Continue button, sound on after Start, icon and description.
 - Every action in the world is hold-to-do (E, Space, left mouse or the Use button). Menu buttons are still clicks.
 - A packing table beside the stall: clothes are packed into a shopping bag during the sale, and buyers carry bags home. No extra step for the player.
 - Shirts, pants, sweaters and scarves are thin folded cloth, the same size everywhere, carried as one mixed stack with socks and hats on top.
@@ -50,6 +50,8 @@ W A S D walk. Arrow keys, drag or mouse look (V) turn the head. E, Space or clic
 - Thickness: `PLUMP` (how chunky the fingers are) and `GIRTH` (overall width and depth) in `js/hands.js`.
 - Colour and shading: `skinMat` in `js/hands.js`.
 - The skin texture in `js/hand-model.js` has its blotches evened out, and the mesh was turned right side out with the nail openings closed. The converter script and the original model are not in the repository, so converting the model again would lose these fixes.
+
+- Three yarn conveyors (`belt`, `belt2`, `belt3`). The bin always holds at least two knitting loads.
 
 ## To do
 - Laptop first. Phone work waits until the game is final (owner, 29 December).
@@ -83,4 +85,4 @@ W A S D walk. Arrow keys, drag or mouse look (V) turn the head. E, Space or clic
 | `loop.js` | The frame loop |
 | `input.js` | Keyboard, mouse, touch, buttons, startup |
 
-The game uses three.js r128. Progress is saved in the browser under `yarn-mountain-3d-v2`. Prices and unlock order follow Too Many Lemons 1.0.9 guides.
+The game uses three.js r128. Progress is saved in the browser under `yarn-mountain-3d-v2`. Unlock order started from Too Many Lemons 1.0.9 guides; prices are now tuned by simulation (see `PLAN.md`). The shop is bought cheapest first, so changing a price can change the order.
