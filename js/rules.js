@@ -1,19 +1,20 @@
 /* ---------- collisions ---------- */
 /* [x, z, half width, half depth, rounding, when it exists]. A circle is a box of size 0 with rounding. */
-const own=id=>()=>!S.done&&!!S.o[id],got=i=>()=>S.found>i;
-const SOLIDS=[...WALLS,...TOWNTREES.map(([x,z])=>[x,z,0,0,.32]),...[-22,-8,7,16].flatMap(z=>[[-8,z,0,0,.1],[8,z,0,0,.1]]),...HOMES.map(([x,z])=>[x,z,0,0,2.9]),
- [0,-21,1.1,.55],[0,-6,1.2,.7,0,()=>!S.o.loom],[2.7,-6,1.2,.7,0,own("loom")],[0,-5.73,1.02,1.03,0,own("loom")],[0,17,1.3,.55],[0,22.4,0,3.4,.4],[22.4,-15,.4,1.3],[-23,-15,.45,1.5],[-24,-15,0,0,.4],
- [-3.08,-5.94,.62,.56,0,own("crank")],[0,6,1,.55],[2.35,17,.75,.5],[-1.65,6,0,0,.35,own("tailor")],[-1.7,-4.45,.6,.15,0,()=>!S.done&&[1,2,3,4].some(i=>S.o["dye"+i])],
- ...[["needles",1.55,-4.7,.25,.25],["basket",1.9,-20.6,0,0,.6],["barrow",3.75,-20.3,1.15,.43],["tray",2,15.8,.5,.35],["sack",-2,15.6,0,0,.5],["reel",3.8,-17.4,.8,.95],["cart",-3.9,13.6,.8,1.1],["sew2",2.15,4.2,.7,.43],["sew3",4.15,4.35,.7,.55],["sew4",3.55,6.45,1.45,.55],["sew5",3.45,8.75,1.85,.65],["sew6",-4.3,7.1,1.15,1.2],["ctray",1.75,2.3,.36,.28],["csack",2.65,1.75,.55,.75],["ccart",2.9,-.6,.92,1.2],["auto",-1.1,-7.6,.3,.3],
-  ["motor",-4.4,-9.8,.75,1.2],["loader",-4.6,-18.5,.5,.6],["wheel",-4.7,-15.3,.5,1.9],["drum",4.1,-12.5,1.2,1.62],["mega",4.2,-8.65,.8,1.89],["twin",4.75,-3.1,.8,2.2]].map(([id,x,z,hx,hz,r=0])=>[x,z,hx,hz,r,own(id)]),[-4.6,-6,0,0,.85,own("circ")],[-4.12,-2.6,.95,1.07,0,own("pedal")],[-3,-15,.5,6,0,own("belt")],[-2.7,-4,.08,.08,0,own("cbelt")],[-2.7,4.6,.08,.08,0,own("cbelt")],[4,1,.06,.06,0,own("zip")],[4,17,.06,.06,0,own("zip")],
- [-4,-23,0,0,.3,got(0)],[5,-18,0,0,.55,got(1)],[-10,-8,1.1,.15,0,got(2)],[10,-6,0,0,.1,got(3)],[-15.8,5,1.2,.45,0,got(4)],[15,10,1,.45,0,got(5)],
- [-11,22,2.5,2,0,got(6)],[-10,8,2.5,1.2,0,got(7)],[20,16,0,0,1.5,got(8)],
- /* the hoops over the express yarn conveyor, and the bushes */
- [-3,-14,.82,5.1,0,own("belt3")],...[[-23,5],[-22,-4],[22,7],[22,-2],[-19,18],[-23,10],[13,25],[7,25],[16,-20],[-16,-20]].map(([x,z])=>[x+.4,z,0,0,.6])];
-const inRoom=i=>Math.abs(me.x-ROOMS[i][0])<3.9&&Math.abs(me.z-ROOMS[i][1])<3.4;
+const own=id=>()=>!S.done&&stands(id),got=i=>()=>S.found>i;
+const SOLIDS=[...WALLS,...TOWNTREES.map(([x,z])=>[x,z,0,0,.32]),...[-22,-8,7,16].flatMap(z=>[[-18,z,0,0,.1],[18,z,0,0,.1]]),...HOMES.map(([x,z])=>[x,z,0,0,2.9]),
+ [0,-11,1.1,.55],[11,0,1.2,.7],[15,0,1.02,1.03,0,own("loom")],[-11,0,.55,1.3],[-16.4,0,3.4,0,.4],[22.4,-15,.4,1.3],[0,0,1.1,1.1],
+ [15,0,.62,.56,0,own("crank")],[0,11,1,.55],[-11,2.35,.5,.75],[-1.65,11,0,0,.35,own("tailor")],[10.55,2.4,.6,.15,0,()=>!S.done&&[1,2,3,4].some(i=>S.o["dye"+i])],
+ ...[["needles",12.6,-2.6,.25,.25],["basket",3.8,-12,0,0,.6],["barrow",3.95,-12,1.15,.43],["tray",-13,-4.5,.5,.35],["sack",-13,-4.5,0,0,.5],["reel",3.8,-12,.8,.95],["cart",-13,-4.5,.8,1.1],["sew2",0,15.5,.7,.43],["sew3",0,15.5,.7,.55],["sew4",0,15.5,1.45,.55],["sew5",0,15.5,1.85,.65],["sew6",0,15.5,1.15,1.2],["ctray",4.6,13,.36,.28],["csack",4.6,13,.55,.75],["ccart",4.6,13,.92,1.2],["auto",15,-3.2,.3,.3],
+  ["motor",15,0,.75,1.2],["loader",-3.6,-14.8,.5,.6],["wheel",-5,-10.5,.5,1.9],["drum",15,.2,1.2,1.62],["mega",15,0,.8,1.89],["twin",15,4,.8,2.2]].map(([id,x,z,hx,hz,r=0])=>[x,z,hx,hz,r,own(id)]),[15,0,0,0,.85,own("circ")],[15.18,0,.95,1.07,0,own("pedal")],
+ [-4,-20,0,0,.3,got(0)],[7,-19,0,0,.55,got(1)],[-15,-15,1.1,.15,0,got(2)],[22,9,0,0,.1,got(3)],[-16.8,12,1.2,.45,0,got(4)],[14,20,1,.45,0,got(5)],
+ [-8,25,2.5,2,0,got(6)],[-24,-12,2.5,1.2,0,got(7)],[20,16,0,0,1.5,got(8)],
+ ...[[-23,5],[-22,-4],[22,7],[22,-2],[-19,18],[-23,10],[13,25],[7,25],[16,-20],[-16,-20]].map(([x,z])=>[x+.4,z,0,0,.6])];
+/* low run of the yarn conveyor, a slanted line outside the pulling and knitting areas */
+for(let i=-5;i<=5;i++)SOLIDS.push([10.5+i*.75,-10.5+i*.75,0,0,.5,own("belt")]);
+const inRoom=i=>i===1?Math.hypot(me.x,me.z)<2.1:Math.abs(me.x-ROOMS[i][0])<3.9&&Math.abs(me.z-ROOMS[i][1])<3.4;
 const atRobe=()=>Math.hypot(me.x-22,me.z+15)<2.4;
 /* a carrier travelling with you must not block you; the motor's box moves with it */
-for(const q of SOLIDS){if(q[0]===-1.1&&q[1]===-7.6)q.auto=true;for(const[id,x,z]of[["reel",3.8,-17.4],["barrow",3.6,-20.3],["basket",1.9,-20.6],["cart",-3.9,13.6],["sack",-2,15.6],["ctray",1.75,2.3],["csack",2.65,1.75],["ccart",2.9,-.6]])if(q[0]===x&&q[1]===z){const on=q[5];q[5]=()=>on()&&carrier()!==id}}
+for(const q of SOLIDS){if(q[0]===15&&q[1]===-3.2)q.auto=true;for(const[id,x,z]of[["reel",3.8,-12],["barrow",3.95,-12],["basket",3.8,-12],["cart",-13,-4.5],["sack",-13,-4.5],["ctray",4.6,13],["csack",4.6,13],["ccart",4.6,13]])if(q[0]===x&&q[1]===z){const on=q[5];q[5]=()=>on()&&carrier()!==id}}
 /* stay inside the round town or on the road */
 function inTown(px,pz,r=.4){const d=Math.hypot(px,pz),R=29.8-r,W=13.2-r;if(d<=R||(Math.abs(px)<=W&&pz<0&&pz>=-78))return[px,pz];
  const a=[px*R/d,pz*R/d],b=[Math.max(-W,Math.min(W,px)),Math.max(-78,Math.min(0,pz))],far=q=>Math.hypot(q[0]-px,q[1]-pz);return far(a)<far(b)?a:b}
@@ -130,6 +131,6 @@ function catalogue(){const name=id=>EQ.find(e=>e[0]===id)[1],box=$("shop");box.t
  head("Improvements (4 levels each)");
  for(const[id,title,needs,eff,costs]of AD){const l=S.o[id]||0,open=needs.some(x=>S.o[x]);card(id,`${title} (level ${l} of 4)`,open?eff:`${eff}. Needs: ${needs.map(name).join(" or ")}`,costs[Math.min(l,3)],l>=4?"Maxed":open?"":"Locked",!open)}}
 const FINDS=[["Lost button",40],["Teapot",600],["Bicycle",8e3],["Umbrella stand",1e5],["Sleepy cow",1e6],["Piano",1e7],["Whole house",5e7],["School bus",2e8],["Lighthouse",5e8],["Giant paw print",9.5e8]];
-function finish(){me.x=0;me.z=-10;look.yaw=0;look.pitch=.1;document.exitPointerLock&&document.exitPointerLock();const m=Math.floor(S.time/60);
+function finish(){me.x=0;me.z=-7;look.yaw=0;look.pitch=.1;document.exitPointerLock&&document.exitPointerLock();const m=Math.floor(S.time/60);
  $("endtext").textContent=`You unravelled all 1,000,000,000 metres in ${Math.floor(m/60)} h ${m%60} min. The road is open, cars are driving through and the whole town is celebrating you.`;$("end").hidden=false}
 S.found=S.found||0;

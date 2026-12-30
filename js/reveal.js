@@ -9,7 +9,7 @@ function reveal(id,item){const objs=id==="loom"?[loom]:extras.filter(e=>e.userDa
  const col=OUTFITS[(S.outfit||0)%OUTFITS.length][1],hero=HEROES[col]||(window.forceMan=true,HEROES[col]=person(col));window.forceMan=false;
  if(id==="loom")loom.visible=true;
  const box3=new T.Box3();for(const o of objs){o.visible=true;box3.expandByObject(o)}
- const c=box3.getCenter(new T.Vector3()),size=box3.getSize(new T.Vector3()),[rx,rz,d]=ROOMS[1],
+ const c=box3.getCenter(new T.Vector3()),size=box3.getSize(new T.Vector3()),[rx,rz,d]=[-3,0,1],
   /* sewing machines and cloth carriers are filmed closer and from higher, over the sewing table */
   near=/^(sew\d|ctray|csack|ccart)$/.test(id),far=near?Math.max(2.4,Math.max(size.x,size.z,size.y)*.8+1.1):Math.max(4.5,Math.min(11,Math.max(size.x,size.z)*.9+3));
  rv={t:0,id,item,objs,base:objs.map(o=>o.position.y),c,d,door:rx+4*d,z:rz,hero,hit:false,

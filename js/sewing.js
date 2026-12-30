@@ -14,7 +14,7 @@ function machineAt(id,x,z){const out=at(id,x,z),still=group(0,0,0,out);return[ou
 const needleBar=(g,h=.26)=>{mc(g,.035,h,MT.chrome,0,0,0);mc(g,.009,.14,MT.chrome,0,-h/2-.06,0);mb(g,.1,.06,.1,MT.brass,0,h/2,0)};
 
 /* 2. electric sewing machine: steel bench, red head, motor and lamp */
-{const[o,g]=machineAt("sew2",2.15,4.2);
+{const[o,g]=machineAt("sew2",0,15.5);
  mb(g,1.4,.1,.85,MT.chrome,0,.95,0);for(const a of[-.62,.62])for(const b of[-.35,.35])mc(g,.045,.9,MT.steel,a,.45,b);mb(g,1.24,.06,.06,MT.steel,0,.3,-.35);mb(g,.7,.05,.4,MT.gun,0,.12,.1);
  mb(g,.95,.12,.34,MT.red,0,1.06,0);mb(g,.24,.55,.28,MT.red,.34,1.36,0);mb(g,.82,.2,.26,MT.red,.02,1.71,0);mb(g,.2,.22,.24,MT.red,-.34,1.54,0);rivets(g,-.32,.4,1.72,.14,6);
  mc(g,.17,.4,MT.blue,.34,.65,0,"z");for(let i=-2;i<=2;i++)mc(g,.182,.025,MT.gun,.34,.65,i*.07,"z");mc(g,.012,.55,MT.gun,.44,.9,.2);
@@ -22,7 +22,7 @@ const needleBar=(g,h=.26)=>{mc(g,.035,h,MT.chrome,0,0,0);mc(g,.009,.14,MT.chrome
  cone_(g,"#e8739f",.45,1.82,0);cone_(g,"#4a90e2",.22,1.82,0);roll(g,"#e8739f",0,1.04,.32,.8,.05);
  needleBar(jab(o,"sew2",-.34,1.34,0,.09,22));flywheel(o,"sew2",.2,.55,1.6,0);merge(g)}
 /* 3. overlock machine: heavy blue body, four thread cones on a rack and twin needles */
-{const[o,g]=machineAt("sew3",4.15,4.35);
+{const[o,g]=machineAt("sew3",0,15.5);
  mb(g,1.3,.75,1,MT.gun,0,.4,0);mb(g,1.4,.1,1.1,MT.chrome,0,.83,0);for(const s of[-.45,0,.45])mb(g,.3,.4,.03,MT.steel,s,.4,.52);rivets(g,-.6,.6,.72,.52,9);
  mb(g,.9,.5,.55,MT.blue,.1,1.13,-.05);mc(g,.275,.9,MT.blue,.1,1.38,-.05,"x");for(const x of[-.28,.48])mc(g,.29,.05,MT.chrome,x,1.38,-.05,"x");
  mb(g,.34,.18,.5,MT.chrome,-.45,1.5,-.05);mb(g,.55,.05,.45,MT.steel,-.55,.9,.1);
@@ -31,7 +31,7 @@ const needleBar=(g,h=.26)=>{mc(g,.035,h,MT.chrome,0,0,0);mc(g,.009,.14,MT.chrome
  for(const[x,c]of[[.2,MT.green],[.35,MT.lamp],[.5,MT.red]])part(new T.SphereGeometry(.045,10,8),c,x,1.18,.24,g);
  for(const dz of[-.09,.09])needleBar(jab(o,"sew3",-.5,1.26,dz,.11,30,dz*30));flywheel(o,"sew3",.3,.68,1.38,-.05);merge(g)}
 /* 4. industrial stitcher: long steel bed under a gantry with four needle heads */
-{const[o,g]=machineAt("sew4",3.55,6.45);
+{const[o,g]=machineAt("sew4",0,15.5);
  mb(g,2.5,.22,1,MT.gun,0,.8,0);mb(g,2.5,.05,.82,MT.chrome,0,.94,0);for(const x of[-1.1,1.1])for(const z of[-.38,.38]){mb(g,.18,.7,.18,MT.steel,x,.35,z);mb(g,.3,.06,.3,MT.gun,x,.03,z)}
  for(const x of[-1.16,1.16]){mb(g,.2,1.25,.34,MT.blue,x,1.55,-.25);rivets(g,x,x+.001,1.2,-.07,2);mc(g,.12,.1,MT.brass,x,2.22,-.25)}
  mb(g,2.55,.3,.4,MT.blue,0,2.05,-.25);mb(g,2.55,.06,.42,MT.brass,0,1.87,-.25);rivets(g,-1.15,1.15,2.12,-.04,14);
@@ -41,7 +41,7 @@ const needleBar=(g,h=.26)=>{mc(g,.035,h,MT.chrome,0,0,0);mc(g,.009,.14,MT.chrome
  for(const s of[-1,1])flywheel(o,"sew4",.34,s*1.38,2.05,-.25);motor(g,-.55,.34,.25);merge(g)}
 /* 5. stitching line: a powered conveyor running under three arched sewing heads */
 const moving=[];
-{const[o,g]=machineAt("sew5",3.45,8.75);
+{const[o,g]=machineAt("sew5",0,15.5);
  mb(g,3.3,.18,.85,MT.gun,0,.72,0);mb(g,3.3,.04,.66,MT.steel,0,.83,0);for(const x of[-1.5,-.5,.5,1.5])for(const z of[-.32,.32])mb(g,.12,.65,.12,MT.steel,x,.32,z);
  for(const z of[-.45,.45])mb(g,3.35,.14,.07,MT.brass,0,.86,z);
  for(let i=0;i<3;i++){const x=-1.05+i*1.05;for(const z of[-.55,.55])mc(g,.07,1.5,MT.chrome,x,.95,z);mb(g,.4,.34,1.25,MT.red,x,1.82,0);mb(g,.44,.06,1.29,MT.chrome,x,2.02,0);mc(g,.11,.14,MT.gun,x,2.12,0);part(new T.SphereGeometry(.08,10,8),[MT.green,MT.lamp,MT.green][i],x,2.24,0,g);rivets(g,x-.14,x+.14,1.82,.64,3);
@@ -50,7 +50,7 @@ const moving=[];
  for(let i=0;i<4;i++){const b=mb(o,.42,.07,.46,M(["#e8739f","#4a90e2","#f4c430","#4caf6e"][i]),0,.89,0);b.userData.i=i;moving.push(b)}
  motor(g,.9,.3,.1);merge(g)}
 /* 6. giant stitching press: four columns, hydraulic rams and a needle plate that slams down */
-{const[o,g]=machineAt("sew6",-4.3,7.1);
+{const[o,g]=machineAt("sew6",0,15.5);
  mb(g,2.2,.55,2.3,MT.gun,0,.28,0);mb(g,2,.1,2.1,MT.chrome,0,.6,0);for(let i=0;i<11;i++){mb(g,.2,.12,.03,i%2?MT.gun:MT.brass,-1+i*.2,.45,1.17);mb(g,.03,.12,.2,i%2?MT.gun:MT.brass,1.12,.45,-1+i*.2)}
  for(const x of[-.92,.92])for(const z of[-.95,.95]){mc(g,.14,3.5,MT.chrome,x,2.2,z);for(const y of[.72,3.55])mc(g,.2,.16,MT.brass,x,y,z);mc(g,.1,.2,MT.gun,x,4.12,z)}
  mb(g,2.3,.55,2.4,MT.red,0,3.85,0);mb(g,2.36,.1,2.46,MT.brass,0,3.56,0);rivets(g,-1,1,3.9,1.22,12);
@@ -61,14 +61,14 @@ const moving=[];
 
 /* cloth carriers. Each rests between the loom and the sewing table, and travels with you while it holds cloth */
 const BOLTS=["#e8739f","#c4356f","#4a90e2","#f4c430","#4caf6e"];
-{const[o,g]=machineAt("ctray",1.75,2.3),W=M("#b5854a"),D=M("#7b553a");
+{const[o,g]=machineAt("ctray",4.6,13),W=M("#b5854a"),D=M("#7b553a");
  mb(g,.62,.06,.46,D,0,.42,0);for(const z of[-.24,.24])mb(g,.66,.26,.05,W,0,.55,z);for(const x of[-.32,.32])mb(g,.05,.26,.5,W,x,.55,0);for(const y of[.48,.62])mb(g,.69,.03,.54,D,0,y,0).scale.set(1,1,1);
  const h=part(new T.TorusGeometry(.3,.025,8,20,Math.PI),D,0,.66,0,g);for(let i=0;i<3;i++)roll(g,BOLTS[i],0,.68+(i===1?.1:0),-.13+i*.13,.54,.08);for(const x of[-.22,.22])for(const z of[-.15,.15])mb(g,.05,.4,.05,D,x,.2,z);merge(g)}
-{const[o,g]=machineAt("csack",2.65,1.75);
+{const[o,g]=machineAt("csack",4.6,13);
  mb(g,.95,.08,1.25,MT.teal,0,.42,0);for(const x of[-.45,.45])for(const z of[-.58,.58]){mc(g,.028,.75,MT.chrome,x,.82,z);mc(g,.16,.09,MT.gun,x,.16,z,"x");mc(g,.07,.1,MT.chrome,x,.16,z,"x");mb(g,.05,.2,.05,MT.steel,x,.3,z)}
  for(const x of[-.45,.45])for(const y of[.8,1.18])mb(g,.05,.05,1.2,MT.chrome,x,y,0);mc(g,.035,.95,MT.brass,0,1.2,.66,"x");
  for(let i=0;i<4;i++)for(let j=0;j<(i<2?3:2);j++)roll(g,BOLTS[(i+j)%5],0,.58+j*.24,-.42+i*.28,.82,.13);merge(g)}
-{const[o,g]=machineAt("ccart",2.9,-.6);
+{const[o,g]=machineAt("ccart",4.6,13);
  mb(g,1.45,.14,1.9,MT.gun,0,.6,0);for(const x of[-.7,.7]){mb(g,.08,.62,1.85,MT.blue,x,.98,0);mb(g,.1,.07,1.9,MT.brass,x,1.32,0);for(let i=0;i<6;i++)part(new T.SphereGeometry(.03,8,6),MT.chrome,x*1.07,.8,-.75+i*.3,g)}
  mb(g,1.45,.62,.08,MT.blue,0,.98,-.94);mb(g,.9,.07,.07,MT.brass,0,1.1,1.25);for(const x of[-.42,.42])strut(g,[x,.62,.9],[x,1.1,1.25],.035,SILVER);
  for(const x of[-.82,.82])for(const z of[-.55,.55]){mc(g,.34,.14,MT.gun,x,.34,z,"x");mc(g,.19,.16,MT.chrome,x,.34,z,"x");mc(g,.07,.19,MT.brass,x,.34,z,"x")}

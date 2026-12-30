@@ -62,7 +62,7 @@ const hills=(x,z)=>{const d=Math.hypot(x,z),t=Math.max(0,Math.min(1,(d-60)/50)),
  g.setAttribute("color",new T.Float32BufferAttribute(col,3));g.computeVertexNormals();
  const t=new T.CanvasTexture(GRASS);t.wrapS=t.wrapT=T.RepeatWrapping;t.repeat.set(105,105);t.anisotropy=4;const m=new T.Mesh(g,new T.MeshLambertMaterial({map:t,vertexColors:true}));m.position.y=.028;scene.add(m)}
 /* is this spot free lawn? Not road, path, building, bench or cycle lane */
-const lawn=(x,z)=>!(Math.abs(x)<8&&z<30&&z>-80)&&!(Math.abs(Math.abs(x)-30.3)<.9&&z>-85)&&!(z>=0&&Math.abs(Math.hypot(x,z)-30.3)<.9)&&!(z<0&&Math.abs(Math.abs(x)-13.7)<.8&&z<-27)&&!(x>6.7&&x<9.6&&z>-25&&z<21)
+const lawn=(x,z)=>Math.hypot(x,z)>18.5&&!(Math.abs(x)<8&&z<30&&z>-80)&&!(Math.abs(Math.abs(x)-30.3)<.9&&z>-85)&&!(z>=0&&Math.abs(Math.hypot(x,z)-30.3)<.9)&&!(z<0&&Math.abs(Math.abs(x)-13.7)<.8&&z<-27)&&!(x>6.7&&x<9.6&&z>-25&&z<21)
  &&!HOMES.some(([a,b])=>Math.hypot(x-a,z-b)<3.3)&&!ROOMS.some(([a,b])=>Math.abs(x-a)<4.8&&Math.abs(z-b)<4.6)
  &&![[-21,.84],[20.2,2.5],[-17.6,11.8],[8.6,20.6],[15,-15],[-17,-15]].some(([a,b])=>Math.abs(z-b)<1.25&&x*a>0&&Math.abs(x)<Math.abs(a)+.3)
  &&!(x<-8.4&&x>-10&&[3.6,14.5,-11.8].some(b=>Math.abs(z-b)<1.3))&&!(x>10&&x<11.4&&Math.abs(z-12)<1.3);

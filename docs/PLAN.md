@@ -21,3 +21,6 @@ Read this with `docs/PROJECT_NOTES.md` before changing anything.
 - Each part of the business should visibly fall behind until it is upgraded: much yarn and a slow loom, then a fast loom and slow sewing, then slow carrying.
 - Claude cannot push without a token. Give a zip of changed files; the owner uploads them on GitHub, then presses Ctrl + F5.
 - Step 1 needs Restart to test properly (it wipes progress).
+
+## Town square layout
+Shop counter at (0,0); Pull (0,-11), Knit (11,0), Sew (0,11), Sell (-11,0). `stands(id)` in js/upgrades.js shows only the best machine or carrier. Customers queue west. Keep transport and scenery outside the walking lines.
