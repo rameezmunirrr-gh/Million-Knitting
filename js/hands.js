@@ -10,7 +10,7 @@ function handMesh(){const{uv,index,pid}=HANDMESH,g=new T.BufferGeometry();g.setI
  for(const n of["position","normal"])g.setAttribute(n,new T.BufferAttribute(new Float32Array(pid.length*3),3));
  const m=new T.Mesh(g,skinMat);m.frustumCulled=false;return m}
 /* how far the skin is pushed outwards to make fingers and arm chunkier, and how much wider and deeper the whole hand is */
-const PLUMP=.0036,GIRTH=1.39;
+const PLUMP=.0022,GIRTH=1.05;
 /* bends the fingers: every vertex turns about each joint it sits beyond, fingertip joint first */
 const V3=()=>new T.Vector3(),J=HANDMESH.joints.map(([pivots,axis])=>({p:pivots.map(q=>V3().fromArray(q)),a:V3().fromArray(axis)}));
 const bent=HANDMESH.rig.map(V3),norms=HANDMESH.rig.map(V3),tv=V3(),e1=V3(),e2=V3();

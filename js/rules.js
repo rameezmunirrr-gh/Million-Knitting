@@ -19,7 +19,7 @@ function inTown(px,pz,r=.4){const d=Math.hypot(px,pz),R=29.8-r,W=13.2-r;if(d<=R|
  const a=[px*R/d,pz*R/d],b=[Math.max(-W,Math.min(W,px)),Math.max(-78,Math.min(0,pz))],far=q=>Math.hypot(q[0]-px,q[1]-pz);return far(a)<far(b)?a:b}
 function bounds(){[me.x,me.z]=inTown(me.x,me.z)}
 const OUTFITS=[["teal","#0f7c78"],["red","#c0392b"],["blue","#2f62c9"],["purple","#7a4bb5"],["mustard","#d69a12"]];
-const wear=()=>M(SLEEVE).color.set(OUTFITS[(S.outfit||0)%5][1]);
+let wear=()=>M(SLEEVE).color.set(OUTFITS[(S.outfit||0)%OUTFITS.length][1]);
 /* the truck moves, so its box is rebuilt every frame. They come first so fixed walls and posts win */
 const movers=()=>[...townBodies(),...(truck.visible?[[truck.position.x,truck.position.z+.5,1.1,1.75]]:[])];
 /* moves a circle of radius R out of everything solid */

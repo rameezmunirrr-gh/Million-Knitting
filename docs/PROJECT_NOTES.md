@@ -88,6 +88,8 @@ W A S D walk. Arrow keys, drag or mouse look (V) turn the head. E, Space or clic
 | `sewing.js` | Upgraded sewing machines and cloth carriers (loads after `upgrades.js`) |
 | `carry.js` | Pushing and holding carriers (loads after `sewing.js`) |
 | `reveal.js` | The purchase reveal |
+| `shop.js` | Shop tabs and pictures; a new item must be added to `TABS` |
+| `girl-model.js`, `heroine.js` | The heroine (KaosVS, CGTrader Royalty Free) and wardrobe. |
 | `anime.js` | Heads for everyone; replaces `face()` in `people.js` |
 | `rules.js` | Collisions, actions, shop catalogue |
 | `loop.js` | The frame loop |
