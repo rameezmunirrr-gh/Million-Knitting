@@ -38,6 +38,10 @@ const finds=SPOTS.map(([x,z],i)=>{const g=group(x,0,z);g.visible=false;
  if(i==9){const p=cyl(1.4,1.4,.1,"#6b4a5e",0,.08,0,g);for(const[a,b]of[[-1.7,-1],[-.6,-2],[.6,-2],[1.7,-1]])cyl(.5,.5,.1,"#6b4a5e",a,.08,b,g)}
  return g});
 const belt=add("belt",group());box(1,.12,12,"#555a70",-3,.55,-15,belt);const lumps=Array.from({length:9},()=>ball(.28,"#c4356f",-3,.85,0,belt));
+/* cloth conveyor: an overhead belt from the loom to the sewing table, carrying rolls of cloth */
+const cbeltG=add("cbelt",group());for(const z of[-4,4.6])box(.14,3,.14,"#666c8c",-2.7,1.5,z,cbeltG);box(.8,.08,8.8,"#555a70",-2.7,3.05,.3,cbeltG);
+const bolts=Array.from({length:6},()=>{const b=cyl(.17,.17,.62,"#e8739f",-2.7,3.27,0,cbeltG);b.rotation.z=1.5708;return b});
+const expressG=add("cbelt2",group());
 const zipG=add("zip",group());for(const z of[1,17])box(.12,4.6,.12,"#666c8c",4,2.3,z,zipG);box(.05,.05,16,"#333",4,4.5,9,zipG);const parcels=[0,1,2].map(()=>box(.4,.4,.5,"#d9a066",4,4.2,0,zipG));
 const cars=["#2f86d6","#f4a300","#2a9d78"].map(c=>{const g=group();box(2,.8,3.6,c,0,.8,0,g);box(1.8,.7,1.8,"#cfefff",0,1.5,0,g);for(const a of[-1,1])for(const b of[-1.2,1.2])ball(.4,"#222",a,.4,b,g);return g});
 /* every machine and tool is a real object at the place where it works */
@@ -91,6 +95,11 @@ for(const x of[-3.5,-2.5]){box(.08,.16,12,DARK,x,.66,-15,belt);for(let z=-20.5;z
 for(const z of[1,17]){box(.6,.12,.6,DARK,4,.06,z,zipG);spokes(zipG,.25,GOLD,4,4.62,z,"x",6);strut(zipG,[4,3.2,z],[4,4.5,z+(z<9?.8:-.8)],.04,STEEL)}for(const p of parcels){ring(p,.09,.02,SILVER,0,.34,0,"x");strut(p,[0,.2,0],[0,.3,0],.012,BLACK);box(.42,.42,.07,PINK,0,0,0,p)}
 for(let i=0;i<3;i++){const a=i*2.094+1;spool(circ,Math.cos(a)*.8,.22,Math.sin(a)*.8,1.1);strut(circ,[Math.cos(a)*.8,.4,Math.sin(a)*.8],[0,2.2,0],.008,PINK)}turn(gear(circ,.2,.66,1.02,0),"circ");motor(circ,-.2,.28,0);
 for(const z of[-.82,.82])turn(gear(pedal,.22,-.7,1,z),"pedal");spool(pedal,-.1,2.4,0,1.2);for(let i=0;i<22;i++)box(.9,.006,.006,CREAM,-.25,1.11,-.55+i*.052,pedal);
+/* rails, end rollers and a motor for the cloth conveyor */
+for(const x of[-3.14,-2.26])box(.07,.16,8.8,DARK,x,3.13,.3,cbeltG);for(const z of[-4.1,4.7]){roller(cbeltG,.14,.86,SILVER,-2.7,3.01,z,"cbelt");box(.5,.1,.5,DARK,-2.7,.05,z<0?-4:4.6,cbeltG)}motor(cbeltG,-2.7,2.72,-3.6);
+/* express conveyor: gold arches, warning lights and two more motors */
+for(let i=0;i<6;i++){const z=-3.4+i*1.5;for(const x of[-3.2,-2.2])strut(expressG,[x,3.05,z],[x,3.75,z],.04,GOLD);strut(expressG,[-3.2,3.75,z],[-2.2,3.75,z],.04,GOLD);ball(.07,i%2?RED:"#ffd21f",-2.7,3.83,z,expressG)}
+for(const x of[-3.2,-2.2])strut(expressG,[x,3.75,-3.4],[x,3.75,4.1],.035,SILVER);motor(expressG,-2.7,2.72,.3);motor(expressG,-2.7,2.72,4.2);
 /* truck cab, windows, lights and load */
 truck.clear();{const t=truck,Y="#f4a300",C="#d1495b";box(3.9,.2,1.5,DARK,.4,.55,0,t);box(2.4,.1,1.7,WOOD,0,.72,0,t);for(const z of[-.82,.82])for(const y of[.95,1.25])box(2.4,.2,.07,Y,0,y,z,t);box(.08,.6,1.7,Y,-1.2,1.05,0,t);box(1,.75,1.6,C,1.8,1.05,0,t);box(.85,.65,1.5,C,1.7,1.72,0,t);box(.95,.08,1.66,CREAM,1.7,2.09,0,t);box(.03,.48,1.3,GLASS,2.14,1.74,0,t);for(const z of[-.76,.76]){box(.6,.45,.02,GLASS,1.72,1.75,z,t);box(.14,.04,.03,BLACK,1.5,1.35,z*1.07,t);ball(.11,"#ffe27a",2.3,.95,z*.75,t);box(.08,.2,.2,DARK,2.15,1.6,z*1.18,t)}for(let i=0;i<4;i++)box(.04,.05,.8,SILVER,2.32,.8+i*.11,0,t);box(.15,.16,1.75,SILVER,2.35,.6,0,t);for(const x of[-.7,1.7])for(const z of[-.85,.85]){ring(t,.28,.13,BLACK,x,.4,z);spokes(t,.22,SILVER,x,.4,z,"z",6)}for(const[x,z]of[[-.7,-.35],[0,.3],[.65,-.3]])parcel(t,x,1.07,z,.6);yarn(t,.35,-.5,1.1,.45)}
 /* sewing machine, hired tailor and the dye pots beside the loom */
@@ -111,7 +120,7 @@ function moveGear(){const c=carrier(),f=[-Math.sin(look.yaw),-Math.cos(look.yaw)
  const solid=SOLIDS.find(q=>q.auto);if(solid){solid[0]=a[0];solid[1]=a[1]}}
 /* join the still parts of each machine that share a material, so phones draw far fewer objects.
    Parts that another file moves on its own are left alone */
-{const keep=new Set([sewNeedle,...bars,...parcels,...lumps,shuttle]);
+{const keep=new Set([sewNeedle,...bars,...parcels,...lumps,...bolts,shuttle]);
  const join=g=>{const by=new Map();for(const m of[...g.children]){if(m.children.length)join(m);else if(m.isMesh&&!m.isInstancedMesh&&!m.isSkinnedMesh&&!keep.has(m)&&m.geometry.attributes.uv&&m.geometry.attributes.normal)(by.get(m.material)||by.set(m.material,[]).get(m.material)).push(m)}
   for(const[mat,list]of by){if(list.length<2)continue;const pos=[],nor=[],uv=[];
    for(const m of list){m.updateMatrix();const q=m.geometry.index?m.geometry.toNonIndexed():m.geometry.clone();q.applyMatrix4(m.matrix);

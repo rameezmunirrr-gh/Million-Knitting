@@ -21,7 +21,7 @@ function frame(now){const dt=Math.max(0,Math.min(.1,(now-prev)/1000));prev=now;c
  const t=target();arrow.visible=t>=0&&!S.done&&!job;if(t>=0)arrow.position.set(ST[t].x,4.2+Math.sin(clock*4)*.25,ST[t].z);arrow.rotation.y=clock*2;arrow.scale.setScalar(Math.max(.3,Math.min(.8,Math.hypot(me.x-arrow.position.x,me.z-arrow.position.z)/12)));
  {const w=new T.Vector3();for(const g of signs){g.getWorldPosition(w);const k=Math.max(.35,Math.min(1,Math.hypot(me.x-w.x,me.z-w.z)/9));g.scale.set(2.8*k,.7*k,1)}}
  /* automatic deliveries keep the line moving too */
- if(playing&&!S.done&&P.zip&&S.out>0&&(autoT+=dt)>2.5&&ready()){autoT=0;nextCustomer([1,2].map(i=>dyed(Math.max(0,firstReady()-i))))}
+ if(playing&&!S.done&&P.zip&&autoSold&&(autoT+=dt)>2.5&&ready()){autoT=0;autoSold=false;nextCustomer([1,2].map(i=>dyed(Math.max(0,firstReady()-i))))}
  moveCustomers(dt);moveTownsfolk(dt);wind.value=clock;animate(dt);
  {const n=S.bin<1?0:Math.min(5,1+Math.floor(Math.log10(S.bin)/1.3));tableYarn.forEach((b,i)=>b.visible=i<n);folded.forEach((q,i)=>q.visible=i<Math.ceil(S.out-.001));const k=Math.min(8,Math.ceil(S.sewn-.001));sewn[0].set(Array.from({length:Math.max(0,k)},(_,i)=>dyed(firstReady()+i)));for(const q of tableNeedles)q.visible=!knitting}
  {const on=!!job&&job.kind==="serve",q=on?Math.min(1,job.t/job.dur):0,load=on?Array.from({length:Math.min(8,Math.ceil(S.hn))},(_,i)=>carried(i)):[];
@@ -31,11 +31,11 @@ function frame(now){const dt=Math.max(0,Math.min(.1,(now-prev)/1000));prev=now;c
  /* the loom takes the centre spot and the table moves beside it */
  loom.visible=!!S.o.loom;tableG.position.x=S.o.loom?2.7:0;shuttle.position.x=run("loom")?Math.sin(clock*7)*.55:-.55;if(S.o.loom)for(const q of tableNeedles)q.visible=false;
  for(const e of extras)e.visible=!S.done&&!!S.o[e.userData.need];moveGear();
-  {const pulling=!!job&&job.kind==="pull",busy=n=>n==="reel"||n==="wheel"?pulling:n==="auto"?!!S.o.auto&&S.bin>=.001:n==="twin"?run("mega"):run(n);for(const r of spun)if(busy(r.userData.by))r.rotation.x+=dt*(r.userData.by==="wheel"?1.5:4);
+  {const pulling=!!job&&job.kind==="pull",busy=n=>n==="reel"||n==="wheel"?pulling:n==="auto"?!!S.o.auto&&S.bin>=.001:n==="twin"?run("mega"):n==="cbelt"||run(n);for(const r of spun)if(busy(r.userData.by))r.rotation.x+=dt*(r.userData.by==="wheel"?1.5:4);
    for(const a of bobbing)a.rotation.z=Math.sin(clock*1.5)*.18;bars.forEach(b=>b.position.y=b.userData.y+(run("mega")?Math.sin(clock*4)*.35:0))}
  truck.position.set(-7,0,((clock*9)%46)-24);truck.rotation.y=-1.5708;wheel.rotation.z=run("crank")?clock*5:0;
   {const q=run("pedal")?Math.sin(clock*6):0;circHead.rotation.y=run("circ")?clock*4:0;beater.rotation.z=q*.3;treadles.forEach((p,i)=>p.rotation.z=(i?-q:q)*.14)}
- lumps.forEach((b,i)=>b.position.z=-21+((clock*4+i*1.3)%12));parcels.forEach((b,i)=>b.position.z=1+((clock*4+i*5.33)%16));
+ lumps.forEach((b,i)=>b.position.z=-21+((clock*4+i*1.3)%12));bolts.forEach((b,i)=>b.position.z=-4+((clock*(S.o.cbelt2?6:2.2)+i*1.43)%8.6));parcels.forEach((b,i)=>b.position.z=1+((clock*4+i*5.33)%16));
  finds.forEach((g,i)=>g.visible=i<S.found);
  cars.forEach((c,i)=>{c.visible=S.done;c.position.set(i%2?3:-3,0,((i%2?1:-1)*clock*12+i*30)%90*(i%2?1:1));c.position.z=((c.position.z+90)%90)-80});
  {const inShop=inRoom(1);if(!inShop)shopShut=false;const show=playing&&inShop&&!shopShut;if(show&&$("shopbox").hidden&&document.pointerLockElement)document.exitPointerLock();$("shopbox").hidden=!show}

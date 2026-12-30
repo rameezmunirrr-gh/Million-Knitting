@@ -5,11 +5,11 @@ Read this with `docs/PROJECT_NOTES.md` before changing anything.
 ## Done
 - Purchase reveal (`js/reveal.js`): buying a machine shows the player leaving the shop in awe, then first person as the machine slams down with sound, dust, sparks, shake and a banner.
 - Realistic adult male and female heads for everyone (`js/anime.js`): long face with straight sides, not round.
-- Step 1 below.
+- Steps 1 and 2 below.
 
 ## Steps (agreed with the owner, one at a time)
 1. **Separate upgrades for every machine and carrier** (built). Sewing no longer copies knitting. Cloth carrier (loom to sewing) and clothes carrier (sewing to customer) are separate and start one by one. Check with `git log` that it is uploaded (`sew2` in `js/data.js`).
-2. **Automate one link at a time:** yarn to loom, then loom to sewing, then sewing to customer, each bought separately. The zipline now does the last two at once; split it.
+2. **Automate one link at a time** (built). Yarn conveyor ($14,000, reel to loom), cloth conveyor ($18,000, loom to sewing, 2,000 m a second), parcel zipline ($24,576, sewing to customer only), express cloth conveyor ($500,000, any amount). Prices are first guesses.
 3. **Prices and waiting.** The wait for money must be neither too long nor too short. Proposed (not yet confirmed by the owner): next purchase 30 to 90 seconds away all game, including the 200M+ items. Simulate the numbers to check. New item prices from step 1 are first guesses.
 4. **Bigger machines and equipment** that give goosebumps: new models for the upgraded sewing machines and cloth carriers, each with the reveal. They change only numbers now.
 

@@ -27,8 +27,9 @@ W A S D walk. Arrow keys, drag or mouse look (V) turn the head. E, Space or clic
 - Shirts, pants, sweaters and scarves are thin folded cloth, the same size everywhere, carried as one mixed stack with socks and hats on top.
 - Each finished piece keeps its colour from table to customer, however many are waiting.
 - Only the fastest owned knitting machine animates, with the auto-knit motor beside it (the helper woman is gone). Carts, wheelbarrow, basket and sack travel with you while loaded.
-- Four stations: pull, loom (cloth), sew, sell. Sewing is by hand, then a sewing machine ($30), then a hired tailor ($500). Zipline and truck carry cloth to sewing and clothes to buyers.
+- Four stations: pull, loom (cloth), sew, sell. Sewing is by hand, then a sewing machine ($30), then a hired tailor ($500). The cloth conveyor (and the express one) carries cloth to sewing; the zipline and truck only sell finished clothes. Older saves that owned the zipline or truck are given the conveyors.
 - Four dyes (pots beside the loom) colour new clothes; each adds 5% to prices.
+- The yarn conveyor was called the yarn belt (its id is still `belt`).
 - All 21 machines and equipment appear as objects once bought (goat, spider, ship, crane and factory stand-ins removed). Improvements are stats only.
 - The ball shrinks as yarn is pulled, not when it is sold.
 - The yarn ball is wound from thin strands and turns by the metres pulled (one turn per circumference, at most one every 2 s), by hand or belt.
