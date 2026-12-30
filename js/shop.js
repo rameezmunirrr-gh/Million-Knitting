@@ -43,4 +43,4 @@ catalogue=function(){const name=id=>EQ.find(e=>e[0]===id)[1],box=$("shop"),ids=(
 .up span,.up small{grid-column:2}.up button{grid-column:3}`;document.head.appendChild(css);
  const bar=document.createElement("div");bar.id="tabs";$("shophead").appendChild(bar);
  for(const[id,label]of TABS){const b=document.createElement("button");b.textContent=label;b.setAttribute("aria-pressed",id===tab);
-  b.onclick=()=>{tab=id;for(const x of bar.children)x.setAttribute("aria-pressed",x===b);b.blur();shopKey=null;hud();$("shopbox").scrollTop=0};bar.appendChild(b)}}
+  b.onclick=()=>{tab=id;for(const x of bar.children)x.setAttribute("aria-pressed",x===b);b.blur();shopKey=null;hud();$("shop").scrollTop=0};bar.appendChild(b)}}

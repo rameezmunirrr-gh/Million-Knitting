@@ -25,7 +25,7 @@ function reveal(id,item){const objs=id==="loom"?[loom]:extras.filter(e=>e.userDa
  playing=false;mouseHeld=actHeld=false;$("game").classList.add("reveal");revealBox.hidden=false;revealBox.firstChild.textContent=""}
 
 function endReveal(){if(!rv)return;rv.objs.forEach((o,i)=>o.position.y=rv.base[i]);rv.hero.visible=false;rv.hero.scale.set(1,1,1);rv.hero.userData.face=rv.hero.userData.mouth=null;rv.hero.remove(sparks);for(const s of signs)s.visible=true;for(const p of puffs.splice(0))scene.remove(p.m);
- $("game").classList.remove("reveal");revealBox.hidden=true;rv=null;playing=true;shopShut=false}
+ $("game").classList.remove("reveal");revealBox.hidden=true;rv=null;playing=true;shopShut=true;for(const k in keys)keys[k]=false}
 revealBox.onclick=endReveal;
 addEventListener("keydown",e=>{if(rv&&["Space","Enter","Escape"].includes(e.code))endReveal()});
 

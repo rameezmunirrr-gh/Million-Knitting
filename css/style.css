@@ -45,3 +45,8 @@ h1,h2{font-family:"Baloo 2",system-ui,sans-serif;color:var(--yarn);margin:0}
 @media (max-width:640px){#shopbox:not([hidden]){transform:none;margin:0;z-index:5;top:8px;bottom:8px;left:8px;right:8px;width:auto;max-height:none;align-content:start}
  #shopbox:not([hidden])~#bottom,#shopbox:not([hidden])~#stick,#shopbox:not([hidden])~#act{visibility:hidden}}
 #game.reveal>:not(canvas):not(.rv){visibility:hidden}
+
+/* shop: title, tabs and Close stay put as a header; only the list under them scrolls */
+#shopbox:not([hidden]){display:flex;flex-direction:column;overflow:hidden;padding:0;gap:0}
+#shopbox #shophead{position:static;flex:none;margin:0;padding:10px 12px;background:#fff;border-bottom:2px solid #eceef5}
+#shopbox #shop{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;align-content:start;padding:4px 12px 12px}
