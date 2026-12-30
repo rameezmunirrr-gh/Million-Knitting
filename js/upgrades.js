@@ -2,12 +2,12 @@
 const extras=[];const add=(n,g)=>{g.userData.need=n;extras.push(g);return g};
 const truck=add("truck",group());box(2.4,1.4,1.6,"#f4a300",0,1.2,0,truck);box(1,1,1.6,"#d1495b",1.75,1,0,truck);for(const a of[-.8,1.6])for(const b of[-.85,.85])ball(.35,"#222",a,.35,b,truck);
 /* crank knitter: table, needle cylinder, spoked flywheel and handle */
-const crank=add("crank",group(-2.5,0,-6));box(1,.1,1,"#8a5a32",0,.75,0,crank);for(const a of[-.4,.4])for(const b of[-.4,.4])box(.1,.75,.1,"#5e3c22",a,.37,b,crank);
+const crank=add("crank",group(-3,0,-6));box(1,.1,1,"#8a5a32",0,.75,0,crank);for(const a of[-.4,.4])for(const b of[-.4,.4])box(.1,.75,.1,"#5e3c22",a,.37,b,crank);
 cyl(.28,.32,.35,"#8d93b5",-.15,.98,0,crank);for(let i=0;i<22;i++){const a=i*.2856;box(.025,.22,.025,"#d5d9e4",-.15+Math.cos(a)*.26,1.24,Math.sin(a)*.26,crank)}cyl(.22,.18,.5,"#e8739f",-.15,.45,0,crank);
 const wheel=group(.2,1.25,.42,crank);mesh(new T.TorusGeometry(.4,.05,8,28),"#333",0,0,0,wheel);for(let i=0;i<4;i++)box(.05,.8,.05,"#d98e04",0,0,0,wheel).rotation.z=i*.785;cyl(.045,.045,.2,"#c0392b",0,.4,.1,wheel).rotation.x=1.5708;
 box(.12,.55,.12,"#444a63",.2,1.03,.3,crank);box(.06,.9,.06,"#444a63",-.45,1.25,-.35,crank);cyl(.02,.14,.34,"#c4356f",-.45,1.87,-.35,crank);
 /* circular knitter: a needle cylinder that turns, with the knitted tube hanging under it */
-const circ=add("circ",group(-4.4,0,-6)),circHead=group(0,1.25,0,circ);
+const circ=add("circ",group(-4.6,0,-6)),circHead=group(0,1.25,0,circ);
 for(let i=0;i<3;i++){const a=i*2.094,l=box(.09,1.25,.09,"#666c8c",Math.cos(a)*.58,.62,Math.sin(a)*.58,circ)}
 mesh(new T.TorusGeometry(.6,.06,8,24),"#666c8c",0,1.15,0,circ).rotation.x=1.5708;
 cyl(.5,.5,.22,"#8d93b5",0,0,0,circHead);
@@ -84,12 +84,12 @@ function motor(p,x,y,z){const g=group(x,y,z,p);cyl(.22,.22,.5,"#2f62c9",0,0,0,g)
 /* giant winding wheel */
 {const g=at("wheel",-4.7,-15.3);const w=turn(spokes(g,1.9,GOLD,0,2.3,0,"x",12),"wheel");ring(w,1.65,.05,WOOD,0,0,0,"x");roller(w,.6,.6,PINK,0,0,0,"wheel");for(const x of[-.5,.5]){for(const z of[-1,1])strut(g,[x,0,z],[x,2.3,0],.09,DARK);strut(g,[x,1,-.55],[x,1,.55],.06,DARK);box(.2,.3,.3,STEEL,x,2.3,0,g)}strut(g,[-.65,2.3,0],[.65,2.3,0],.08,SILVER);motor(g,.55,.32,.7)}
 /* giant knitting drum: needle ring on a turning barrel */
-{const g=at("drum",4.1,-11.3);for(const z of[-1.2,1.2]){box(1.7,.2,.35,DARK,0,.1,z,g);for(const x of[-.7,.7])strut(g,[x,.1,z],[0,1.5,z],.11,STEEL);cyl(.2,.2,.4,GOLD,0,1.5,z,g).rotation.x=1.5708}const d=roller(g,.95,1.9,ROSE,0,1.5,0,"drum");d.rotation.y=1.5708;for(let i=0;i<32;i++){const a=i*.19635;strut(d,[.9,Math.cos(a)*.98,Math.sin(a)*.98],[1.2,Math.cos(a)*1.02,Math.sin(a)*1.02],.018,SILVER)}motor(g,-.6,.35,1.6);turn(gear(g,.35,.25,1.5,1.4),"drum");box(.8,.12,2,ROSE,-.9,.18,0,g);for(const z of[-.6,0,.6])spool(g,.75,.42,z,1.4)}
+{const g=at("drum",4.1,-12.7);for(const z of[-1.2,1.2]){box(1.7,.2,.35,DARK,0,.1,z,g);for(const x of[-.7,.7])strut(g,[x,.1,z],[0,1.5,z],.11,STEEL);cyl(.2,.2,.4,GOLD,0,1.5,z,g).rotation.x=1.5708}const d=roller(g,.95,1.9,ROSE,0,1.5,0,"drum");d.rotation.y=1.5708;for(let i=0;i<32;i++){const a=i*.19635;strut(d,[.9,Math.cos(a)*.98,Math.sin(a)*.98],[1.2,Math.cos(a)*1.02,Math.sin(a)*1.02],.018,SILVER)}motor(g,-.6,.35,1.6);turn(gear(g,.35,.25,1.5,1.4),"drum");box(.8,.12,2,ROSE,-.9,.18,0,g);for(const z of[-.6,0,.6])spool(g,.75,.42,z,1.4)}
 /* big looms: frame, warp, cloth roll, spools, gears and a moving beater */
 function bigLoom(g,w,h){for(const z of[-w/2,w/2]){for(const x of[-.35,.35])box(.18,h,.18,WOOD,x,h/2,z,g);box(1.6,.18,.3,DW,0,.09,z,g);box(.9,.14,.14,DW,0,h,z,g);box(.9,.14,.14,DW,0,.75,z,g);strut(g,[-.35,h*.55,z],[.35,h*.85,z],.05,DW)}box(.25,.25,w+.3,WOOD,0,h+.1,0,g);for(let i=0;i<=24;i++)box(.02,h-.8,.02,CREAM,0,h/2+.3,-w/2+.15+i*(w-.3)/24,g);box(.07,h*.32,w-.3,ROSE,.02,.75+h*.16,0,g);for(let i=0;i<5;i++)box(.09,.05,w-.3,PINK,.02,.85+i*h*.065,0,g);const r=cyl(.22,.22,w-.2,ROSE,.1,.62,0,g);r.rotation.x=1.5708;const bar=box(.16,.16,w,GOLD,.2,h*.65,0,g);bar.userData.y=h*.65;for(const z of[-.3,0,.3])spool(g,0,h+.45,z*w,1.2);return bar}
 const bars=[];
-{const g=at("mega",4.2,-8.35);bars.push(bigLoom(g,2.8,3.8));box(.1,.12,3,SILVER,.4,3.3,0,g);box(.3,.25,.45,RED,.4,3.15,.4,g);for(const z of[-1.55,1.55])turn(gear(g,.3,.35,.75,z),"mega");for(const x of[-.55,.55])for(let y=.2;y<3.7;y+=.35)box(.06,.04,.35,SILVER,x*.8,y,-1.65,g)}
-{const g=at("twin",4.3,-3.2);for(const z of[-1.15,1.15]){const l=group(0,0,z,g);bars.push(bigLoom(l,1.3,2.8))}box(.7,.8,.7,"#2f62c9",0,.45,0,g);motor(g,0,1.12,0);strut(g,[.5,.75,-1.9],[.5,.75,1.9],.05,SILVER);for(const z of[-1.9,0,1.9])turn(gear(g,.3,.5,.75,z),"twin");for(const z of[-.95,.95]){turn(spokes(g,.28,DARK,.5,1.8,z),"twin");for(const k of[-.28,.28])strut(g,[.5,.75,k>0?z+.28:z-.28],[.5,1.8,z+k],.02,BLACK)}}
+{const g=at("mega",4.2,-8.65);bars.push(bigLoom(g,2.8,3.8));box(.1,.12,3,SILVER,.4,3.3,0,g);box(.3,.25,.45,RED,.4,3.15,.4,g);for(const z of[-1.55,1.55])turn(gear(g,.3,.35,.75,z),"mega");for(const x of[-.55,.55])for(let y=.2;y<3.7;y+=.35)box(.06,.04,.35,SILVER,x*.8,y,-1.65,g)}
+{const g=at("twin",4.75,-3.1);for(const z of[-1.15,1.15]){const l=group(0,0,z,g);bars.push(bigLoom(l,1.3,2.8))}box(.7,.8,.7,"#2f62c9",0,.45,0,g);motor(g,0,1.12,0);strut(g,[.5,.75,-1.9],[.5,.75,1.9],.05,SILVER);for(const z of[-1.9,0,1.9])turn(gear(g,.3,.5,.75,z),"twin");for(const z of[-.95,.95]){turn(spokes(g,.28,DARK,.5,1.8,z),"twin");for(const k of[-.28,.28])strut(g,[.5,.75,k>0?z+.28:z-.28],[.5,1.8,z+k],.02,BLACK)}}
 /* details for the hand loom, belt, zipline and truck */
 {for(const x of[-.9,.9]){spokes(loom,.17,DW,x*1.1,.46,.68,"x",6)}for(const x of[-.3,.3])box(.18,.04,.45,DW,x,.12,.55,loom).rotation.x=.2;box(1.3,.08,.3,WOOD,0,.55,1.15,loom);for(const x of[-.55,.55])box(.08,.55,.25,DW,x,.27,1.15,loom);box(.9,.3,.02,PINK,0,.75,.75,loom);spool(loom,.9,1.3,.1,.6)}
 for(const x of[-3.5,-2.5]){box(.08,.16,12,DARK,x,.66,-15,belt);for(let z=-20.5;z<-9;z+=2.5){box(.1,.6,.1,STEEL,x,.3,z,belt);cyl(.09,.09,.1,SILVER,x,.56,z,belt).rotation.z=1.5708}}motor(belt,-3,.35,-8.7);
@@ -114,13 +114,14 @@ for(let i=1;i<5;i++){const g=at("dye"+i,-2.45+i*.3,-4.45),c=DYES[i][0];cyl(.13,.
 
 /* carts travel with you while loaded, and the auto-knit motor sits at whichever machine is working */
 const gear_=id=>extras.find(e=>e.userData.need===id),HOME=new Map(["reel","barrow","basket","cart","sack"].map(id=>[id,gear_(id).position.clone()]));
-const AUTO_AT={loom:[-1.1,-7.6],crank:[-2.5,-7.1],circ:[-4.4,-7.4],pedal:[-4.3,-1.2],motor:[-4.4,-11.6],drum:[2.8,-11.4],mega:[2.8,-8.8]};
+const AUTO_AT={loom:[-1.1,-7.6],crank:[-2.5,-7.1],circ:[-4.4,-7.4],pedal:[-4.3,-1.2],motor:[-4.4,-11.6],drum:[2.3,-12.8],mega:[2.8,-9.1]};
 /* id of the carrier in use, or null: the best one you own for what is in your hands */
 const carrier=()=>!S.hand||S.done?null:(S.hand==="yarn"?["reel","barrow","basket"]:S.hand==="goods"?["cart","sack"]:["ccart","csack","ctray"]).find(id=>S.o[id])||null;
-function moveGear(){const c=carrier(),f=[-Math.sin(look.yaw),-Math.cos(look.yaw)];
- for(const[id,home]of HOME){const g=gear_(id);if(id!==c){g.position.copy(home);g.rotation.y=0;continue}
-  const d={reel:2.4,cart:2.5,barrow:2,basket:1.5,sack:1.5,ctray:1.5,csack:2,ccart:2.6}[id],side=id==="basket"||id==="sack"||id==="ctray"?.85:0;
-  g.position.set(me.x+f[0]*d-f[1]*side,0,me.z+f[1]*d+f[0]*side);g.rotation.y=id==="barrow"?look.yaw-1.5708:look.yaw}
+let lastX=0,lastZ=0;
+function moveGear(dt=.016){const c=carrier(),moved=Math.hypot(me.x-lastX,me.z-lastZ);lastX=me.x;lastZ=me.z;
+ for(const[id,home]of HOME){const g=gear_(id);if(id!==c){g.position.copy(home);g.rotation.set(0,0,0);continue}
+  /* a basket or sack is in your arms, so it is not also standing in the road */
+  if(HELD.includes(id))g.visible=false;else placeCarrier(id,g,moved,dt)}
  const a=AUTO_AT[P.mach]||AUTO_AT.loom,m=gear_("auto");m.position.set(a[0],0,a[1]);
  const solid=SOLIDS.find(q=>q.auto);if(solid){solid[0]=a[0];solid[1]=a[1]}}
 /* join the still parts of each machine that share a material, so phones draw far fewer objects.

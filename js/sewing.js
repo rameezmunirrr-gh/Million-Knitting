@@ -64,11 +64,11 @@ const BOLTS=["#e8739f","#c4356f","#4a90e2","#f4c430","#4caf6e"];
 {const[o,g]=machineAt("ctray",1.75,2.3),W=M("#b5854a"),D=M("#7b553a");
  mb(g,.62,.06,.46,D,0,.42,0);for(const z of[-.24,.24])mb(g,.66,.26,.05,W,0,.55,z);for(const x of[-.32,.32])mb(g,.05,.26,.5,W,x,.55,0);for(const y of[.48,.62])mb(g,.69,.03,.54,D,0,y,0).scale.set(1,1,1);
  const h=part(new T.TorusGeometry(.3,.025,8,20,Math.PI),D,0,.66,0,g);for(let i=0;i<3;i++)roll(g,BOLTS[i],0,.68+(i===1?.1:0),-.13+i*.13,.54,.08);for(const x of[-.22,.22])for(const z of[-.15,.15])mb(g,.05,.4,.05,D,x,.2,z);merge(g)}
-{const[o,g]=machineAt("csack",2.9,1.15);
+{const[o,g]=machineAt("csack",2.65,1.75);
  mb(g,.95,.08,1.25,MT.teal,0,.42,0);for(const x of[-.45,.45])for(const z of[-.58,.58]){mc(g,.028,.75,MT.chrome,x,.82,z);mc(g,.16,.09,MT.gun,x,.16,z,"x");mc(g,.07,.1,MT.chrome,x,.16,z,"x");mb(g,.05,.2,.05,MT.steel,x,.3,z)}
  for(const x of[-.45,.45])for(const y of[.8,1.18])mb(g,.05,.05,1.2,MT.chrome,x,y,0);mc(g,.035,.95,MT.brass,0,1.2,.66,"x");
  for(let i=0;i<4;i++)for(let j=0;j<(i<2?3:2);j++)roll(g,BOLTS[(i+j)%5],0,.58+j*.24,-.42+i*.28,.82,.13);merge(g)}
-{const[o,g]=machineAt("ccart",3.45,-.35);
+{const[o,g]=machineAt("ccart",2.9,-.6);
  mb(g,1.45,.14,1.9,MT.gun,0,.6,0);for(const x of[-.7,.7]){mb(g,.08,.62,1.85,MT.blue,x,.98,0);mb(g,.1,.07,1.9,MT.brass,x,1.32,0);for(let i=0;i<6;i++)part(new T.SphereGeometry(.03,8,6),MT.chrome,x*1.07,.8,-.75+i*.3,g)}
  mb(g,1.45,.62,.08,MT.blue,0,.98,-.94);mb(g,.9,.07,.07,MT.brass,0,1.1,1.25);for(const x of[-.42,.42])strut(g,[x,.62,.9],[x,1.1,1.25],.035,SILVER);
  for(const x of[-.82,.82])for(const z of[-.55,.55]){mc(g,.34,.14,MT.gun,x,.34,z,"x");mc(g,.19,.16,MT.chrome,x,.34,z,"x");mc(g,.07,.19,MT.brass,x,.34,z,"x")}

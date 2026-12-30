@@ -27,7 +27,9 @@ function makeHand(mirror){const side=group(0,0,0,hs);if(mirror)side.scale.x=-1;c
  tube(.07,.09,.34,.37,SLEEVE);tube(.078,.078,.04,.21,"#0b5f5c");
  const needle=group(-.02,.01,-.09,h);needle.quaternion.setFromUnitVectors(new T.Vector3(0,1,0),new T.Vector3(-.82,-.38,-.42).normalize());
  cyl(.009,.009,.42,"#e8e8ee",0,.07,0,needle);ball(.018,"#f2b134",0,-.14,0,needle);needle.visible=false;
- return{h,skin,needle,cur:null,bend:null}}
+ /* the rest of the sleeve, so the arm never ends in mid-air when you reach forward */
+ const rest=cyl(.09,.105,.8,SLEEVE,0,0,.93,h);rest.rotation.x=-Math.PI/2;rest.visible=false;
+ return{h,skin,needle,rest,cur:null,bend:null}}
 const handR=makeHand(false),handL=makeHand(true);
 const hYarn=group(0,0,0,hs);ball(.115,"#c4356f",0,0,0,hYarn);for(let i=0;i<6;i++)mesh(new T.TorusGeometry(.117,.007,6,30),"#e8739f",0,0,0,hYarn).rotation.set(i*1.1,i*1.9,i*.6);
 const hGood=group(0,0,0,hs),held=clothPile(hGood);
@@ -54,7 +56,11 @@ function animateHands(dt,moving){
   else p=[.43,-.45+sway*(ph?-1:1),-.93,.45,.3,-.75,.45];
   if(kind==="serve"){const r=Math.sin(q*Math.PI);p[2]-=r*.4;p[1]+=r*.08}
   if(kind==="drop"||kind==="take")p[1]-=Math.sin(q*Math.PI)*.12;
-  p[0]*=kx;p[1]+=up;pose(hand,p,dt);hand.needle.visible=(kind==="knit"&&!S.o.loom)||(kind==="sew"&&!S.o.sew)}
+  p[0]*=kx;p[1]+=up;
+  /* hands close round the handle of what you push, or go under what you carry */
+  const side=ph?-1:1;if(pushing()){const g=gripInView(side);p=[Math.max(-.5,Math.min(.5,g.x*side))*kx,Math.max(-.62,Math.min(-.2,g.y))+up*.5,Math.max(-1.15,Math.min(-.7,g.z+.04)),.15,.2,-1.45,1.5]}
+  else if(holdingCarrier())p=[(holdingCarrier()==="sack"?.25:.3)*kx,-.42+up+sway,-.95,.15,.25,-1.9,.9];
+  pose(hand,p,dt);hand.rest.visible=!!(pushing()||holdingCarrier());hand.needle.visible=(kind==="knit"&&!S.o.loom)||(kind==="sew"&&!S.o.sew)}
  hCloth.visible=S.hand==="cloth"||kind==="knit";hCloth.position.set(0,-.42+up+sway,-.95);hCloth.scale.y=kind==="knit"?.2+.8*q:1;
  const reach=kind==="serve"?Math.sin(q*Math.PI):0,size=1+Math.min(.45,Math.log10(1+S.hn)/14),dip=kind==="drop"?Math.sin(q*Math.PI)*.12:0;
  hYarn.visible=S.hand==="yarn";hYarn.position.set(0,-.37+up+sway-dip,-.98);hYarn.scale.setScalar(size);
@@ -63,4 +69,6 @@ function animateHands(dt,moving){
  hGood.position.set(0,-.36+up+sway+reach*.08,-.98-reach*.4);
  tray.visible=trayOn;tray.position.set(0,-.4+up+sway+reach*.08,-.95-reach*.4);tray.scale.setScalar(Math.min(1,kx+.1));
  work.visible=kind==="sew";making.show(dyed(firstReady()+Math.floor(S.sewn)));making.root.scale.y=.3+.7*q;making.root.position.y=.05;work.position.set(0,-.42+up+Math.sin(clock*12)*.008,-.92);
+ const push=pushing(),arms=holdingCarrier();if(push||arms)hYarn.visible=hGood.visible=hCloth.visible=tray.visible=false;
+ for(const id in inArms){const g=inArms[id];g.visible=arms===id;g.position.set(0,-.31+up+sway,-1);g.scale.setScalar(Math.min(1,kx+.1));g.rotation.x=.12}
  pulled.visible=kind==="pull"}

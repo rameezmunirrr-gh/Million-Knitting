@@ -2,34 +2,43 @@
 /* [x, z, half width, half depth, rounding, when it exists]. A circle is a box of size 0 with rounding. */
 const own=id=>()=>!S.done&&!!S.o[id],got=i=>()=>S.found>i;
 const SOLIDS=[...WALLS,...TOWNTREES.map(([x,z])=>[x,z,0,0,.32]),...[-22,-8,7,16].flatMap(z=>[[-8,z,0,0,.1],[8,z,0,0,.1]]),...HOMES.map(([x,z])=>[x,z,0,0,2.9]),
- [0,-21,1.1,.55],[0,-6,1.2,.7,0,()=>!S.o.loom],[2.7,-6,1.2,.7,0,own("loom")],[0,-6,1,.75,0,own("loom")],[0,17,1.3,.55],[0,22.4,0,3.4,.4],[22.4,-15,.4,1.3],[-23,-15,.45,1.5],[-24,-15,0,0,.4],
- [-2.5,-6,.5,.5,0,own("crank")],[0,6,1,.55],[2.35,17,.75,.5],[-1.65,6,0,0,.35,own("tailor")],[-1.7,-4.45,.6,.15,0,()=>!S.done&&[1,2,3,4].some(i=>S.o["dye"+i])],
- ...[["needles",1.55,-4.7,.25,.25],["basket",1.9,-20.6,0,0,.6],["barrow",3.6,-20.3,.8,.4],["tray",2,15.8,.5,.35],["sack",-2,15.6,0,0,.5],["reel",3.8,-17.4,.8,.95],["cart",-3.9,13.6,.8,1.1],["sew2",2.15,4.2,.7,.43],["sew3",4.15,4.35,.7,.55],["sew4",3.55,6.45,1.45,.55],["sew5",3.45,8.75,1.85,.65],["sew6",-4.3,7.1,1.15,1.2],["ctray",1.75,2.3,.36,.28],["csack",2.9,1.15,.55,.7],["ccart",3.45,-.35,.9,1],["auto",-1.1,-7.6,.3,.3],
-  ["motor",-4.4,-9.8,.75,1.2],["loader",-4.6,-18.5,.5,.6],["wheel",-4.7,-15.3,.5,1.9],["drum",4.1,-11.3,.9,1.35],["mega",4.2,-8.35,.8,1.55],["twin",4.3,-3.2,.8,1.9]].map(([id,x,z,hx,hz,r=0])=>[x,z,hx,hz,r,own(id)]),[-4.4,-6,0,0,.75,own("circ")],[-3.98,-2.6,.82,.82,0,own("pedal")],[-3,-15,.5,6,0,own("belt")],[-2.7,-4,.08,.08,0,own("cbelt")],[-2.7,4.6,.08,.08,0,own("cbelt")],[4,1,.06,.06,0,own("zip")],[4,17,.06,.06,0,own("zip")],
+ [0,-21,1.1,.55],[0,-6,1.2,.7,0,()=>!S.o.loom],[2.7,-6,1.2,.7,0,own("loom")],[0,-5.73,1.02,1.03,0,own("loom")],[0,17,1.3,.55],[0,22.4,0,3.4,.4],[22.4,-15,.4,1.3],[-23,-15,.45,1.5],[-24,-15,0,0,.4],
+ [-3.08,-5.94,.62,.56,0,own("crank")],[0,6,1,.55],[2.35,17,.75,.5],[-1.65,6,0,0,.35,own("tailor")],[-1.7,-4.45,.6,.15,0,()=>!S.done&&[1,2,3,4].some(i=>S.o["dye"+i])],
+ ...[["needles",1.55,-4.7,.25,.25],["basket",1.9,-20.6,0,0,.6],["barrow",3.75,-20.3,1.15,.43],["tray",2,15.8,.5,.35],["sack",-2,15.6,0,0,.5],["reel",3.8,-17.4,.8,.95],["cart",-3.9,13.6,.8,1.1],["sew2",2.15,4.2,.7,.43],["sew3",4.15,4.35,.7,.55],["sew4",3.55,6.45,1.45,.55],["sew5",3.45,8.75,1.85,.65],["sew6",-4.3,7.1,1.15,1.2],["ctray",1.75,2.3,.36,.28],["csack",2.65,1.75,.55,.75],["ccart",2.9,-.6,.92,1.2],["auto",-1.1,-7.6,.3,.3],
+  ["motor",-4.4,-9.8,.75,1.2],["loader",-4.6,-18.5,.5,.6],["wheel",-4.7,-15.3,.5,1.9],["drum",4.1,-12.5,1.2,1.62],["mega",4.2,-8.65,.8,1.89],["twin",4.75,-3.1,.8,2.2]].map(([id,x,z,hx,hz,r=0])=>[x,z,hx,hz,r,own(id)]),[-4.6,-6,0,0,.85,own("circ")],[-4.12,-2.6,.95,1.07,0,own("pedal")],[-3,-15,.5,6,0,own("belt")],[-2.7,-4,.08,.08,0,own("cbelt")],[-2.7,4.6,.08,.08,0,own("cbelt")],[4,1,.06,.06,0,own("zip")],[4,17,.06,.06,0,own("zip")],
  [-4,-23,0,0,.3,got(0)],[5,-18,0,0,.55,got(1)],[-10,-8,1.1,.15,0,got(2)],[10,-6,0,0,.1,got(3)],[-15.8,5,1.2,.45,0,got(4)],[15,10,1,.45,0,got(5)],
- [-11,22,2.5,2,0,got(6)],[-10,8,2.5,1.2,0,got(7)],[20,16,0,0,1.5,got(8)]];
+ [-11,22,2.5,2,0,got(6)],[-10,8,2.5,1.2,0,got(7)],[20,16,0,0,1.5,got(8)],
+ /* the hoops over the express yarn conveyor, and the bushes */
+ [-3,-14,.82,5.1,0,own("belt3")],...[[-23,5],[-22,-4],[22,7],[22,-2],[-19,18],[-23,10],[13,25],[7,25],[16,-20],[-16,-20]].map(([x,z])=>[x+.4,z,0,0,.6])];
 const inRoom=i=>Math.abs(me.x-ROOMS[i][0])<3.9&&Math.abs(me.z-ROOMS[i][1])<3.4;
 const atRobe=()=>Math.hypot(me.x-22,me.z+15)<2.4;
 /* a carrier travelling with you must not block you; the motor's box moves with it */
-for(const q of SOLIDS){if(q[0]===-1.1&&q[1]===-7.6)q.auto=true;for(const[id,x,z]of[["reel",3.8,-17.4],["barrow",3.6,-20.3],["basket",1.9,-20.6],["cart",-3.9,13.6],["sack",-2,15.6],["ctray",1.75,2.3],["csack",2.9,1.15],["ccart",3.45,-.35]])if(q[0]===x&&q[1]===z){const on=q[5];q[5]=()=>on()&&carrier()!==id}}
+for(const q of SOLIDS){if(q[0]===-1.1&&q[1]===-7.6)q.auto=true;for(const[id,x,z]of[["reel",3.8,-17.4],["barrow",3.6,-20.3],["basket",1.9,-20.6],["cart",-3.9,13.6],["sack",-2,15.6],["ctray",1.75,2.3],["csack",2.65,1.75],["ccart",2.9,-.6]])if(q[0]===x&&q[1]===z){const on=q[5];q[5]=()=>on()&&carrier()!==id}}
 /* stay inside the round town or on the road */
-function bounds(){const d=Math.hypot(me.x,me.z),R=29.4;if(d<=R||(Math.abs(me.x)<=12.8&&me.z<0&&me.z>=-78))return;
- const a=[me.x*R/d,me.z*R/d],b=[Math.max(-12.8,Math.min(12.8,me.x)),Math.max(-78,Math.min(0,me.z))],far=q=>Math.hypot(q[0]-me.x,q[1]-me.z);[me.x,me.z]=far(a)<far(b)?a:b}
+function inTown(px,pz,r=.4){const d=Math.hypot(px,pz),R=29.8-r,W=13.2-r;if(d<=R||(Math.abs(px)<=W&&pz<0&&pz>=-78))return[px,pz];
+ const a=[px*R/d,pz*R/d],b=[Math.max(-W,Math.min(W,px)),Math.max(-78,Math.min(0,pz))],far=q=>Math.hypot(q[0]-px,q[1]-pz);return far(a)<far(b)?a:b}
+function bounds(){[me.x,me.z]=inTown(me.x,me.z)}
 const OUTFITS=[["teal","#0f7c78"],["red","#c0392b"],["blue","#2f62c9"],["purple","#7a4bb5"],["mustard","#d69a12"]];
 const wear=()=>M(SLEEVE).color.set(OUTFITS[(S.outfit||0)%5][1]);
 /* the truck moves, so its box is rebuilt every frame. They come first so fixed walls and posts win */
 const movers=()=>[...townBodies(),...(truck.visible?[[truck.position.x,truck.position.z+.5,1.1,1.75]]:[])];
-function collide(){const R=.4;for(const[x,z,hx,hz,round=0,on]of[...movers(),...SOLIDS]){if(on&&!on())continue;
- const dx=me.x-x,dz=me.z-z,ex=dx-Math.max(-hx,Math.min(hx,dx)),ez=dz-Math.max(-hz,Math.min(hz,dz)),d=Math.hypot(ex,ez),min=R+round;
+/* moves a circle of radius R out of everything solid */
+function pushOut(px,pz,R,list){for(const[x,z,hx,hz,round=0,on]of list){if(on&&!on())continue;
+ const dx=px-x,dz=pz-z,ex=dx-Math.max(-hx,Math.min(hx,dx)),ez=dz-Math.max(-hz,Math.min(hz,dz)),d=Math.hypot(ex,ez),min=R+round;
  if(d>=min)continue;
- if(d>1e-6){me.x+=ex/d*(min-d);me.z+=ez/d*(min-d)}
- else if(hx+min-Math.abs(dx)<hz+min-Math.abs(dz))me.x=x+(dx<0?-1:1)*(hx+min);
- else me.z=z+(dz<0?-1:1)*(hz+min)}}
-
+ if(d>1e-6){px+=ex/d*(min-d);pz+=ez/d*(min-d)}
+ else if(hx+min-Math.abs(dx)<hz+min-Math.abs(dz))px=x+(dx<0?-1:1)*(hx+min);
+ else pz=z+(dz<0?-1:1)*(hz+min)}
+ return[px,pz]}
+function collide(){[me.x,me.z]=pushOut(me.x,me.z,.4,[...movers(),...SOLIDS])}
 /* ---------- play ---------- */
 const me={x:19,z:-15},look={yaw:1.5708,pitch:.02},keys={},stick={x:0,y:0};
 const unpulled=()=>Math.max(0,TOTAL-S.used-S.bin-S.out-S.cloth-S.sewn-S.hn);
-const nearest=()=>ST.findIndex(s=>Math.hypot(me.x-s.x,me.z-s.z)<2.8);
+/* a station counts when you, or the front of what you push, reach it. You stay at it until you step well away */
+let lastST=-1;
+function nearest(){const id=pushing(),tip=id&&hullPoints(id,CR.id===id?CR.h:look.yaw).pop();
+ const i=ST.findIndex(s=>Math.hypot(me.x-s.x,me.z-s.z)<2.8||tip&&Math.hypot(tip.x-s.x,tip.z-s.z)<tip.r+1.2);
+ if(i>=0)return lastST=i;const s=ST[lastST];return s&&Math.hypot(me.x-s.x,me.z-s.z)<6.2?lastST:-1}
 /* S.dm lists [first piece number, colours] so clothes already waiting keep theirs when a dye is bought */
 /* a new garment takes the next shape and the next colour you own */
 function dyed(n){let c=S.dm[0][1];for(const[from,set]of S.dm)if(n>=from)c=set;return n%6+6*c[(n+Math.floor(n/6))%c.length]}

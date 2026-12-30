@@ -9,7 +9,9 @@ function holdUp(c,kinds){if(!c.bags)c.bags=FOLK.find(f=>f.g===c.g).arms.map(a=>{
  const n=!kinds.length?0:kinds.length<3?1:2;c.bags.forEach((b,i)=>{b.root.visible=i<n;if(i<n)b.dye(kinds[i%kinds.length])})}
 function nextCustomer(kinds){const c=queue.shift(),home=homeDoor(visits++),side=home[0]<0?-1:1;
  /* the buyer holds up the purchase for a moment, steps out of line to their own side and walks home */
- holdUp(c,kinds);c.wait=.4;c.speed=3.5*c.pace;c.path=[[side*2.6,19],[side*6.6,home[1]],home];
+ holdUp(c,kinds);c.wait=.4;c.speed=3.5*c.pace;/* straight out to the pavement first, so nobody walks through the machines. West of the road is the truck's lane */
+ const lane=side<0?-5.9:6.6;/* cross to the far house just short of the bench on the west verge */
+ const z=side<0&&home[1]>10?home[1]-2.4:home[1];c.path=[[side*2.6,19],[lane,19],[lane,z],...(z===home[1]?[]:[[-12,z]]),home];
  /* everyone steps forward one after another, not all at once */
  queue.forEach((p,i)=>{p.wait=.7+i*.25;p.speed=2.8;if(p.path.length>1)p.path[p.path.length-1]=slot(i);else p.path=[slot(i)]});
  /* once the end of the line is free, a new person walks up from behind */

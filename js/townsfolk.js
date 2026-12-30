@@ -20,7 +20,7 @@ const riders=[["#2a9d78",4.2,0],["#f4a300",2.8,2]].map(([coat,speed,at],i)=>{con
  const rider=person(coat,g);rider.userData.ride=true;const f=FOLK[FOLK.length-1];
  return{g,f,wheels,speed,next:(at+1)%4}});
 /* stop for the player rather than walking through */
-const inWay=(x,z,dx,dz,far)=>{const ax=me.x-x,az=me.z-z;return Math.hypot(ax,az)<far&&ax*dx+az*dz>0};
+const inWay=(x,z,dx,dz,far)=>[{x:me.x,z:me.z,r:0},...(pushing()&&CR.id?hullPoints(CR.id,CR.h):[])].some(q=>{const ax=q.x-x,az=q.z-z;return Math.hypot(ax,az)<far+q.r&&ax*dx+az*dz>0});
 function moveTownsfolk(dt){
  for(const w of walkers){const p=w.g.position;w.g.visible=!(w.x<0&&truck.visible);
   if(S.done||inWay(p.x,p.z,0,w.dir,1.3))continue;

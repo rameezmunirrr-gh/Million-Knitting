@@ -53,6 +53,12 @@ W A S D walk. Arrow keys, drag or mouse look (V) turn the head. E, Space or clic
 
 - Three yarn conveyors (`belt`, `belt2`, `belt3`). The bin always holds at least two knitting loads.
 
+## Solid things
+
+- You, pushed carriers and held baskets follow one rule: `pushOut` against `SOLIDS` in `rules.js`. Give every new floor object a box there.
+- A pushed carrier needs an entry in `PUSHED` and `RIG` (`carry.js`); its handle and wheels are built from that.
+- Customers leave along the pavement; the truck waits for anyone in front of it.
+
 ## To do
 - Laptop first. Phone work waits until the game is final (owner, 29 December).
 - [ ] Before publishing: confirm the hand model's licence from its download page. The owner says it is free licensed, from a free 3D model website.
@@ -80,6 +86,7 @@ W A S D walk. Arrow keys, drag or mouse look (V) turn the head. E, Space or clic
 | `upgrades.js` | Models that appear with upgrades, and found objects |
 | `townsfolk.js` | Walkers, cyclists and people on benches |
 | `sewing.js` | Upgraded sewing machines and cloth carriers (loads after `upgrades.js`) |
+| `carry.js` | Pushing and holding carriers (loads after `sewing.js`) |
 | `reveal.js` | The purchase reveal |
 | `anime.js` | Heads for everyone; replaces `face()` in `people.js` |
 | `rules.js` | Collisions, actions, shop catalogue |
