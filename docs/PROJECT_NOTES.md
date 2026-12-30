@@ -79,6 +79,7 @@ W A S D walk. Arrow keys, drag or mouse look (V) turn the head. E, Space or clic
 | `hands.js` | First-person hands and the pulled thread |
 | `upgrades.js` | Models that appear with upgrades, and found objects |
 | `townsfolk.js` | Walkers, cyclists and people on benches |
+| `sewing.js` | Upgraded sewing machines and cloth carriers (loads after `upgrades.js`) |
 | `reveal.js` | The purchase reveal |
 | `anime.js` | Heads for everyone; replaces `face()` in `people.js` |
 | `rules.js` | Collisions, actions, shop catalogue |

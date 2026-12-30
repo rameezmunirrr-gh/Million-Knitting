@@ -29,6 +29,6 @@ function params(o,n){const h=id=>!!o[id],L=id=>o[id]||0,m=i=>n>=i;
  const vYarn=walk*Math.min(1,strap*(m(17)?1:m(9)?.875:.75)),vGood=walk*Math.min(1,strap*(m(6)?1:.85));
  /* sewing has its own machines: knitting upgrades do not change it */
  const sews=[["sew6",12e6],["sew5",15e4],["sew4",8192],["sew3",512],["sew2",64],["sew",8]].find(a=>h(a[0])),SK=sews?sews[1]:1,st=sews?1.1:1.5,price=1+.05*[1,2,3,4].filter(i=>h("dye"+i)).length;
- return{mach,SK,st,price,tailor:h("tailor"),G:Math.round(G),tg,K:Math.round(K),tk,D,DC,serve,dump,zip,cbelt,belt,bin,walk,vYarn,vGood,auto:h("auto"),again:m(1)}}
+ return{mach,sewId:sews?sews[0]:"sew",SK,st,price,tailor:h("tailor"),G:Math.round(G),tg,K:Math.round(K),tk,D,DC,serve,dump,zip,cbelt,belt,bin,walk,vYarn,vGood,auto:h("auto"),again:m(1)}}
 function shopList(o){const out=[];for(const[id,name,price,needs,eff]of EQ)if(!o[id]&&needs.every(x=>o[x]))out.push({id,name,price,eff});
  for(const[id,name,needs,eff,costs]of AD){const l=o[id]||0;if(l<4&&needs.some(x=>o[x]))out.push({id,name:name+" "+(l+1),price:costs[l],eff})}return out.sort((a,b)=>a.price-b.price)}

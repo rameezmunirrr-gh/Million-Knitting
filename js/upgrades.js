@@ -116,10 +116,10 @@ for(let i=1;i<5;i++){const g=at("dye"+i,-2.45+i*.3,-4.45),c=DYES[i][0];cyl(.13,.
 const gear_=id=>extras.find(e=>e.userData.need===id),HOME=new Map(["reel","barrow","basket","cart","sack"].map(id=>[id,gear_(id).position.clone()]));
 const AUTO_AT={loom:[-1.1,-7.6],crank:[-2.5,-7.1],circ:[-4.4,-7.4],pedal:[-4.3,-1.2],motor:[-4.4,-11.6],drum:[2.8,-11.4],mega:[2.8,-8.8]};
 /* id of the carrier in use, or null: the best one you own for what is in your hands */
-const carrier=()=>!S.hand||S.done?null:(S.hand==="yarn"?["reel","barrow","basket"]:S.hand==="goods"?["cart","sack"]:[]).find(id=>S.o[id])||null;
+const carrier=()=>!S.hand||S.done?null:(S.hand==="yarn"?["reel","barrow","basket"]:S.hand==="goods"?["cart","sack"]:["ccart","csack","ctray"]).find(id=>S.o[id])||null;
 function moveGear(){const c=carrier(),f=[-Math.sin(look.yaw),-Math.cos(look.yaw)];
  for(const[id,home]of HOME){const g=gear_(id);if(id!==c){g.position.copy(home);g.rotation.y=0;continue}
-  const d={reel:2.4,cart:2.5,barrow:2,basket:1.5,sack:1.5}[id],side=id==="basket"||id==="sack"?.85:0;
+  const d={reel:2.4,cart:2.5,barrow:2,basket:1.5,sack:1.5,ctray:1.5,csack:2,ccart:2.6}[id],side=id==="basket"||id==="sack"||id==="ctray"?.85:0;
   g.position.set(me.x+f[0]*d-f[1]*side,0,me.z+f[1]*d+f[0]*side);g.rotation.y=id==="barrow"?look.yaw-1.5708:look.yaw}
  const a=AUTO_AT[P.mach]||AUTO_AT.loom,m=gear_("auto");m.position.set(a[0],0,a[1]);
  const solid=SOLIDS.find(q=>q.auto);if(solid){solid[0]=a[0];solid[1]=a[1]}}

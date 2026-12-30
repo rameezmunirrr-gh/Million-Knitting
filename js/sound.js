@@ -13,7 +13,9 @@ const SFX={
  start:()=>note(300,.09,.05,0,"sine",450),
  pull:()=>{rustle(700+Math.random()*500,.12,.09);note(150,.1,.03,0,"sine",220)},
  knit:()=>{note(1500+Math.random()*300,.035,.025);note(1150,.03,.018,.06)},
- sew:()=>{rustle(3200,.03,.09);note(180,.04,.03,0,"square")},
+ /* bigger machines sound heavier and faster */
+ sew:()=>{const k=+(P.sewId.slice(3)||1);rustle(3200,.03,.09);note(200-k*18,.04+k*.008,.03+k*.004,0,"square");if(k>2)note(1900+k*150,.03,.015,.055)},
+ press:()=>{note(70,.28,.14,0,"sine",35);rustle(2400,.18,.07)},
  sell:()=>{note(988,.09,.05,0,"square");note(1319,.28,.05,.08,"square")},
  buy:()=>[523,659,784].forEach((f,i)=>note(f,.18,.06,i*.07)),
  free:()=>[659,784,988,1319].forEach((f,i)=>note(f,.22,.05,i*.08)),

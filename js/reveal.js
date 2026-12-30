@@ -9,13 +9,17 @@ function reveal(id,item){const objs=id==="loom"?[loom]:extras.filter(e=>e.userDa
  const col=OUTFITS[(S.outfit||0)%5][1],hero=HEROES[col]||(window.forceMan=true,HEROES[col]=person(col));window.forceMan=false;
  if(id==="loom")loom.visible=true;
  const box3=new T.Box3();for(const o of objs){o.visible=true;box3.expandByObject(o)}
- const c=box3.getCenter(new T.Vector3()),size=box3.getSize(new T.Vector3()),[rx,rz,d]=ROOMS[1],far=Math.max(4.5,Math.min(11,Math.max(size.x,size.z)*.9+3));
+ const c=box3.getCenter(new T.Vector3()),size=box3.getSize(new T.Vector3()),[rx,rz,d]=ROOMS[1],
+  /* sewing machines and cloth carriers are filmed closer and from higher, over the sewing table */
+  near=/^(sew\d|ctray|csack|ccart)$/.test(id),far=near?Math.max(2.4,Math.max(size.x,size.z,size.y)*.8+1.1):Math.max(4.5,Math.min(11,Math.max(size.x,size.z)*.9+3));
  rv={t:0,id,item,objs,base:objs.map(o=>o.position.y),c,d,door:rx+4*d,z:rz,hero,hit:false,
-  eye:new T.Vector3(c.x>0?c.x-far:c.x+far,2,c.z+2.5)};
+  eye:new T.Vector3(c.x>0?c.x-far:c.x+far,near?Math.max(2.3,c.y+1.3):2,c.z+(near?far*.3:2.5))};
+ /* station signs would sit on top of the banner */
+ for(const s of signs)s.visible=false;
  hero.visible=true;hero.position.set(rv.door-d*.8,0,rz);hero.rotation.y=d*1.5708;
  playing=false;mouseHeld=actHeld=false;$("game").classList.add("reveal");revealBox.hidden=false;revealBox.firstChild.textContent=""}
 
-function endReveal(){if(!rv)return;rv.objs.forEach((o,i)=>o.position.y=rv.base[i]);rv.hero.visible=false;for(const p of puffs.splice(0))scene.remove(p.m);
+function endReveal(){if(!rv)return;rv.objs.forEach((o,i)=>o.position.y=rv.base[i]);rv.hero.visible=false;for(const s of signs)s.visible=true;for(const p of puffs.splice(0))scene.remove(p.m);
  $("game").classList.remove("reveal");revealBox.hidden=true;rv=null;playing=true;shopShut=false}
 revealBox.onclick=endReveal;
 addEventListener("keydown",e=>{if(rv&&["Space","Enter","Escape"].includes(e.code))endReveal()});
