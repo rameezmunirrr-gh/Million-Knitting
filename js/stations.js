@@ -1,5 +1,5 @@
 const ST=[{n:"Pull yarn",num:1,x:0,z:-11},{n:"Loom",num:2,x:11,z:0},{n:"Sell",num:4,x:-11,z:0},{n:"Sew",num:3,x:0,z:11}];
-{const g=group(0,0,-11);for(const s of[-1,1])box(.25,1.8,.25,"#7b553a",s,.9,0,g);var puller=group(0,1.4,0,g);cyl(.55,.55,1.6,"#e8739f",0,0,0,puller).rotation.z=1.57;sign("1. Pull yarn",0,2.8,0,g)}
+{const g=group(0,0,-11);for(const s of[-1,1])box(.25,1.8,.25,"#7b553a",s,.9,0,g);var puller=group(0,1.4,0,g);cyl(.54,.54,1.54,"#8f1f4e",0,0,0,puller).rotation.z=1.57;sign("1. Pull yarn",0,2.8,0,g)}
 const strand=cyl(.07,.07,1,"#c4356f",0,1.4,0);strand.rotation.x=1.57;
 const tableYarn=[],tableNeedles=[],folded=[];
 const tableG=group(11,0,0);{const g=tableG;box(2.4,.18,1.4,"#a46a3f",0,1,0,g);for(const a of[-1,1])for(const b of[-.5,.5])box(.14,1,.14,"#7b553a",a,.5,b,g);for(const[x,y,z]of[[.75,1.3,.2],[.35,1.3,.05],[.8,1.3,-.3],[.6,1.66,.02],[.3,1.3,-.38]])tableYarn.push(ball(.22,"#c4356f",x,y,z,g));for(const s of[-1,1]){const n=cyl(.02,.02,.8,"#ddd",-.1+s*.02,1.12,-.35,g);n.rotation.set(1.57,0,s*.6);tableNeedles.push(n)}

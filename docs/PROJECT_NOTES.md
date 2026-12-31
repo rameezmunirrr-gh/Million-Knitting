@@ -39,6 +39,7 @@ W A S D walk. Arrow keys, drag or mouse look (V) turn the head. E, Space or clic
 - Carried and finished clothes are all shown (up to 8).
 - Hand loom model replaces the table's centre spot once bought.
 - Pull thread stays anchored to the reel.
+- The puller drum is fully wound with twisted rope and loose crossing passes (`wound()` in `js/links.js`), and turns as yarn is pulled.
 - Hold-to-knit, piece by piece by hand or loom. Crank and bigger machines knit batches.
 - Detailed people: faces, four hairstyles, shaped bodies, fingers and shoes. Loose shirts and trousers are skinned to the joints so they bend without seams. The player has textured hands from a supplied model (`js/hand-model.js`), bent by code in `js/hands.js`. Check the model's licence before releasing.
 - Goats and the truck block the player.
