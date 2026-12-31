@@ -105,3 +105,4 @@ The game uses three.js r128. Progress is saved in the browser under `yarn-mounta
 
 ## Table limits
 - The limit only exists so you never have to use up all waiting material before carrying a load on. It must not hold production back: keep it small by hand (16 rounds) and far out of reach when automated.
+- Holding E beside the automated knitter or the tailor speeds it up by `BOOST` (20%) in `rules.js`.

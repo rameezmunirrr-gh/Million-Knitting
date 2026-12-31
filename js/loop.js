@@ -37,7 +37,7 @@ function frame(now){const dt=Math.max(0,Math.min(.1,(now-prev)/1000));prev=now;c
    for(const n of stitch){const u=n.userData,on=busy(u.by),q=on?Math.max(0,Math.sin(clock*u.speed+u.phase)):0;n.position.y=u.y-u.drop*(u.by==="sew6"?q**4:q)}
    if(busy("sew6")){const hit=Math.sin(clock*4.5)>.97;if(hit&&!pressed&&Math.hypot(me.x,me.z-15.5)<14)sfx("press");pressed=hit}
    moving.forEach(b=>b.position.x=-1.45+((( busy("sew5")?clock*.9:0)+b.userData.i*.72)%2.9));
-   for(const r of spun)if(busy(r.userData.by))r.rotation.x+=dt*(r.userData.by==="wheel"?1.5:4);
+   for(const r of spun)if(busy(r.userData.by))r.rotation.x+=dt*(r.userData.by==="wheel"?1.5:4)*(boosted(1)||(sewing&&boosted(3)&&r.userData.by===P.sewId)?1.8:1);
    for(const a of bobbing)a.rotation.z=Math.sin(clock*1.5)*.18;bars.forEach(b=>b.position.y=b.userData.y+(run("mega")?Math.sin(clock*4)*.35:0))}
  /* the truck waits for anyone crossing in front of it */
  {const z=(truckAt%30)-15;if(!people.some(p=>p.g.visible&&Math.abs(p.g.position.x+21)<1.6&&p.g.position.z-z>-1&&p.g.position.z-z<4))truckAt+=9*dt;truck.position.set(-21,0,(truckAt%30)-15)}truck.rotation.y=-1.5708;wheel.rotation.z=run("crank")?clock*5:0;

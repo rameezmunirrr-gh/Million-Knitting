@@ -66,6 +66,12 @@ const canKnit=()=>playing&&!S.done&&nearest()===1&&!S.hand&&!P.auto&&S.bin>=.001
 const canSew=()=>playing&&!S.done&&nearest()===3&&!S.hand&&!P.tailor&&S.cloth>=.001&&sewnRoom()>=.001;
 const canServe=()=>playing&&!S.done&&nearest()===2&&S.hand==="goods"&&ready();
 const sewTime=()=>P.st;
+/* holding E beside an automated knitter or the hired tailor makes it work faster. Beside means at its station or at the machine */
+const BOOST=1.2,MACHINE_AT={1:[15,0],3:[0,15.5]};
+const beside=i=>nearest()===i||Math.hypot(me.x-MACHINE_AT[i][0],me.z-MACHINE_AT[i][1])<3.5;
+const boostable=i=>playing&&!S.done&&(i===1?P.auto&&S.bin>=.001&&outRoom()>=.001:P.tailor&&S.cloth>=.001&&sewnRoom()>=.001)&&beside(i);
+const boosted=i=>holding()&&boostable(i);
+let boostTick=0;
 function start(kind,dur,i){job={kind,dur,i,t:0};if(kind==="knit"||kind==="sew")job.t=job.from=Math.min(knitT,dur*.95);sfx("start")}
 /* letting go keeps the half-made piece for later. A quick tap picks up finished goods instead */
 /* every action is a hold: letting go stops it. Weaving and sewing keep their progress */
@@ -74,11 +80,12 @@ function act(){if(!playing||S.done)return;const i=nearest();
  if(atRobe()){if(!job)start("change",.6,i);return}
  if(inRoom(1)){shopShut=false;return}
  if(job)return;
+ if(i<0&&(boostable(1)||boostable(3)))return;
  if(i<0){const t=target();say(t<0?"Everything is running by itself. Buy upgrades from the shop.":`Walk to the sign "${ST[t].num}. ${ST[t].n}" first.`);return}
  if(i===0){if(S.hand==="goods"||S.hand==="cloth")say("Your hands are full.");else if(S.hand==="yarn")say("Take this yarn to the knitting table.");else if(unpulled()<.001)say("No yarn left to pull.");else start("pull",P.tg,0)}
- if(i===3){if(S.hand==="cloth")start("drop",P.dump,3);else if(S.hand)say(S.hand==="goods"?"Take these to the stall.":"Take this yarn to the loom.");else if(!P.tailor&&S.cloth>=.001&&sewnRoom()>=.001)start("sew",sewTime(),3);else if(!P.zip&&S.sewn>0)start("take",P.dump,3);else say(sewnRoom()<.001?"The table is full. The zipline is clearing it.":"Nothing to sew yet. Bring cloth from the loom.")}
+ if(i===3){if(S.hand==="cloth")start("drop",P.dump,3);else if(S.hand)say(S.hand==="goods"?"Take these to the stall.":"Take this yarn to the loom.");else if(!P.tailor&&S.cloth>=.001&&sewnRoom()>=.001)start("sew",sewTime(),3);else if(!P.zip&&S.sewn>0)start("take",P.dump,3);else if(!boostable(3))say(sewnRoom()<.001?"The table is full. The zipline is clearing it.":"Nothing to sew yet. Bring cloth from the loom.")}
  if(i===1){if(S.hand==="cloth")say("Take this cloth to the sewing table.");else if(S.hand==="yarn")start("drop",P.dump,1);else if(S.hand==="goods")say("Take these to the stall.");
-   else if(!P.auto&&S.bin>=.001&&outRoom()>=.001)start("knit",knitTime(),1);else if(!P.cbelt&&S.out>0)start("take",P.dump,1);else say(outRoom()<.001?"The table is full. The conveyor is clearing it.":"Nothing to knit yet. Bring yarn from the reel.")}
+   else if(!P.auto&&S.bin>=.001&&outRoom()>=.001)start("knit",knitTime(),1);else if(!P.cbelt&&S.out>0)start("take",P.dump,1);else if(!boostable(1))say(outRoom()<.001?"The table is full. The conveyor is clearing it.":"Nothing to knit yet. Bring yarn from the reel.")}
  if(i===2){if(S.hand==="goods"){if(ready())start("serve",Math.max(1.2,P.serve),2);else say("The next customer is stepping up.")}else say("Bring clothes here to sell them.")}}
 function done(k,i){
  if(k==="pull"){S.hand="yarn";S.hn=Math.min(P.G,unpulled())}
@@ -101,10 +108,11 @@ function step(dt){if(S.done||!playing)return;if(S.used>0||S.hn>0)S.time+=dt;
  if(job&&!holding())release();
  if(job){if(job.i!==nearest()){job=null}else{job.t+=dt;if((job.tick=(job.tick||0)-dt)<=0&&(job.kind==="pull"||job.kind==="knit"||job.kind==="sew")){job.tick=job.kind==="sew"?.11:.19;sfx(job.kind)}if(job.kind==="pull"){const q=Math.min(1,job.t/job.dur);reeled+=(q-(job.spun||0))*Math.min(P.G,unpulled());job.spun=q}if(job.t>=job.dur){const k=job.kind,i=job.i;job=null;done(k,i);if(k!=="change"&&holding())chain=i}}}
  if(chain!==null)carryOn();
+ if(!job&&(boosted(1)||boosted(3))){if((boostTick-=dt)<=0){boostTick=.16;sfx(boosted(1)?"knit":"sew")}}
  /* machines that work without you */
  if(P.belt){const room=Math.max(0,P.bin-S.bin);const m=Math.min(P.belt*dt,room,unpulled());S.bin+=m;reeled+=m}
- if(P.auto){kp+=dt/P.tk;const cycles=Math.floor(kp);if(cycles){kp-=cycles;const m=Math.min(cycles*P.K,S.bin,outRoom());S.bin-=m;S.out+=m;S.made+=cycles}}
- if(P.tailor){skp+=dt/P.st;const c=Math.floor(skp);if(c){skp-=c;sew(Math.min(c*P.SK,S.cloth,sewnRoom()))}}
+ if(P.auto){kp+=dt/P.tk*(boosted(1)?BOOST:1);const cycles=Math.floor(kp);if(cycles){kp-=cycles;const m=Math.min(cycles*P.K,S.bin,outRoom());S.bin-=m;S.out+=m;S.made+=cycles}}
+ if(P.tailor){skp+=dt/P.st*(boosted(3)?BOOST:1);const c=Math.floor(skp);if(c){skp-=c;sew(Math.min(c*P.SK,S.cloth,sewnRoom()))}}
  if(P.cbelt){const c=Math.min(P.cbelt*dt,S.out);S.out-=c;S.cloth+=c}
  if(P.zip){const m=Math.min(P.zip*dt,S.sewn);if(m>0){S.sewn-=m;S.first+=m;sell(m);autoSold=true}}
  while(S.n<FREE.length&&S.used>=FREE[S.n][0]-1e-6){say(`Free upgrade: ${FREE[S.n][1].toLowerCase()}.`);S.n++;P=params(S.o,S.n);sfx("free");save()}
@@ -116,7 +124,8 @@ function hud(){$("money").textContent="$"+fmt(S.money+1e-6);$("left").textConten
  $("rate").textContent=`${[[S.bin,"yarn at the loom"],[S.out,"cloth at the loom"],[S.cloth,"m of cloth to sew"],[S.sewn,"clothes ready"]].filter(a=>a[0]>=.001).map(a=>fmt(a[0])+" "+a[1]).join(" · ")}`;
  $("found").textContent=`Free upgrades: ${S.n} of ${FREE.length}`+(S.n<FREE.length?`, next at ${fmt(FREE[S.n][0])} m`:"");
  const t=target(),i=nearest(),tap=touch?"Tap Use":"Click",useKey=touch?"Use":"E";
- $("goal").textContent=atRobe()?`Hold ${useKey} to change clothes`:inRoom(1)?"Welcome to the shop":S.done?"The town is free":job?{pull:"Pulling…",drop:"Unloading…",knit:`${S.o.loom?"Weaving":"Knitting"} cloth…`,sew:"Sewing…",take:"Picking up…",serve:"Packing…",change:"Changing…"}[job.kind]:t<0?"The machines are doing everything":i===3&&canSew()?`Hold ${useKey} to sew`:i===1&&canKnit()?`Hold ${useKey} to knit`:i===1&&!S.hand&&!P.cbelt&&!P.auto&&outRoom()<.001?`Table full. Hold ${useKey} to pick up cloth`:i===3&&!S.hand&&!P.zip&&!P.tailor&&sewnRoom()<.001?`Table full. Hold ${useKey} to pick up clothes`:i===t?[`Hold ${useKey} to pull yarn`,S.hand?`Hold ${useKey} to unload yarn`:`Hold ${useKey} to pick up cloth`,`Hold ${useKey} to pack and sell`,S.hand?`Hold ${useKey} to unload cloth`:`Hold ${useKey} to pick up clothes`][t]:`Go to ${ST[t].num}. ${ST[t].n}`;
+ const help=boostable(1)?1:boostable(3)?3:0,fast=help&&holding(),plus=`+${Math.round((BOOST-1)*100)}%`;
+ $("goal").textContent=atRobe()?`Hold ${useKey} to change clothes`:inRoom(1)?"Welcome to the shop":S.done?"The town is free":job?{pull:"Pulling…",drop:"Unloading…",knit:`${S.o.loom?"Weaving":"Knitting"} cloth…`,sew:"Sewing…",take:"Picking up…",serve:"Packing…",change:"Changing…"}[job.kind]+(fast?` · machine ${plus}`:""):fast?`Speeding up ${help===1?"knitting":"sewing"}: ${plus}`:help&&!(i===help&&!S.hand&&(help===1?!P.cbelt&&S.out>=.001:!P.zip&&S.sewn>=.001))?`Hold ${useKey} to speed up ${help===1?"knitting":"sewing"}`:t<0?"The machines are doing everything":i===3&&canSew()?`Hold ${useKey} to sew`:i===1&&canKnit()?`Hold ${useKey} to knit`:i===1&&!S.hand&&!P.cbelt&&!P.auto&&outRoom()<.001?`Table full. Hold ${useKey} to pick up cloth`:i===3&&!S.hand&&!P.zip&&!P.tailor&&sewnRoom()<.001?`Table full. Hold ${useKey} to pick up clothes`:i===t?[`Hold ${useKey} to pull yarn`,S.hand?`Hold ${useKey} to unload yarn`:`Hold ${useKey} to pick up cloth`,`Hold ${useKey} to pack and sell`,S.hand?`Hold ${useKey} to unload cloth`:`Hold ${useKey} to pick up clothes`][t]:`Go to ${ST[t].num}. ${ST[t].n}`;
  $("cyc").style.width=job?Math.min(100,job.t/job.dur*100)+"%":"0";
  $("chapter").innerHTML=`Your money: <b>$${fmt(S.money+1e-6)}</b> · ${Object.values(S.o).reduce((a,b)=>a+b,0)} of ${EQ.length+AD.length*4} bought`;
  const key=JSON.stringify(S.o);if(key!==shopKey){shopKey=key;catalogue()}
