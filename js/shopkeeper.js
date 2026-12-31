@@ -1,43 +1,78 @@
 /* the woman behind the shop counter (mesh in shopkeeper-model.js). Load after people.js, before stations.js.
-   Her file has no skeleton or face shapes, so both are made here. */
+   Her file has no skeleton or face shapes, so the arm joints and faces are made here. */
 const smooth=t=>{t=Math.max(0,Math.min(1,t));return t*t*(3-2*t)};
-/* arm directions for her right side (x is mirrored for the left): [upper arm, forearm] */
-const ARM={rest:[[-.22,-.975,0],[-.1,-.99,.1]],wave:[[-.8,-.55,.2],[-.25,.93,.25]],clap:[[-.16,-.88,.45],[.75,.3,.59]],
- cheer:[[-.7,.7,0],[-.2,.98,0]],think:[[-.25,-.9,.35],[.55,.75,.38]],stretch:[[-.5,.86,-.1],[.25,.96,0]]};
+/* arm poses for her right side (x is mirrored for the left), in the model's own units:
+   [where the wrist goes, which way the elbow points, which way the fingers point, which way the palm faces] */
+const ARM={rest:[[-.235,.8,.02],[-.3,0,-1],[-.08,-1,.08],[1,0,0]],wave:[[-.39,1.34,.08],[-.7,-1,0],[-.1,1,.05],[0,0,1]],
+ clap:[[-.034,1.11,.21],[-1,-.7,0],[.1,.5,.86],[1,0,0]],cheer:[[-.37,1.55,.04],[-1,-.3,0],[-.2,1,0],[0,0,1]],
+ think:[[-.06,1.23,.125],[-.35,-1,.25],[.45,.88,-.12],[.1,0,-1]],stretch:[[-.175,1.615,-.02],[-1,0,.05],[.2,1,0],[0,0,1]]};
+/* where her arm's joints are in the mesh, after thickening: distance out from the middle, and the line the arm runs along */
+const SHOULDER=.15,ELBOW=.37,WRIST=.575,ARM_Y=1.217,ARM_Z=-.028;
 /* how much thicker than the model her body is (1 = as modelled). Height, head and arm length stay the same */
 const THICK=1.25;
 /* widens a mesh still in the arms-out pose: the trunk and legs about her middle, the arms about their own line, fading out at the neck and wrists */
 function thicken(pos,arms){for(let i=0;i<pos.length;i+=3){const x=pos[i],y=pos[i+1],ax=Math.abs(x),a=arms&&y>1.1?smooth((ax-.085)/.11):0,
   k=1+(THICK-1)*(1-(a?smooth((ax-.5)/.08):smooth((y-1.29)/.05)));
- pos[i]=ax<.12?x*k:Math.sign(x)*(ax+.12*(k-1));if(a)pos[i+1]+=a*(y-1.275)*(k-1);pos[i+2]*=k}}
+ pos[i]=ax<.12?x*k:Math.sign(x)*(ax+.12*(k-1));if(a)pos[i+1]+=a*(y-ARM_Y)*(k-1);pos[i+2]=pos[i+2]*k-a*ARM_Z*(k-1)}}
+/* Bends the arms of a mesh. Rotations are shared out along the arm (shoulder, elbow, twist of the forearm, wrist),
+   each vertex turning by its own fraction about the joint, so the sleeve keeps its width instead of pinching */
+function armSkin(geo){const P=geo.attributes.position,N=geo.attributes.normal,p0=Float32Array.from(P.array),n0=Float32Array.from(N.array,v=>N.normalized?v/127:v),
+  n=new T.BufferAttribute(new Float32Array(n0),3),list=[],v=new T.Vector3(),m=new T.Vector3(),qs=new T.Quaternion(),id=new T.Quaternion(),X=new T.Vector3(1,0,0);
+ geo.setAttribute("normal",n);
+ for(let i=0;i<P.count;i++){const x=p0[i*3],ax=Math.abs(x),w=p0[i*3+1]>1.1?smooth((ax-.08)/.18):0;
+  if(w)list.push([i*3,x<0?0:1,w,smooth((ax-ELBOW+.065)/.13),Math.max(0,Math.min(1,(ax-ELBOW)/(WRIST-ELBOW-.02))),smooth((ax-WRIST+.025)/.05)])}
+ const turn=(q,f,s,x)=>{if(!f)return;qs.copy(id).slerp(q,f);v.x-=s*x;v.y-=ARM_Y;v.z-=ARM_Z;v.applyQuaternion(qs);v.x+=s*x;v.y+=ARM_Y;v.z+=ARM_Z;m.applyQuaternion(qs)};
+ const tw=new T.Quaternion();
+ return arms=>{for(const[j,a,w,e,t,h]of list){const r=arms[a],s=r.s;v.set(p0[j],p0[j+1],p0[j+2]);m.set(n0[j],n0[j+1],n0[j+2]);
+   turn(r.wrist,h,s,WRIST);if(t){tw.setFromAxisAngle(X,r.twist*t);turn(tw,1,s,ELBOW)}turn(r.elbow,e,s,ELBOW);turn(r.shoulder,w,s,SHOULDER);
+   P.array[j]=v.x;P.array[j+1]=v.y;P.array[j+2]=v.z;n.array[j]=m.x;n.array[j+1]=m.y;n.array[j+2]=m.z}
+  P.needsUpdate=n.needsUpdate=true}}
+/* the joint turns that put one arm (s: -1 her right, 1 her left) into a pose */
+const solveArm=(()=>{const V=()=>new T.Vector3(),S=V(),W=V(),d=V(),pole=V(),E=V(),u=V(),f=V(),h=V(),palm=V(),bend=V(),a0=V(),now=V(),want=V(),c=V(),
+  M=new T.Matrix4(),R=new T.Matrix4(),qu=new T.Quaternion(),qf=new T.Quaternion(),qw=new T.Quaternion(),qh=new T.Quaternion(),fwd=new T.Vector3(0,0,1);
+ const across=(out,v,axis)=>out.copy(v).addScaledVector(axis,-v.dot(axis));
+ const basis=(m,a,b)=>m.makeBasis(a,b,c.crossVectors(a,b));
+ return(s,[wp,pp,hp,np],out)=>{const k=-s,L1=ELBOW-SHOULDER,L2=WRIST-ELBOW,set=(v,[x,y,z])=>v.set(x*k,y,z);
+  S.set(s*SHOULDER,ARM_Y,ARM_Z);set(W,wp);d.subVectors(W,S);
+  const D=Math.max(.07,Math.min((L1+L2)*.999,d.length()));d.normalize();
+  /* two bones: the elbow sits off the shoulder to wrist line, on the side the pole points */
+  const along=(L1*L1-L2*L2+D*D)/(2*D),off=Math.sqrt(Math.max(0,L1*L1-along*along));
+  across(pole,set(E,pp),d).normalize();E.copy(S).addScaledVector(d,along).addScaledVector(pole,off);
+  u.subVectors(E,S).normalize();f.copy(S).addScaledVector(d,D).sub(E).normalize();
+  /* the upper arm rolls so that the elbow folds the natural way */
+  across(bend,f,u);const l=bend.length();bend.addScaledVector(across(c,fwd,u),Math.max(0,.3-l)).normalize();
+  a0.set(s,0,0);basis(M,a0,fwd);basis(R,u,bend);qu.setFromRotationMatrix(R.multiply(M.transpose()));
+  out.shoulder.copy(qu);
+  qf.setFromUnitVectors(u,f).multiply(qu);out.elbow.copy(qu).invert().multiply(qf);
+  /* the forearm twists to turn the palm the right way */
+  across(now,now.set(0,-1,0).applyQuaternion(qf),f).normalize();across(want,set(palm,np),f).normalize();
+  let turn=Math.atan2(c.crossVectors(now,want).dot(f),now.dot(want))*s;turn=Math.max(-2.7,Math.min(2.7,turn));out.twist=turn;
+  qf.multiply(qw.setFromAxisAngle(a0.set(1,0,0),turn));
+  set(h,hp).normalize();const a=f.angleTo(h);if(a>.9)h.lerp(f,1-.9/a).normalize();
+  qh.setFromUnitVectors(f,h).multiply(qf);out.wrist.copy(qf).invert().multiply(qh)}})();
 let keeperTick=()=>{};
 function shopkeeper(){const g=group(),body=group(0,0,0,g),model=group(0,0,0,body),head=group(0,1.33,0,model),neck=group(0,-1.33,0,head),tx={},parts={},face=[];
  model.scale.setScalar(1.25);
  const data=(s,A)=>new A(Uint8Array.from(atob(s),c=>c.charCodeAt(0)).buffer),load=new T.TextureLoader();
  for(const k in KEEPER.tex){tx[k]=load.load(KEEPER.tex[k]);tx[k].wrapS=tx[k].wrapT=T.RepeatWrapping}
- /* shoulder and elbow bones for each arm: -1 is her right, 1 her left */
- const bone=(x,y,par)=>{const b=new T.Bone();b.position.set(x,y,0);par.add(b);return b};
- const arms=[-1,1].map(s=>{const sh=bone(s*.12*THICK,1.275,model);return{s,sh,el:bone(s*.27,0,sh)}});
+ /* each arm's joint turns: -1 is her right, 1 her left */
+ const rig=()=>({shoulder:new T.Quaternion(),elbow:new T.Quaternion(),wrist:new T.Quaternion(),twist:0});
+ const arms=[-1,1].map(s=>({s,...rig()})),goal=rig(),skins=[];
  for(const q of KEEPER.parts){const geo=new T.BufferGeometry(),map=tx[q.mat]||null,pos=Float32Array.from(data(q.p,Int16Array),v=>v/1e4),skinned=q.name==="body"||q.name==="Top";
   geo.setAttribute("position",new T.BufferAttribute(pos,3));
   geo.setAttribute("normal",new T.BufferAttribute(data(q.n,Int8Array),3,true));
   geo.setAttribute("uv",new T.BufferAttribute(data(q.t,Float32Array),2));
-  geo.setIndex(new T.BufferAttribute(data(q.i,Uint16Array),1));
-  const mat=new T.MeshLambertMaterial({map,color:map?"#ffffff":KEEPER.skin,emissive:map?"#000000":KEEPER.skin,side:T.DoubleSide,transparent:q.mat==="FACE",depthWrite:q.mat!=="FACE",skinning:skinned});
+  let index=data(q.i,Uint16Array);
+  /* her arms under the sleeves are never seen, and would show through when bent */
+  if(q.name==="body"){const hid=i=>{const x=Math.abs(pos[i*3]);return pos[i*3+1]>1.1&&x>.1&&x<.52},keep=[];
+   for(let i=0;i<index.length;i+=3)if(!(hid(index[i])&&hid(index[i+1])&&hid(index[i+2])))keep.push(index[i],index[i+1],index[i+2]);index=new Uint16Array(keep)}
+  geo.setIndex(new T.BufferAttribute(index,1));
+  const mat=new T.MeshLambertMaterial({map,color:map?"#ffffff":KEEPER.skin,emissive:map?"#000000":KEEPER.skin,side:T.DoubleSide,transparent:q.mat==="FACE",depthWrite:q.mat!=="FACE"});
   if(!map){mat.color.multiplyScalar(.62);mat.emissive.multiplyScalar(.4);mat.emissive.g*=.93;mat.emissive.b*=.9}
   let m;
-  if(skinned){const ids=[],w=[];
-   for(let i=0;i<pos.length;i+=3){const x=Math.abs(pos[i]),right=pos[i]<0?1:3,a=pos[i+1]>1.1?smooth((x-.085)/.11):0,b=smooth((x-.35)/.08);
-    ids.push(0,right,right+1,0);w.push(1-a,a*(1-b),a*b,0)}
-   thicken(pos,true);
-   geo.setAttribute("skinIndex",new T.Uint16BufferAttribute(ids,4));geo.setAttribute("skinWeight",new T.Float32BufferAttribute(w,4));
-   m=new T.SkinnedMesh(geo,mat);m.frustumCulled=false;model.add(m)}
+  if(skinned){thicken(pos,true);m=new T.Mesh(geo,mat);m.frustumCulled=false;model.add(m);skins.push(armSkin(geo))}
   else{if(q.name==="bot"||q.name==="scarf")thicken(pos,false);m=new T.Mesh(geo,mat);(/^(Head|hair|eyes|ceja|boca)$/.test(q.name)?neck:model).add(m)}
   parts[q.name]=m;if(/^(eyes|ceja|boca)$/.test(q.name))face.push(m)}
- /* the root bone stays put; the rest are in the order the skin indices expect */
- const root=bone(0,0,model);g.updateMatrixWorld(true);
- const skeleton=new T.Skeleton([root,arms[0].sh,arms[0].el,arms[1].sh,arms[1].el]);
- for(const n of["body","Top"])parts[n].bind(skeleton,parts[n].matrixWorld);
 
  /* expressions are painted on a patch that follows the front of her face. "calm" is the model's own closed eyes */
  const W=.17,Y0=1.325,H=.17,N=28,ray=new T.Raycaster(),skin=new T.Mesh(parts.Head.geometry,new T.MeshBasicMaterial({side:T.DoubleSide})),pos=[],uv=[],index=[],hit=[];
@@ -62,10 +97,10 @@ function shopkeeper(){const g=group(),body=group(0,0,0,g),model=group(0,0,0,body
  const express=n=>{const calm=n==="calm";patch.visible=!calm;for(const m of face)m.visible=calm;if(!calm)patch.material.map=patches[n]};
 
  /* actions: she notices you, greets you, celebrates what you buy and passes the time when you are away */
- const up=new T.Vector3(),fore=new T.Vector3(),out=new T.Vector3(),q=new T.Quaternion(),qe=new T.Quaternion();
  let act="rest",left=0,near=false,bought=null,party=false,idle=4,turns=0;
  const start=(a,t)=>{act=a;left=t};
  express("calm");
+ for(const a of arms)solveArm(a.s,ARM.rest,a);for(const bend of skins)bend(arms);
  keeperTick=dt=>{if(!(dt>0))return;
   const dx=me.x-g.position.x,dz=me.z-g.position.z,d=Math.hypot(dx,dz),was=near;near=d<(was?6.5:5.2);
   const have=Object.values(S.o).reduce((a,b)=>a+b,0);if(bought!==null&&have>bought)party=true;bought=have;
@@ -78,12 +113,13 @@ function shopkeeper(){const g=group(),body=group(0,0,0,g),model=group(0,0,0,body
   const blink=clock%3.6<.14;
   express(act==="clap"&&left>3.1?"wow":act==="cheer"||act==="clap"||act==="wave"?"happy":act==="stretch"?"calm":near?(blink?"calm":d<3&&clock%9<.8?"wink":"open"):"calm");
   /* arms ease towards the pose. Only her right hand waves or goes to her chin */
-  for(const a of arms){const one=act==="wave"||act==="think",name=one&&a.s>0?"rest":act,[u,f]=ARM[name],m=-a.s;
-   up.set(u[0]*m,u[1],u[2]).normalize();fore.set(f[0]*m,f[1],f[2]).normalize();
-   if(name==="wave")fore.x+=Math.sin(clock*9)*.45;if(name==="clap")fore.x+=a.s*(.5+.5*Math.sin(clock*16))*.45;if(name==="cheer")fore.x+=Math.sin(clock*9)*.3*a.s;
-   out.set(a.s,0,0);const k=Math.min(1,dt*(name==="clap"||name==="wave"?25:9));
-   q.setFromUnitVectors(out,up);a.sh.quaternion.slerp(q,k);
-   q.setFromUnitVectors(out,fore.normalize());qe.copy(a.sh.quaternion).invert().multiply(q);a.el.quaternion.slerp(qe,k)}
+  for(const a of arms){const one=act==="wave"||act==="think",name=one&&a.s>0?"rest":act,pose=ARM[name].map(v=>v.slice()),[wrist,,hand]=pose;
+   if(name==="wave"){const w=Math.sin(clock*9);wrist[0]+=w*.05;hand[0]+=w*.45}
+   if(name==="clap"){const open=.5+.5*Math.sin(clock*16);wrist[0]-=open*.075}
+   if(name==="cheer")wrist[0]+=Math.sin(clock*9)*.05;
+   solveArm(a.s,pose,goal);const k=Math.min(1,dt*(name==="clap"||name==="wave"?22:8));
+   a.shoulder.slerp(goal.shoulder,k);a.elbow.slerp(goal.elbow,k);a.wrist.slerp(goal.wrist,k);a.twist+=(goal.twist-a.twist)*k}
+  for(const bend of skins)bend(arms);
   /* turn to face you, look around otherwise, and hop when happy */
   const want=near?Math.atan2(dx,dz):0,diff=Math.atan2(Math.sin(want-g.rotation.y),Math.cos(want-g.rotation.y));g.rotation.y+=diff*Math.min(1,dt*4);
   const k=Math.min(1,dt*6);
