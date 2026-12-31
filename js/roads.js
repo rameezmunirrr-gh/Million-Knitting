@@ -30,3 +30,34 @@ function truckStep(dt){if(!S.o.truck||S.done)return;S.lorry=S.lorry||0;
 function truckDraw(){cargo.visible=(S.lorry||0)>0;placeTruck()}
 /* collision: two circles along the truck */
 function truckBodies(){if(!truck.visible)return[];const c=Math.cos(truck.rotation.y),s=-Math.sin(truck.rotation.y),{x,z}=truck.position;return[-.4,1.4].map(k=>[x+c*k,z+s*k,0,0,1.05])}
+
+/* ---------- ducking under the yarn thread from the ball to the reel ---------- */
+/* 0 well clear of the thread, 1 right under it */
+function underThread(x,z){if(!strand.visible||z>-11.7||z<strand.position.z-strand.scale.y/2)return 0;return Math.max(0,Math.min(1,(1.7-Math.abs(x))/1.1))}
+let stoop=0;const worldAt=new T.Vector3();
+/* runs after animate(), which resets every joint each frame */
+function duckTick(dt){const ease=Math.min(1,dt*10);stoop+=(underThread(me.x,me.z)-stoop)*ease;
+ for(const f of FOLK){const{x,z}=f.g.getWorldPosition(worldAt);f.duck=(f.duck||0)+(underThread(x,z)-(f.duck||0))*ease;const k=f.duck;if(k<.001)continue;
+  const ride=f.g.userData.ride,lean=(ride?1.35-.32:1.25)*k,q=ride?0:.69*k,all=f.body.rotation.x+lean;
+  /* bend at the waist: the hips stay over the feet while the chest tips forward */
+  f.body.position.y+=.9*(Math.cos(f.body.rotation.x)-Math.cos(all))-(ride?.12:.2)*k;f.body.position.z-=.9*(Math.sin(all)-Math.sin(f.body.rotation.x));f.body.rotation.x=all;
+  for(const l of f.legs){l.hip.rotation.x-=lean+q;l.knee.rotation.x+=2*q}
+  for(const m of f.arms)m.sh.rotation.x-=lean*(ride?.8:.5);
+  f.head.rotation.x-=.7*k}}
+
+/* ---------- giving way: step off the footpath onto the inner grass, then back ---------- */
+const SIDE=1.15;
+/* is q close enough along the path to (x,z) that the two would touch? */
+function meets(x,z,q,look){const r=Math.hypot(q.x,q.z),a=Math.atan2(x,z),b=Math.atan2(q.x,q.z);
+ return Math.abs(r-pathR(b))<1.6&&Math.abs(Math.atan2(Math.sin(b-a),Math.cos(b-a)))*PATH_R<look}
+/* strollers give way to customers and to earlier strollers, cyclists to everyone before them */
+function giveWay(q,dt){const all=[...walkers,...riders],p=q.g.position,buyers=people.filter(c=>c.g.visible&&!queue.includes(c));
+ const near=[...all.slice(0,all.indexOf(q)).map(o=>[o.g.position,o]),...buyers.map(c=>[c.g.position,c])]
+  .some(([at,o])=>meets(p.x,p.z,at,1.2+.45*(q.speed+(o.speed||3))));
+ q.off=(q.off||0)+((near?SIDE:0)-(q.off||0))*Math.min(1,dt*5);return q.off}
+/* customers follow fixed routes, so only the drawn body steps aside when two of them pass */
+function dodgeBuyers(dt){const out=people.filter(c=>c.g.visible&&!queue.includes(c));
+ for(const c of people){const{x,z}=c.g.position,near=out.includes(c)&&out.slice(0,out.indexOf(c)).some(o=>meets(x,z,o.g.position,2.5));
+  c.off=(c.off||0)+((near?SIDE:0)-(c.off||0))*Math.min(1,dt*5);if(c.off<.01)continue;
+  const f=FOLK.find(f=>f.g===c.g),r=Math.hypot(x,z)||1,k=c.off/r/c.g.scale.x,vx=-x*k,vz=-z*k,cos=Math.cos(c.g.rotation.y),sin=Math.sin(c.g.rotation.y);
+  f.body.position.x+=vx*cos-vz*sin;f.body.position.z+=vx*sin+vz*cos}}

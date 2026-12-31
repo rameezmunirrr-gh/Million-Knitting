@@ -21,9 +21,11 @@ const riders=[["#2a9d78",4.2,1],["#f4a300",2.8,4.6]].map(([coat,speed,a],i)=>{co
 /* stop for the player rather than walking through */
 const inWay=(x,z,dx,dz,far)=>[{x:me.x,z:me.z,r:0},...(pushing()&&CR.id?hullPoints(CR.id,CR.h):[])].some(q=>{const ax=q.x-x,az=q.z-z;return Math.hypot(ax,az)<far+q.r&&ax*dx+az*dz>0});
 /* moves someone along the circle and turns them to face the way they go */
-function goRound(q,dir,dt,far){const p=q.g.position,dx=Math.cos(q.a)*dir,dz=-Math.sin(q.a)*dir,t=Math.atan2(dx,dz),turn=Math.atan2(Math.sin(t-q.g.rotation.y),Math.cos(t-q.g.rotation.y));
- q.g.rotation.y+=turn*Math.min(1,dt*7);if(inWay(p.x,p.z,dx,dz,far))return 0;
- const go=q.speed*dt;q.a+=dir*go/pathR(q.a);[p.x,p.z]=ringAt(q.a);return go}
+function goRound(q,dir,dt,far){const p=q.g.position,ox=p.x,oz=p.z,stop=inWay(ox,oz,Math.cos(q.a)*dir,-Math.sin(q.a)*dir,far),go=stop?0:q.speed*dt;
+ q.a+=dir*go/pathR(q.a);[p.x,p.z]=ringAt(q.a,pathR(q.a)-giveWay(q,dt));
+ /* face the way the feet are really going, including the step aside */
+ const mx=p.x-ox,mz=p.z-oz;if(Math.hypot(mx,mz)>1e-4){const t=Math.atan2(mx,mz),turn=Math.atan2(Math.sin(t-q.g.rotation.y),Math.cos(t-q.g.rotation.y));q.g.rotation.y+=turn*Math.min(1,dt*7)}
+ return go}
 function moveTownsfolk(dt){
  for(const w of walkers){w.g.visible=true;if(!S.done)goRound(w,w.dir,dt,1.3)}
  for(const r of riders){const go=goRound(r,1,dt,2.2);r.f.ph+=go*3;for(const w of r.wheels)w.rotation.z-=go/.36}}

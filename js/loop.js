@@ -13,7 +13,7 @@ function frame(now){const dt=Math.max(0,Math.min(.1,(now-prev)/1000));prev=now;c
  /* the ball is only the yarn still on it, including the part of a pull already under way */
  const frac=Math.max(0,unpulled()-(job&&job.kind==="pull"?(job.spun||0)*Math.min(P.G,unpulled()):0))/TOTAL;mr+=((frac>0?2+12.5*Math.sqrt(frac):.01)-mr)*Math.min(1,dt*3);mount.scale.setScalar(mr);mount.position.set(0,mr*.93,-42);mount.visible=!S.done;
  if(!S.done){const dx=me.x,dz=me.z+42,d=Math.hypot(dx,dz)||1,min=mr+.6;if(d<min){me.x=dx/d*min;me.z=-42+dz/d*min}}
- cam.position.set(me.x,1.75+(len>.1?Math.sin(clock*(pushing()?8:11))*(pushing()?.035:.06):0),me.z);cam.rotation.set(look.pitch,look.yaw,0);
+ cam.position.set(me.x,1.75-.6*stoop+(len>.1?Math.sin(clock*(pushing()?8:11))*(pushing()?.035:.06):0),me.z);cam.rotation.set(look.pitch,look.yaw,0);
  /* one turn per circumference of yarn pulled, eased, and never faster than a turn every 2 s */
  spinTo=Math.min(spinTo+reeled/Math.max(2,mr),spin+1.6);reeled=0;
  spin+=Math.min((spinTo-spin)*Math.min(1,dt*4),Math.PI*dt);yarnBall.rotation.x=-spin;
@@ -24,7 +24,7 @@ function frame(now){const dt=Math.max(0,Math.min(.1,(now-prev)/1000));prev=now;c
  {const w=new T.Vector3();for(const g of signs){g.getWorldPosition(w);const k=Math.max(.35,Math.min(1,Math.hypot(me.x-w.x,me.z-w.z)/9));g.scale.set(2.8*k,.7*k,1)}}
  /* automatic deliveries keep the line moving too */
  if(playing&&!S.done&&P.zip&&autoSold&&(autoT+=dt)>2.5&&ready()){autoT=0;autoSold=false;nextCustomer([1,2].map(i=>dyed(Math.max(0,firstReady()-i))))}
- moveCustomers(dt);moveTownsfolk(dt);wind.value=clock;animate(dt);
+ moveCustomers(dt);moveTownsfolk(dt);wind.value=clock;animate(dt);dodgeBuyers(dt);duckTick(dt);
  {const n=S.bin<1?0:Math.min(5,1+Math.floor(Math.log10(S.bin)/1.3));tableYarn.forEach((b,i)=>b.visible=i<n);folded.forEach((q,i)=>q.visible=i<Math.ceil(S.out-.001));const k=Math.min(8,Math.ceil(S.sewn-.001));sewn[0].set(Array.from({length:Math.max(0,k)},(_,i)=>dyed(firstReady()+i)));for(const q of tableNeedles)q.visible=!knitting}
  {const on=!!job&&job.kind==="serve",q=on?Math.min(1,job.t/job.dur):0,load=on?Array.from({length:Math.min(8,Math.ceil(S.hn))},(_,i)=>carried(i)):[];
   packBag.root.visible=on;if(on)packBag.dye(load[0]||0);packPile.set(q<.75?load:[]);packPile.root.position.set(-.2,1.75-q*.7,0);packPile.root.scale.setScalar(1-q*.45)}
