@@ -62,6 +62,14 @@ function spool(p,x,y,z,s=1,c=PINK){const g=group(x,y,z,p);g.scale.setScalar(s);f
 function spokes(p,R,c,x,y,z,ax="x",n=8){const g=group(x,y,z,p),h=group(0,0,0,g);if(ax==="x")h.rotation.y=1.5708;ring(h,R,R*.09,c,0,0,0);for(let i=0;i<n/2;i++)box(R*.08,R*2,R*.08,c,0,0,0,h).rotation.z=i*6.2832/n;cyl(R*.18,R*.18,R*.3,DARK,0,0,0,h).rotation.x=1.5708;return g}
 function gear(p,R,x,y,z,c=GOLD){const g=group(x,y,z,p);cyl(R,R,.08,c,0,0,0,g).rotation.z=1.5708;for(let i=0;i<10;i++){const a=i*.6283;box(.08,R*.22,R*.2,c,0,Math.cos(a)*R*1.05,Math.sin(a)*R*1.05,g).rotation.x=a}cyl(R*.25,R*.25,.12,DARK,0,0,0,g).rotation.z=1.5708;return g}
 const turn=(g,need)=>{g.userData.by=need;spun.push(g);return g};
+/* a drive belt running round two pulleys, a and b being their centres on x axles. The first `ends` of them are drawn */
+const driveBelts=[];
+function driveBelt(p,a,b,R,ends){const A=V(a),u=V(b).sub(A),len=u.length();u.divideScalar(len);const v=u.clone().cross(V([1,0,0])),
+  k=document.createElement("canvas");k.width=4;k.height=32;const x=k.getContext("2d");x.fillStyle="#1c1c1f";x.fillRect(0,0,4,32);x.fillStyle="#6a6a72";x.fillRect(0,0,4,7);
+ const t=new T.CanvasTexture(k);t.wrapS=t.wrapT=T.RepeatWrapping;t.repeat.set(1,len*4);const skin_=new T.MeshLambertMaterial({map:t}),wheels_=[];
+ for(const s of[1,-1]){const m=mesh(new T.CylinderGeometry(.024,.024,len,8),"#1c1c1f",0,0,0,p);m.material=skin_;m.position.copy(A).addScaledVector(u,len/2).addScaledVector(v,R*s);m.quaternion.setFromUnitVectors(V([0,1,0]),u.clone().multiplyScalar(s))}
+ [a,b].forEach((c,i)=>{const w=mesh(new T.TorusGeometry(R,.016,6,24),"#1c1c1f",...c,p);w.rotation.y=1.5708;if(i<ends)wheels_.push(spokes(p,R*.82,SILVER,...c,"x",6))});
+ driveBelts.push({t,wheels:wheels_})}
 /* drum of yarn on an x axle, with end flanges and wound ridges */
 function roller(p,r,w,c,x,y,z,need){const g=group(x,y,z,p);cyl(r,r,w,c,0,0,0,g).rotation.z=1.5708;for(let i=1;i<7;i++)ring(g,r,r*.035,i%2?ROSE:PINK,-w/2+i*w/7,0,0,"x");for(const s of[-w/2,w/2]){spokes(g,r*1.08,DARK,s,0,0)}return turn(g,need)}
 const wheels=(p,x,z,r=.22)=>{for(const a of[-x,x])for(const b of[-z,z]){ring(p,r*.8,r*.25,BLACK,a,r,b,"x");spokes(p,r*.6,SILVER,a,r,b,"x",6)}};
@@ -95,7 +103,7 @@ function motor(p,x,y,z){const g=group(x,y,z,p);cyl(.22,.22,.5,"#2f62c9",0,0,0,g)
 function bigLoom(g,w,h){for(const z of[-w/2,w/2]){for(const x of[-.35,.35])box(.18,h,.18,WOOD,x,h/2,z,g);box(1.6,.18,.3,DW,0,.09,z,g);box(.9,.14,.14,DW,0,h,z,g);box(.9,.14,.14,DW,0,.75,z,g);strut(g,[-.35,h*.55,z],[.35,h*.85,z],.05,DW)}box(.25,.25,w+.3,WOOD,0,h+.1,0,g);for(let i=0;i<=24;i++)box(.02,h-.8,.02,CREAM,0,h/2+.3,-w/2+.15+i*(w-.3)/24,g);box(.07,h*.32,w-.3,ROSE,.02,.75+h*.16,0,g);for(let i=0;i<5;i++)box(.09,.05,w-.3,PINK,.02,.85+i*h*.065,0,g);const r=cyl(.22,.22,w-.2,ROSE,.1,.62,0,g);r.rotation.x=1.5708;const bar=box(.16,.16,w,GOLD,.2,h*.65,0,g);bar.userData.y=h*.65;for(const z of[-.3,0,.3])spool(g,0,h+.45,z*w,1.2);return bar}
 const bars=[];
 {const g=at("mega",15,0);bars.push(bigLoom(g,2.8,3.8));box(.1,.12,3,SILVER,.4,3.3,0,g);box(.3,.25,.45,RED,.4,3.15,.4,g);for(const z of[-1.55,1.55])turn(gear(g,.3,.35,.75,z),"mega");for(const x of[-.55,.55])for(let y=.2;y<3.7;y+=.35)box(.06,.04,.35,SILVER,x*.8,y,-1.65,g)}
-{const g=at("twin",15,4);for(const z of[-1.15,1.15]){const l=group(0,0,z,g);bars.push(bigLoom(l,1.3,2.8))}box(.7,.8,.7,"#2f62c9",0,.45,0,g);motor(g,0,1.12,0);strut(g,[.5,.75,-1.9],[.5,.75,1.9],.05,SILVER);for(const z of[-1.9,0,1.9])turn(gear(g,.3,.5,.75,z),"twin");for(const z of[-.95,.95]){turn(spokes(g,.28,DARK,.5,1.8,z),"twin");for(const k of[-.28,.28])strut(g,[.5,.75,k>0?z+.28:z-.28],[.5,1.8,z+k],.02,BLACK)}}
+{const g=at("twin",15,4);for(const z of[-1.15,1.15]){const l=group(0,0,z,g);bars.push(bigLoom(l,1.3,2.8))}box(.7,.8,.7,"#2f62c9",0,.45,0,g);motor(g,0,1.12,0);strut(g,[.5,.75,-1.9],[.5,.75,1.9],.05,SILVER);for(const z of[-1.9,0,1.9])turn(gear(g,.3,.5,.75,z),"twin");for(const z of[-.95,.95]){turn(spokes(g,.28,DARK,.5,1.8,z),"twin");driveBelt(g,[.5,.75,z],[.5,1.8,z],.28,1)}}
 /* details for the hand loom, belt, zipline and truck */
 {for(const x of[-.9,.9]){spokes(loom,.17,DW,x*1.1,.46,.68,"x",6)}for(const x of[-.3,.3])box(.18,.04,.45,DW,x,.12,.55,loom).rotation.x=.2;box(1.3,.08,.3,WOOD,0,.55,1.15,loom);for(const x of[-.55,.55])box(.08,.55,.25,DW,x,.27,1.15,loom);box(.9,.3,.02,PINK,0,.75,.75,loom);spool(loom,.9,1.3,.1,.6)}
 for(const x of[-3.5,-2.5]){box(.08,.16,12,DARK,x,.66,-15,belt);for(let z=-20.5;z<-9;z+=2.5){box(.1,.6,.1,STEEL,x,.3,z,belt);cyl(.09,.09,.1,SILVER,x,.56,z,belt).rotation.z=1.5708}}motor(belt,-3,.35,-8.7);
