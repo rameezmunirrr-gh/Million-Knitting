@@ -57,5 +57,6 @@ const inArms={};
 {const load=(g,colours,y,r)=>colours.forEach((c,i)=>{const b=group((i-(colours.length-1)/2)*r*1.5,y+(i%2)*r*.35,(i%2)*-r*.5,g);ball(r,c,0,0,0,b);for(let k=0;k<4;k++)mesh(new T.TorusGeometry(r*1.01,r*.07,6,20),"#e8739f",0,0,0,b).rotation.set(k*1.3,k*2.1,k)});
  const weave=(g,w,d,h)=>{box(w,.02,d,"#7b553a",0,-h,0,g);for(const s of[-1,1]){box(w,h,.025,"#b5854a",0,-h/2,s*d/2,g);box(.025,h,d,"#b5854a",s*w/2,-h/2,0,g);box(w+.03,.028,.04,"#7b553a",0,0,s*d/2,g);box(.04,.028,d,"#7b553a",s*w/2,0,0,g);for(const y of[.3,.65])box(w+.006,.012,.03,"#8a6436",0,-h*y,s*d/2,g)}};
  const basket=inArms.basket=group(0,0,0,hs);weave(basket,.46,.3,.15);load(basket,["#c4356f","#c4356f","#c4356f"],-.02,.085);
- const ctray=inArms.ctray=group(0,0,0,hs);weave(ctray,.52,.32,.11);["#e8739f","#4a90e2","#f4c430"].forEach((c,i)=>{const q=cyl(.055,.055,.46,c,0,i===1?.03:-.03,-.09+i*.09,ctray);q.rotation.z=1.5708});
+ const ctray=inArms.ctray=group(0,0,0,hs);weave(ctray,.52,.32,.11);for(let i=0;i<3;i++)tint(folded_(ctray,"#e8739f",.15,.27,-.165+i*.165,-.1,0,i===1?5:4,.027),i);
  const sack=inArms.sack=group(0,0,0,hs);mesh(new T.SphereGeometry(.2,18,14),"#c9a66b",0,-.1,0,sack).scale.set(1.15,.85,.85);cyl(.1,.14,.09,"#c9a66b",0,.07,0,sack);mesh(new T.TorusGeometry(.1,.018,8,20),"#c4356f",0,.09,0,sack).rotation.x=1.5708;for(const x of[-.06,.05])box(.09,.09,.09,"#d9a066",x,.14,0,sack).rotation.set(.3,x*9,.2)}
+recolour();

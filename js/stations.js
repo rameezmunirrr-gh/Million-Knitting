@@ -3,7 +3,7 @@ const ST=[{n:"Pull yarn",num:1,x:0,z:-11},{n:"Loom",num:2,x:11,z:0},{n:"Sell",nu
 const strand=cyl(.07,.07,1,"#c4356f",0,1.4,0);strand.rotation.x=1.57;
 const tableYarn=[],tableNeedles=[],folded=[];
 const tableG=group(11,0,0);{const g=tableG;box(2.4,.18,1.4,"#a46a3f",0,1,0,g);for(const a of[-1,1])for(const b of[-.5,.5])box(.14,1,.14,"#7b553a",a,.5,b,g);for(const[x,y,z]of[[.75,1.3,.2],[.35,1.3,.05],[.8,1.3,-.3],[.6,1.66,.02],[.3,1.3,-.38]])tableYarn.push(ball(.22,"#c4356f",x,y,z,g));for(const s of[-1,1]){const n=cyl(.02,.02,.8,"#ddd",-.1+s*.02,1.12,-.35,g);n.rotation.set(1.57,0,s*.6);tableNeedles.push(n)}
- for(let i=0;i<8;i++)folded.push(fabric(box(.34,.07,.3,i%2?"#e8739f":"#d9588a",-.96+(i%3)*.39,1.13+Math.floor(i/6)*.08,-.35+(Math.floor(i/3)%2)*.42,g)));sign("2. Loom",11,2.9,0)}
+ for(let i=0;i<8;i++)folded.push(folded_(g,i%2?"#e8739f":"#d9588a",.35,.32,-.96+(i%3)*.39,1.095+Math.floor(i/6)*.075,-.35+(Math.floor(i/3)%2)*.42));sign("2. Loom",11,2.9,0)}
 const loom=group(15,0,0),shuttle=box(.34,.08,.12,"#c4356f",0,1.09,.12,loom);loom.visible=false;
 {const W="#b5601f",D="#8f4715",b=(w,h,d,x,y,z,c=W)=>box(w,h,d,c,x,y,z,loom);
  for(const x of[-.9,.9]){b(.18,1.15,.18,x,.575,.65);b(.18,1.15,.18,x,.575,-.65);b(.14,2.1,.14,x*.82,1.05,-.25);b(.14,.12,1.5,x,.3,0,D);b(.14,.12,1.5,x,.92,0,D)}
@@ -15,7 +15,7 @@ const loom=group(15,0,0),shuttle=box(.34,.08,.12,"#c4356f",0,1.09,.12,loom);loom
 {const g=group(-11,0,0);g.rotation.y=-1.5708;box(2.6,1,1.1,"#a46a3f",0,.5,0,g);for(const s of[-1.3,1.3])box(.14,2.8,.14,"#7b553a",s,1.4,0,g);for(let i=0;i<6;i++)box(.45,.15,1.6,i%2?"#fff":"#c4356f",-1.12+i*.45,2.8,0,g);sign("4. Sell",0,3.5,0,g)}
 /* packing table: clothes go into a shopping bag here before the buyer gets them */
 const packing=group(-11,0,2.35);packing.rotation.y=-1.5708;box(1.5,.12,1,"#a46a3f",0,.94,0,packing);for(const x of[-.65,.65])for(const z of[-.4,.4])box(.1,.9,.1,"#7b553a",x,.45,z,packing);
-for(let i=0;i<4;i++)box(.36,.025,.4,i%2?"#e8739f":"#d9588a",.48,1.02+i*.027,.2,packing);cyl(.09,.09,.5,"#ffffff",.45,1.09,-.3,packing).rotation.z=1.5708;
+for(let i=0;i<4;i++)folded_(packing,i%2?"#e8739f":"#d9588a",.36,.4,.48,1.005+i*.036,.2,2,.016);cyl(.09,.09,.5,"#ffffff",.45,1.09,-.3,packing).rotation.z=1.5708;
 const packBag=shoppingBag(packing),packPile=clothPile(packing,.34);packBag.root.position.set(-.2,1.22,0);
 /* sewing table: the hand needle is free, finished clothes pile up beside it */
 const sewn=[];{const g=group(0,0,11);box(2,.14,1.1,"#a46a3f",0,.95,0,g);for(const a of[-.9,.9])for(const b of[-.45,.45])box(.12,.9,.12,"#7b553a",a,.45,b,g);ball(.11,"#c0392b",.75,1.08,.3,g);cyl(.012,.012,.4,"#eee",.75,1.22,.3,g).rotation.z=.5;

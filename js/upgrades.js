@@ -43,7 +43,7 @@ const finds=SPOTS.map(([x,z],i)=>{const g=group(x,0,z);g.visible=false;
 const belt=add("belt",group());box(1,.12,12,"#555a70",-3,.55,-15,belt);const lumps=Array.from({length:9},()=>ball(.28,"#c4356f",-3,.85,0,belt));
 /* cloth conveyor: an overhead belt from the loom to the sewing table, carrying rolls of cloth */
 const cbeltG=add("cbelt",group());for(const z of[-4,4.6])box(.14,3,.14,"#666c8c",-2.7,1.5,z,cbeltG);box(.8,.08,8.8,"#555a70",-2.7,3.05,.3,cbeltG);
-const bolts=Array.from({length:6},()=>{const b=cyl(.17,.17,.62,"#e8739f",-2.7,3.27,0,cbeltG);b.rotation.z=1.5708;return b});
+const bolts=Array.from({length:6},()=>{return folded_(cbeltG,"#e8739f",.62,.44,-2.7,3.1,0,4,.04)});
 const expressG=add("cbelt2",group());
 const fastG=add("belt2",group()),expG=add("belt3",group());
 const zipG=add("zip",group());for(const z of[1,17])box(.12,4.6,.12,"#666c8c",4,2.3,z,zipG);const parcels=[0,1,2].map(()=>box(.4,.4,.5,"#d9a066",4,4.2,0,zipG));

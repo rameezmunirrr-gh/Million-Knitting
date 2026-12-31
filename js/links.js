@@ -5,15 +5,15 @@ function link(on,flow){const g=group();g.visible=false;g.userData.moving=[];link
 /* a striped skin, so that a thread or cloth strip is seen to run while material is going along it */
 function skin(mesh,c,len,per,dir){const p=mesh.geometry.parameters,cloth=p.depth!==undefined,n=len===1?800:Math.max(12,Math.ceil(len*(cloth?8:36)));
  let t=null;
- if(cloth){const k=document.createElement("canvas");k.width=4;k.height=32;const x=k.getContext("2d");
-  x.fillStyle=c;x.fillRect(0,0,4,32);x.fillStyle="rgba(255,255,255,.55)";x.fillRect(0,0,4,9);
-  t=new T.CanvasTexture(k);t.wrapS=t.wrapT=T.RepeatWrapping;t.repeat.set(1,Math.max(1,len*per));mesh.material=new T.MeshLambertMaterial({map:t})}
+ if(cloth){t=KNIT.clone();t.needsUpdate=true;t.repeat.set(2,Math.max(1,Math.round(len*6)));mesh.material=new T.MeshLambertMaterial({map:t,color:c,emissive:"#3a0c20",side:T.DoubleSide})}
  else mesh.material=new T.MeshLambertMaterial({vertexColors:true,emissive:"#3a0c20"});
  /* cut into many short pieces along its length, so that it can bend, and twist like rope */
- mesh.geometry=cloth?new T.BoxGeometry(p.width,p.height,p.depth,1,1,n):new T.CylinderGeometry(thin(p.radiusTop),thin(p.radiusBottom),p.height,12,n);
+ mesh.geometry=cloth?new T.BoxGeometry(p.width,.007,p.depth,8,1,n):new T.CylinderGeometry(thin(p.radiusTop),thin(p.radiusBottom),p.height,12,n);
  const a=mesh.geometry.attributes,turns=cloth?null:Float32Array.from({length:a.position.count},(_,i)=>1.5*Math.atan2(a.position.getZ(i),a.position.getX(i)));
  if(!cloth)mesh.geometry.setAttribute("color",new T.BufferAttribute(new Float32Array(a.position.count*3),3));
  mesh.frustumCulled=false;
+ /* cloth hangs under its own weight between its two ends, and its edges curl down */
+ if(cloth){const q=a.position,sag=Math.min(.16,p.depth*.035);for(let i=0;i<q.count;i++){const u=q.getZ(i)/p.depth+.5,e=q.getX(i)/p.width*2;q.setY(i,q.getY(i)-sag*4*u*(1-u)-.028*e**4*Math.min(1,4*Math.sin(Math.PI*u)))}mesh.geometry.computeVertexNormals()}
  return{t,per,dir,mesh,cloth,turns,flat:a.position.array.slice(),still:true,up:new Float32Array(NODES),vup:new Float32Array(NODES),side:new Float32Array(NODES),vside:new Float32Array(NODES),sag:-1,owed:0,run:0}}
 const thin=r=>Math.max(.022,r*.52),NODES=32,GROOVE=new T.Color("#a82a5c"),CREST=new T.Color("#f26b9f");
 /* a thread is a string held at both ends. Each point is pulled by its two neighbours (tension), loses speed (damping)
@@ -45,9 +45,9 @@ function ripple(m,ph,amp){if(!amp&&m.still)return;m.still=!amp;
  if(UP.lengthSq()<.05)UP.set(1,0,0);UP.normalize();SIDE_.crossVectors(ALONG,UP);
  const size=amp*(m.cloth?.09:.07)*Math.min(1,len/2.5);
  for(let i=0;i<a.count;i++){const j=i*3,u=m.flat[j+axis]/whole+.5,d=u*len,pin=size*Math.min(1,Math.sin(Math.PI*u)*2),
-   up=pin*Math.sin(d*4.5*go-ph*3),side=pin*.45*Math.sin(d*9.5*go-ph*6.5);
-  a.array[j]=m.flat[j]+UP.x*up+SIDE_.x*side;a.array[j+1]=m.flat[j+1]+UP.y*up+SIDE_.y*side;a.array[j+2]=m.flat[j+2]+UP.z*up+SIDE_.z*side}
- a.needsUpdate=true}
+   up=pin*Math.sin(d*4.5*go-ph*3),side=pin*.3*Math.sin(d*9.5*go-ph*6.5),flap=m.cloth?pin*.8*(m.flat[j]/p.width*2)*Math.sin(d*7*go-ph*4.3):0;
+  a.array[j]=m.flat[j]+UP.x*up+SIDE_.x*side;a.array[j+1]=m.flat[j+1]+UP.y*up+SIDE_.y*side+flap;a.array[j+2]=m.flat[j+2]+UP.z*up+SIDE_.z*side}
+ a.needsUpdate=true;if(m.cloth)g.computeVertexNormals()}
 /* what is flowing just now. Each stays on for a moment, so short gaps between batches do not make it stutter */
 const runFor={pull:0,knit:0,cloth:0,sew:0,zip:0},phase={pull:0,knit:0,cloth:0,sew:0,zip:0},SPEED={pull:2.6,knit:1.8,cloth:1.2,sew:.9,zip:4};
 function flows(){if(!playing||S.done)return{};const k=job&&job.kind,knit=k==="knit"||!!(P.auto&&S.bin>=.001&&outRoom()>=.001),sew=k==="sew"||!!(P.tailor&&S.cloth>=.001&&sewnRoom()>=.001);

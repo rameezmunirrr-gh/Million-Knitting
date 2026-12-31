@@ -78,7 +78,7 @@ function stretchThread(){if(!pulled.visible)return;cam.updateMatrixWorld();const
 /* pose: x, y, z, pitch, yaw, roll, finger curl */
 function pose(hand,p,dt){if(!hand.cur)hand.cur=p.slice();const c=hand.cur,k=Math.min(1,dt*14);for(let i=0;i<7;i++)c[i]+=(p[i]-c[i])*k;
  hand.h.position.set(c[0],c[1],c[2]);hand.h.rotation.set(c[3],c[4],c[5]);if(hand.bend===null||Math.abs(c[6]-hand.bend)>.004){hand.bend=c[6];curl(hand.skin,c[6])}reachArm(hand)}
-const hCloth=new T.Group();hs.add(hCloth);for(let i=0;i<4;i++)box(.3,.028,.2,i%2?"#e8739f":"#d9588a",0,i*.032,0,hCloth);
+const hCloth=new T.Group();hs.add(hCloth);for(let i=0;i<4;i++)folded_(hCloth,i%2?"#e8739f":"#d9588a",.32-i*.008,.22,0,i*.034,0,2,.015);
 /* Walking. One step is half a turn of ph. The head is lowest as a heel lands, highest as you pass over that leg, and
    sways towards the foot that carries you. It follows the ground you really cover, so walking into a wall is still */
 const gait={ph:0,a:0,x:0,z:0,bob:0,side:0,roll:0},GENTLE=matchMedia("(prefers-reduced-motion:reduce)").matches?.3:1;
@@ -107,7 +107,7 @@ function animateHands(dt){
   const side=ph?-1:1;if(pushing()){const g=gripInView(side);p=[Math.max(-.5,Math.min(.5,g.x*side))*kx,Math.max(-.62,Math.min(-.2,g.y))+up*.5,Math.max(-1.15,Math.min(-.7,g.z+.04)),.15,.2,-1.45,1.5]}
   else if(holdingCarrier())p=[(holdingCarrier()==="sack"?.25:.3)*kx,-.42+up+sway,-.95,.15,.25,-1.9,.9];
   pose(hand,p,dt);hand.needle.visible=(kind==="knit"&&!S.o.loom)||(kind==="sew"&&!S.o.sew)}
- hCloth.visible=S.hand==="cloth"||kind==="knit";hCloth.position.set(0,-.42+up+sway,-.95);hCloth.scale.y=kind==="knit"?.2+.8*q:1;
+ hCloth.visible=S.hand==="cloth"||kind==="knit";hCloth.position.set(0,-.42+up+sway,-.95);hCloth.scale.y=kind==="knit"?.2+.8*q:1;hCloth.rotation.set(sway*2.5,0,walking?Math.sin(gait.ph)*.05*gait.a:0);
  const reach=kind==="serve"?Math.sin(q*Math.PI):0,size=1+Math.min(.45,Math.log10(1+S.hn)/14),dip=kind==="drop"?Math.sin(q*Math.PI)*.12:0;
  hYarn.visible=S.hand==="yarn";hYarn.position.set(0,-.37+up+sway-dip,-.98);hYarn.scale.setScalar(size);
  hGood.visible=S.hand==="goods"&&!trayOn;
