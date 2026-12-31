@@ -79,6 +79,7 @@ W A S D walk. Arrow keys, drag or mouse look (V) turn the head. E, Space or clic
 | `nature.js` | Grass, flowers, trees, rocks, hills |
 | `houses.js` | Houses, wall patterns, wallpaper |
 | `people.js` | Jointed people and their animation |
+| `shopkeeper-model.js`, `shopkeeper.js` | The woman at the shop counter (free licence from the creator): arm bones, drawn expressions and actions (wave, clap, think, stretch, cheer). Load before `stations.js` |
 | `stations.js` | Reel, table, loom, stall, shop, house, walls |
 | `customers.js` | The queue at the stall |
 | `hand-model.js` | The hand mesh, finger weights and textures |

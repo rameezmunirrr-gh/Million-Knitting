@@ -28,7 +28,7 @@ for(const[x,z,d,c,name]of ROOMS){for(const[a,b,w,l]of[[-4*d,0,.3,7],[0,-3.5,8,.3
 box(.8,2.6,2.6,"#7b553a",22.4,1.3,-15);for(let i=0;i<4;i++){const g=garment(["shirt","sweater","pants","hat"][i],scene);g.position.set(21.9,1.6,-15.9+i*.6);g.rotation.y=-1.57;g.scale.setScalar(.5)}
 /* open shop counter in the middle of the square */
 for(const s of[-1,1]){box(2.2,1,.3,"#a46a3f",0,.5,s*.95);box(.3,1,1.6,"#a46a3f",s*.95,.5,0)}
-const keeper=person("#d1495b");sign("Shop",0,3.2,0);
+const keeper=shopkeeper();sign("Shop",0,3.2,0);
 for(let i=0;i<64;i++){const a=i/64*6.2832,x=Math.cos(a)*30.3,z=Math.sin(a)*30.3;if(z<0&&Math.abs(x)<13.5||ROOMS.some(([rx,rz])=>Math.abs(x-rx)<5&&Math.abs(z-rz)<5))continue;box(.8,1.8,3.1,"#9a8f86",x,.9,z).rotation.y=-a}
 for(let z=-27;z>-84;z-=3)for(const s of[-13.7,13.7])box(.8,1.8,3.1,"#9a8f86",s,.9,z);
 /* [from z, to z, colour]: pull, loom, sew, sell */
