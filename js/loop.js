@@ -45,5 +45,5 @@ function frame(now){const dt=Math.max(0,Math.min(.1,(now-prev)/1000));prev=now;c
  finds.forEach((g,i)=>g.visible=i<S.found);
  cars.forEach((c,i)=>{c.visible=S.done;c.position.set(i%2?3:-3,0,((i%2?1:-1)*clock*12+i*30)%90*(i%2?1:1));c.position.z=((c.position.z+90)%60)-80});
  {const inShop=inRoom(1);if(!inShop)shopShut=true;const show=playing&&inShop&&!shopShut;if(show&&$("shopbox").hidden&&document.pointerLockElement)document.exitPointerLock();$("shopbox").hidden=!show}
- revealTick(dt);R3.clear();R3.render(scene,cam);if(!rv){R3.clearDepth();R3.render(hs,hc)}hudT+=dt;saveT+=dt;if(hudT>.1){hud();hudT=0}if(saveT>3){save();saveT=0}requestAnimationFrame(frame)}
+ revealTick(dt);catTick(dt);R3.clear();R3.render(scene,cam);if(!rv&&!catCine){R3.clearDepth();R3.render(hs,hc)}hudT+=dt;saveT+=dt;if(hudT>.1){hud();hudT=0}if(saveT>3){save();saveT=0}requestAnimationFrame(frame)}
 
