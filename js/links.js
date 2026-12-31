@@ -59,12 +59,29 @@ function clothLine(g,pts,w=.34){for(let i=1;i<pts.length;i++){const a=V(pts[i-1]
 /* a post from the ground (or a table top) up to a guide eye */
 const post=(g,[x,y,z],foot=0)=>{strut(g,[x,foot,z],[x,y,z],.035,DARK);ring(g,.07,.018,SILVER,x,y,z,"y")};
 const up=id=>()=>stands(id);
-/* puller drum to the reel cart parked beside it */
-yarnLine(link(()=>stands("reel")&&carrier()!=="reel","pull"),[[.72,1.93,-11],[3.55,1.7,-11]]);
-/* puller drum up onto the rim of the giant winding wheel */
-yarnLine(link(up("wheel"),"pull"),[[-.6,1.95,-11],[-3.86,4.06,-11]]);
-/* puller drum, over two posts, down onto the head of the yarn conveyor */
-{const g=link(up("belt"),"pull");post(g,[1.05,3,-11]);post(g,[5.86,2.7,-15.14]);yarnLine(g,[[.72,1.93,-11],[1.05,3,-11],[5.86,2.7,-15.14],[6.6,.85,-14.4]])}
+/* the puller drum. Yarn from the ball winds on over the top, so the back of the drum rises and the top moves towards you.
+   Every thread that leaves it peels off the rising back and goes up to a guide eye, then on to where it is wanted */
+const DRUM={y:1.4,z:-11,r:.57},BACK=DRUM.z-DRUM.r,EYE=3.25;
+for(let i=0;i<13;i++){const m=ring(puller,.555,.022,i%2?ROSE:PINK,-.72+i*.12,0,0,"x");m.rotation.set(0,1.5708+(i%3-1)*.09,0)}
+for(let i=0;i<5;i++){const a=i*1.2566;strut(puller,[-.7,Math.cos(a)*.575,Math.sin(a)*.575],[.7,Math.cos(a+.7)*.575,Math.sin(a+.7)*.575],.016,"#ffd0de")}
+for(const x of[-.84,.84])spokes(puller,.64,DARK,x,0,0);
+{const g=group();for(const x of[-1.08,1.08])strut(g,[x,0,BACK],[x,EYE,BACK],.045,DARK);strut(g,[-1.08,EYE,BACK],[1.08,EYE,BACK],.035,DARK);for(const x of[-.6,.35,.6])ring(g,.07,.018,SILVER,x,EYE,BACK,"x")}
+/* where a thread from [u,v] just touches the upper side of a wheel of radius r centred at [cu,cv] */
+function wheelTouch([u,v],[cu,cv],r){const d=Math.hypot(u-cu,v-cv),t=Math.atan2(v-cv,u-cu),q=Math.acos(Math.min(1,r/d)),a=Math.sin(t+q)>Math.sin(t-q)?t+q:t-q;return[cu+r*Math.cos(a),cv+r*Math.sin(a)]}
+const offDrum=(x,...on)=>[[x,DRUM.y,BACK],[x,EYE,BACK],...on];
+/* to the reel cart parked beside it, onto the top of its spool */
+yarnLine(link(()=>stands("reel")&&carrier()!=="reel","pull"),offDrum(.6,[...wheelTouch([.6,EYE],[3.6,1.22],.5),-11]));
+/* to the giant winding wheel, over the top of its rim */
+yarnLine(link(up("wheel"),"pull"),offDrum(-.6,[...wheelTouch([-.6,EYE],[-5,2.3],2.1),-11]));
+/* over a post and down onto the head of the yarn conveyor */
+{const g=link(up("belt"),"pull");post(g,[5.86,2.7,-15.14]);yarnLine(g,offDrum(.35,[5.86,2.7,-15.14],[6.6,.85,-14.4]))}
+/* every spool turns at the speed the yarn runs, the way the yarn goes onto it */
+const spool_=need=>spun.find(o=>o.userData.by===need);
+const ON_DRUM=V([0,1,0]),LAND=V([0,0,0]);
+function drumTick(){const d=phase.pull;puller.rotation.x=d/DRUM.r;spool_("reel").rotation.x=d/.5;spool_("wheel").rotation.x=-d/2.1;
+ /* the big thread from the ball lands on top of the drum */
+ if(!strand.visible)return;const from=strand.position.z-strand.userData.len/2,[z,y]=wheelTouch([from,1.4],[DRUM.z,DRUM.y],DRUM.r);
+ LAND.set(0,y-1.4,z-from);const L=LAND.length();strand.scale.y=L;strand.position.set(0,(y+1.4)/2,(from+z)/2);strand.quaternion.setFromUnitVectors(ON_DRUM,LAND.divideScalar(L))}
 /* yarn leaves the far end of the conveyor for the guide on the knitting table */
 const GUIDE=[11.9,2.75,-.55];
 {const g=link(up("belt"),"pull");post(g,[15.2,2.7,-5.6]);yarnLine(g,[[14.5,.85,-6.5],[15.2,2.7,-5.6],GUIDE])}
@@ -88,6 +105,6 @@ const ZIP=[[-.9,1.65,11.3],[-1.3,3.6,11.9],[-4.84,4.5,16.16],[-16.16,4.5,4.84],[
 {const g=link(up("zip"));for(let i=1;i<ZIP.length;i++)strut(g,ZIP[i-1].toArray(),ZIP[i].toArray(),.025,"#333");post(g,[-1.3,3.6,11.9]);post(g,[-12.2,3.6,3])}
 const zipLoad=add("zip",group());for(const p of parcels)zipLoad.add(p);
 const zipLen=ZIP.slice(1).map((q,i)=>q.distanceTo(ZIP[i])),zipAll=zipLen.reduce((a,b)=>a+b);
-function linkTick(t){for(const l of links)l.g.visible=!S.done&&!rv&&!!l.on();flowTick(t);
+function linkTick(t){drumTick();for(const l of links)l.g.visible=!S.done&&!rv&&!!l.on();flowTick(t);
  const d=DEEP[P.mach]||.75;driveBox[1]=(-3.05-d)/2;driveBox[3]=(3.05-d)/2;
  parcels.forEach((p,i)=>{let s=(phase.zip+i*zipAll/parcels.length)%zipAll,k=0;while(s>zipLen[k])s-=zipLen[k++];p.position.lerpVectors(ZIP[k],ZIP[k+1],s/zipLen[k]);p.position.y-=.3})}
