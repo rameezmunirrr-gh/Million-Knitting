@@ -1,4 +1,4 @@
-let truckAt=0,pressed=false,spinTo=0,spin=0,clock=0,hudT=0,saveT=0,prev=performance.now(),shown=null;
+let pressed=false,spinTo=0,spin=0,clock=0,hudT=0,saveT=0,prev=performance.now(),shown=null;
 /* only the machine doing the knitting moves */
 const run=id=>P.mach===id&&(!!job&&job.kind==="knit"||!!S.o.auto&&S.bin>=.001);
 function frame(now){const dt=Math.max(0,Math.min(.1,(now-prev)/1000));prev=now;clock+=dt;step(dt);
@@ -39,8 +39,7 @@ function frame(now){const dt=Math.max(0,Math.min(.1,(now-prev)/1000));prev=now;c
    moving.forEach(b=>b.position.x=-1.45+((( busy("sew5")?clock*.9:0)+b.userData.i*.72)%2.9));
    for(const r of spun)if(busy(r.userData.by))r.rotation.x+=dt*(r.userData.by==="wheel"?1.5:4)*(boosted(1)||(sewing&&boosted(3)&&r.userData.by===P.sewId)?1.8:1);
    for(const a of bobbing)a.rotation.z=Math.sin(clock*1.5)*.18;bars.forEach(b=>b.position.y=b.userData.y+(run("mega")?Math.sin(clock*4)*.35:0))}
- /* the truck waits for anyone crossing in front of it */
- {const z=(truckAt%30)-15;if(!people.some(p=>p.g.visible&&Math.abs(p.g.position.x+21)<1.6&&p.g.position.z-z>-1&&p.g.position.z-z<4))truckAt+=9*dt;truck.position.set(-21,0,(truckAt%30)-15)}truck.rotation.y=-1.5708;wheel.rotation.z=run("crank")?clock*5:0;
+ truckDraw();wheel.rotation.z=run("crank")?clock*5:0;
   {const q=run("pedal")?Math.sin(clock*6):0;circHead.rotation.y=run("circ")?clock*4:0;beater.rotation.z=q*.3;treadles.forEach((p,i)=>p.rotation.z=(i?-q:q)*.14)}
  lumps.forEach((b,i)=>b.position.z=-21+((clock*(S.o.belt3?14:S.o.belt2?8:4)+i*1.3)%12));bolts.forEach((b,i)=>b.position.z=-4+((clock*(S.o.cbelt2?6:2.2)+i*1.43)%8.6));linkTick(clock);limitTick();doorTick(dt);
  finds.forEach((g,i)=>g.visible=i<S.found);

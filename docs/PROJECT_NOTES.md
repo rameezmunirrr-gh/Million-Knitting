@@ -59,6 +59,10 @@ W A S D walk. Arrow keys, drag or mouse look (V) turn the head. E, Space or clic
 - A pushed carrier needs an entry in `PUSHED` and `RIG` (`carry.js`); its handle and wheels are built from that.
 - Customers leave along the pavement; the truck waits for anyone in front of it.
 
+## Movement (31 December)
+- Townspeople, cyclists and customers use the circular footpath (`js/roads.js`, `PATH_R`).
+- The truck drives between the sewing and selling tables (`truckStep`). Clothes are paid for on arrival (`S.lorry` holds the load), and it waits for anyone in front of it.
+
 ## To do
 - Laptop first. Phone work waits until the game is final (owner, 29 December).
 - [ ] Before publishing: confirm the hand model's licence from its download page. The owner says it is free licensed, from a free 3D model website.

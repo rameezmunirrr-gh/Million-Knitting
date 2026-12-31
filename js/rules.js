@@ -8,7 +8,7 @@ const SOLIDS=[...WALLS,...TOWNTREES.map(([x,z])=>[x,z,0,0,.32]),...[-22,-8,7,16]
   ["motor",15,0,.75,1.2],["loader",4.7,-15.9,.6,.6],["wheel",-5,-11,1.9,.6],["drum",15,.2,1.2,1.62],["mega",15,0,.8,1.89],["twin",15,4,.8,2.2]].map(([id,x,z,hx,hz,r=0])=>[x,z,hx,hz,r,own(id)]),[15,0,0,0,.85,own("circ")],[15.18,0,.95,1.07,0,own("pedal")],
  [-4,-20,0,0,.3,got(0)],[7,-19,0,0,.55,got(1)],[-15,-15,1.1,.15,0,got(2)],[22,9,0,0,.1,got(3)],[-16.8,12,1.2,.45,0,got(4)],[14,20,1,.45,0,got(5)],
  [-8,25,2.5,2,0,got(6)],[-24,-12,2.5,1.2,0,got(7)],[20,16,0,0,1.5,got(8)],
- ...[[-23,5],[-22,-4],[22,7],[22,-2],[-19,18],[-23,10],[13,25],[7,25],[16,-20],[-16,-20]].map(([x,z])=>[x+.4,z,0,0,.6])];
+ ...[[-23,5],[-23.8,-4],[22,7],[22,-2],[-19,18],[-23,10],[13,25],[7,25],[16,-20],[-16,-20]].map(([x,z])=>[x+.4,z,0,0,.6])];
 /* low run of the yarn conveyor, a slanted line outside the pulling and knitting areas */
 for(let i=-5;i<=5;i++)SOLIDS.push([10.5+i*.75,-10.5+i*.75,0,0,.5,own("belt")]);
 const inRoom=i=>i===1?Math.abs(me.x)<SH&&Math.abs(me.z)<SH:Math.abs(me.x-ROOMS[i][0])<3.9&&Math.abs(me.z-ROOMS[i][1])<3.4;
@@ -22,7 +22,7 @@ function bounds(){[me.x,me.z]=inTown(me.x,me.z)}
 const OUTFITS=[["teal","#0f7c78"],["red","#c0392b"],["blue","#2f62c9"],["purple","#7a4bb5"],["mustard","#d69a12"]];
 let wear=()=>M(SLEEVE).color.set(OUTFITS[(S.outfit||0)%OUTFITS.length][1]);
 /* the truck moves, so its box is rebuilt every frame. They come first so fixed walls and posts win */
-const movers=()=>[...townBodies(),...(truck.visible?[[truck.position.x,truck.position.z+.5,1.1,1.75]]:[])];
+const movers=()=>[...townBodies(),...truckBodies()];
 /* moves a circle of radius R out of everything solid */
 function pushOut(px,pz,R,list){for(const[x,z,hx,hz,round=0,on]of list){if(on&&!on())continue;
  const dx=px-x,dz=pz-z,ex=dx-Math.max(-hx,Math.min(hx,dx)),ez=dz-Math.max(-hz,Math.min(hz,dz)),d=Math.hypot(ex,ez),min=R+round;
@@ -34,7 +34,7 @@ function pushOut(px,pz,R,list){for(const[x,z,hx,hz,round=0,on]of list){if(on&&!o
 function collide(){[me.x,me.z]=pushOut(me.x,me.z,.4,[...movers(),...SOLIDS])}
 /* ---------- play ---------- */
 const me={x:19,z:-15},look={yaw:1.5708,pitch:.02},keys={},stick={x:0,y:0};
-const unpulled=()=>Math.max(0,TOTAL-S.used-S.bin-S.out-S.cloth-S.sewn-S.hn);
+const unpulled=()=>Math.max(0,TOTAL-S.used-S.bin-S.out-S.cloth-S.sewn-S.hn-(S.lorry||0));
 /* a station counts when you stand at it, or any part of what you push is inside its circle. You stay at it until you step well away */
 let lastST=-1;
 function nearest(){if(inRoom(1))return lastST=-1;const id=pushing(),load=id?hullPoints(id,CR.id===id?CR.h:look.yaw):[];
@@ -114,7 +114,8 @@ function step(dt){if(S.done||!playing)return;if(S.used>0||S.hn>0)S.time+=dt;
  if(P.auto){kp+=dt/P.tk*(boosted(1)?BOOST:1);const cycles=Math.floor(kp);if(cycles){kp-=cycles;const m=Math.min(cycles*P.K,S.bin,outRoom());S.bin-=m;S.out+=m;S.made+=cycles}}
  if(P.tailor){skp+=dt/P.st*(boosted(3)?BOOST:1);const c=Math.floor(skp);if(c){skp-=c;sew(Math.min(c*P.SK,S.cloth,sewnRoom()))}}
  if(P.cbelt){const c=Math.min(P.cbelt*dt,S.out);S.out-=c;S.cloth+=c}
- if(P.zip){const m=Math.min(P.zip*dt,S.sewn);if(m>0){S.sewn-=m;S.first+=m;sell(m);autoSold=true}}
+ truckStep(dt);
+ if(P.zip&&!S.o.truck){const m=Math.min(P.zip*dt,S.sewn);if(m>0){S.sewn-=m;S.first+=m;sell(m);autoSold=true}}
  while(S.n<FREE.length&&S.used>=FREE[S.n][0]-1e-6){say(`Free upgrade: ${FREE[S.n][1].toLowerCase()}.`);S.n++;P=params(S.o,S.n);sfx("free");save()}
  while(S.found<FINDS.length&&S.used>=FINDS[S.found][1]){say(`A ${FINDS[S.found][0].toLowerCase()} came out of the yarn!`);S.found++;sfx("find")}
  if(TOTAL-S.used<.5){S.used=TOTAL;S.done=true;job=null;S.hand=null;S.hn=0;save();finish()}}

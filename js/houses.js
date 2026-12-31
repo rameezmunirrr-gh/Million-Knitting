@@ -67,7 +67,7 @@ const STYLES=[
   for(const x of[-2.25,-.85,.85,2.25])slab(.16,2.6,.08,B,x,1.75,z,g);for(const y of[.56,2.95])slab(4.7,.16,.09,B,0,y,z,g);for(const s of[-1,1]){slab(.13,1.75,.08,B,s*1.55,1.75,z-.01,g).rotation.z=s*.7;slab(.13,1.7,.08,B,s*.75,3.9,z-.01,g).rotation.z=-s*.55}slab(.14,2.2,.08,B,0,4.1,z-.02,g);
   door(g,0,1.92,"#8a5a32");for(const x of[-1.55,1.55])pane(g,x,1.7,1.98,.8,.85,"#4f7f64",true);pane(g,0,3.7,1.98,.8,.8,null,true);for(const s of[-1,1])pane(g,s*2.33,1.7,0,.9,.9,null,false,s*1.5708);chimney(g,1.4,4.9,-.7,1.6)}];
 function house(x,z,style,ry=0,par=scene){const g=group(x,0,z,par);g.rotation.y=ry;STYLES[style](g);merge(g);return g}
-const HOMES=[[-25,1],[24,3],[-21,14],[10,24]];HOMES.forEach(([x,z],i)=>house(x,z,i,Math.atan2(-x,-z)));
+const HOMES=[[-25,1],[24.7,3],[-21,14],[10,24]];HOMES.forEach(([x,z],i)=>house(x,z,i,Math.atan2(-x,-z)));
 /* the two walk-in buildings: walls are built in stations.js, everything else here. d: which way the door faces on x */
 function dressRoom(x,z,d,shop){const g=group(x,0,z);g.rotation.y=d*Math.PI/2;
  /* from here +z is the front, the room is 7 wide (x) and 8 deep (z) */
