@@ -22,14 +22,28 @@ function curl(mesh,c){const{pos,rig,pid,index}=HANDMESH;
  for(let i=0;i<index.length;i+=3){const a=pid[index[i]],b=pid[index[i+1]],d=pid[index[i+2]];e1.subVectors(bent[b],bent[a]);e2.subVectors(bent[d],bent[a]);e1.cross(e2);norms[a].add(e1);norms[b].add(e1);norms[d].add(e1)}
  for(const n of norms)n.normalize();
  const P=mesh.geometry.attributes.position,N=mesh.geometry.attributes.normal;pid.forEach((v,i)=>{const p=bent[v],n=norms[v];P.setXYZ(i,p.x+n.x*PLUMP,p.y+n.y*PLUMP,p.z+n.z*PLUMP);N.setXYZ(i,n.x,n.y,n.z)});P.needsUpdate=N.needsUpdate=true}
+/* Each arm hangs from a shoulder fixed to your body, just behind and below the view. The two bones keep their length,
+   so the elbow opens and closes to put the wrist wherever the hand is (two-bone inverse kinematics) */
+const ARM_UPPER=.62,ARM_FORE=.62,ARM_ROOT=new T.Vector3(.34,-.72,.08);
+const armTop=new T.Vector3(),armBend=new T.Vector3(),armEnd=new T.Vector3(),along=new T.Vector3(),pole=new T.Vector3(),ARM_AXIS=new T.Vector3(0,1,0);
+const armBone=(m,a,b)=>{m.position.copy(a).add(b).multiplyScalar(.5);pole.copy(b).sub(a);m.scale.y=pole.length()/m.geometry.parameters.height;m.quaternion.setFromUnitVectors(ARM_AXIS,pole.normalize())};
+function reachArm({h,arm}){armEnd.set(0,0,.2).applyEuler(h.rotation).add(h.position);
+ armTop.copy(ARM_ROOT);along.copy(armEnd).sub(armTop);let d=along.length();along.divideScalar(d);
+ /* past arm's length you lean in: the shoulder follows, so the arm never comes apart */
+ const max=(ARM_UPPER+ARM_FORE)*.985;if(d>max){armTop.addScaledVector(along,d-max);d=max}
+ const a=(ARM_UPPER*ARM_UPPER-ARM_FORE*ARM_FORE+d*d)/(2*d),out=Math.sqrt(Math.max(0,ARM_UPPER*ARM_UPPER-a*a));
+ /* the elbow points down, out and back, as yours does */
+ pole.set(.6,-1,.25);pole.addScaledVector(along,-pole.dot(along)).normalize();
+ armBend.copy(armTop).addScaledVector(along,a).addScaledVector(pole,out);
+ armBone(arm.upper,armTop,armBend);armBone(arm.fore,armBend,armEnd);arm.elbow.position.copy(armBend);arm.wrist.position.copy(armEnd)}
 function makeHand(mirror){const side=group(0,0,0,hs);if(mirror)side.scale.x=-1;const h=group(0,0,0,side),skin=handMesh();skin.scale.set(GIRTH,GIRTH,1.18);h.add(skin);
  const tube=(a,b,len,z,col)=>{const c=cyl(a,b,len,col,0,0,z,h);c.rotation.x=-Math.PI/2};
- tube(.07,.09,.34,.37,SLEEVE);tube(.078,.078,.04,.21,"#0b5f5c");
+ tube(.078,.078,.04,.21,"#0b5f5c");
  const needle=group(-.02,.01,-.09,h);needle.quaternion.setFromUnitVectors(new T.Vector3(0,1,0),new T.Vector3(-.82,-.38,-.42).normalize());
  cyl(.009,.009,.42,"#e8e8ee",0,.07,0,needle);ball(.018,"#f2b134",0,-.14,0,needle);needle.visible=false;
- /* the rest of the sleeve, so the arm never ends in mid-air when you reach forward */
- const rest=cyl(.09,.105,.8,SLEEVE,0,0,.93,h);rest.rotation.x=-Math.PI/2;rest.visible=false;
- return{h,skin,needle,rest,cur:null,bend:null}}
+ /* the sleeve: upper arm, elbow and forearm, placed by reachArm() */
+ const arm={upper:cyl(.095,.12,ARM_UPPER,SLEEVE,0,0,0,side),fore:cyl(.07,.095,ARM_FORE,SLEEVE,0,0,0,side),elbow:ball(.095,SLEEVE,0,0,0,side),wrist:ball(.07,SLEEVE,0,0,0,side)};
+ return{h,skin,needle,arm,cur:null,bend:null}}
 const handR=makeHand(false),handL=makeHand(true);
 const hYarn=group(0,0,0,hs);ball(.115,"#c4356f",0,0,0,hYarn);for(let i=0;i<6;i++)mesh(new T.TorusGeometry(.117,.007,6,30),"#e8739f",0,0,0,hYarn).rotation.set(i*1.1,i*1.9,i*.6);
 const hGood=group(0,0,0,hs),held=clothPile(hGood);
@@ -42,7 +56,7 @@ function stretchThread(){if(!pulled.visible)return;cam.updateMatrixWorld();const
  pulled.scale.y=dir.length();pulled.position.copy(REEL).add(end).multiplyScalar(.5);pulled.quaternion.setFromUnitVectors(UPWARD,dir.normalize())}
 /* pose: x, y, z, pitch, yaw, roll, finger curl */
 function pose(hand,p,dt){if(!hand.cur)hand.cur=p.slice();const c=hand.cur,k=Math.min(1,dt*14);for(let i=0;i<7;i++)c[i]+=(p[i]-c[i])*k;
- hand.h.position.set(c[0],c[1],c[2]);hand.h.rotation.set(c[3],c[4],c[5]);if(hand.bend===null||Math.abs(c[6]-hand.bend)>.004){hand.bend=c[6];curl(hand.skin,c[6])}}
+ hand.h.position.set(c[0],c[1],c[2]);hand.h.rotation.set(c[3],c[4],c[5]);if(hand.bend===null||Math.abs(c[6]-hand.bend)>.004){hand.bend=c[6];curl(hand.skin,c[6])}reachArm(hand)}
 const hCloth=new T.Group();hs.add(hCloth);for(let i=0;i<4;i++)box(.3,.028,.2,i%2?"#e8739f":"#d9588a",0,i*.032,0,hCloth);
 function animateHands(dt,moving){
  if(hc.aspect!==cam.aspect){hc.aspect=cam.aspect;hc.updateProjectionMatrix()}
@@ -60,7 +74,7 @@ function animateHands(dt,moving){
   /* hands close round the handle of what you push, or go under what you carry */
   const side=ph?-1:1;if(pushing()){const g=gripInView(side);p=[Math.max(-.5,Math.min(.5,g.x*side))*kx,Math.max(-.62,Math.min(-.2,g.y))+up*.5,Math.max(-1.15,Math.min(-.7,g.z+.04)),.15,.2,-1.45,1.5]}
   else if(holdingCarrier())p=[(holdingCarrier()==="sack"?.25:.3)*kx,-.42+up+sway,-.95,.15,.25,-1.9,.9];
-  pose(hand,p,dt);hand.rest.visible=!!(pushing()||holdingCarrier());hand.needle.visible=(kind==="knit"&&!S.o.loom)||(kind==="sew"&&!S.o.sew)}
+  pose(hand,p,dt);hand.needle.visible=(kind==="knit"&&!S.o.loom)||(kind==="sew"&&!S.o.sew)}
  hCloth.visible=S.hand==="cloth"||kind==="knit";hCloth.position.set(0,-.42+up+sway,-.95);hCloth.scale.y=kind==="knit"?.2+.8*q:1;
  const reach=kind==="serve"?Math.sin(q*Math.PI):0,size=1+Math.min(.45,Math.log10(1+S.hn)/14),dip=kind==="drop"?Math.sin(q*Math.PI)*.12:0;
  hYarn.visible=S.hand==="yarn";hYarn.position.set(0,-.37+up+sway-dip,-.98);hYarn.scale.setScalar(size);
