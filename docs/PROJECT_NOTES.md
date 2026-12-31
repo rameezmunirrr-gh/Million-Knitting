@@ -90,6 +90,7 @@ W A S D walk. Arrow keys, drag or mouse look (V) turn the head. E, Space or clic
 | `hands.js` | First-person hands and the pulled thread |
 | `upgrades.js` | Models that appear with upgrades, and found objects |
 | `townsfolk.js` | Walkers, cyclists and people on benches |
+| `mayor.js` | The mayor and his pigeon beside the selling table: faces, actions and what sets them off |
 | `sewing.js` | Upgraded sewing machines and cloth carriers (loads after `upgrades.js`) |
 | `tailor.js` | The hired tailor: treadle sewing machine, measuring tape and the dress he makes (loads after `sewing.js`) |
 | `carry.js` | Pushing and holding carriers (loads after `sewing.js`) |
