@@ -51,7 +51,7 @@ function placeCarrier(id,g,moved,dt){const c=RIG[id],d=GRIP+c.grip,fx=-Math.sin(
  if(moved>.01&&moved<1&&(CR.rumble-=moved)<0){CR.rumble=.75;sfx("roll")}
  CR.x=me.x;CR.z=me.z}
 /* where the two handle grips are, as seen by your hands */
-function gripInView(side){const h=CR.h,x=me.x-Math.sin(h)*GRIP+Math.cos(h)*.3*side,z=me.z-Math.cos(h)*GRIP-Math.sin(h)*.3*side;cam.updateMatrixWorld();return cam.worldToLocal(new T.Vector3(x,GRIP_Y,z))}
+function gripInView(side){const h=CR.h,x=me.x-Math.sin(h)*GRIP+Math.cos(h)*.3*side,z=me.z-Math.cos(h)*GRIP-Math.sin(h)*.3*side;/* seen from your body, so tilting your head does not move your hands off the handle */return new T.Vector3(x,GRIP_Y,z).sub(cam.position).applyAxisAngle(UPWARD_,-look.yaw)}
 /* baskets and sacks in your arms, drawn with your hands */
 const inArms={};
 {const load=(g,colours,y,r)=>colours.forEach((c,i)=>{const b=group((i-(colours.length-1)/2)*r*1.5,y+(i%2)*r*.35,(i%2)*-r*.5,g);ball(r,c,0,0,0,b);for(let k=0;k<4;k++)mesh(new T.TorusGeometry(r*1.01,r*.07,6,20),"#e8739f",0,0,0,b).rotation.set(k*1.3,k*2.1,k)});

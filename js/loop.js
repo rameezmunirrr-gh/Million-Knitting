@@ -4,7 +4,7 @@ const run=id=>P.mach===id&&(!!job&&job.kind==="knit"||!!S.o.auto&&S.bin>=.001);
 function frame(now){const dt=Math.max(0,Math.min(.1,(now-prev)/1000));prev=now;clock+=dt;step(dt);
  const w=$("game").clientWidth,h=$("game").clientHeight;if(shown!==w+"x"+h){shown=w+"x"+h;R3.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix()}
  let f=(keys.KeyW?1:0)-(keys.KeyS?1:0)-stick.y,r=(keys.KeyD?1:0)-(keys.KeyA?1:0)+stick.x;
- if(playing){look.yaw+=((keys.ArrowLeft?1:0)-(keys.ArrowRight?1:0))*2.2*dt;look.pitch=Math.max(-1.2,Math.min(1.2,look.pitch+((keys.ArrowUp?1:0)-(keys.ArrowDown?1:0))*1.6*dt))}
+ if(playing){look.yaw+=((keys.ArrowLeft?1:0)-(keys.ArrowRight?1:0))*2.2*dt;look.pitch=Math.max(-1.35,Math.min(1.2,look.pitch+((keys.ArrowUp?1:0)-(keys.ArrowDown?1:0))*1.6*dt))}
  const len=Math.hypot(f,r);if(len>1){f/=len;r/=len}
  if(playing){const v=S.hand==="yarn"?P.vYarn:S.hand==="goods"||S.hand==="cloth"?P.vGood:P.walk,s=Math.sin(look.yaw),c=Math.cos(look.yaw),tx=(-s*f+c*r)*v,tz=(-c*f-s*r)*v;
   /* a loaded barrow or cart takes a moment to get going and to stop */
@@ -13,13 +13,15 @@ function frame(now){const dt=Math.max(0,Math.min(.1,(now-prev)/1000));prev=now;c
  /* the ball is only the yarn still on it, including the part of a pull already under way */
  const frac=Math.max(0,unpulled()-(job&&job.kind==="pull"?(job.spun||0)*Math.min(P.G,unpulled()):0))/TOTAL;mr+=((frac>0?2+12.5*Math.sqrt(frac):.01)-mr)*Math.min(1,dt*3);mount.scale.setScalar(mr);mount.position.set(0,mr*.93,-42);mount.visible=!S.done;
  if(!S.done){const dx=me.x,dz=me.z+42,d=Math.hypot(dx,dz)||1,min=mr+.6;if(d<min){me.x=dx/d*min;me.z=-42+dz/d*min}}
- cam.position.set(me.x,1.75-.6*stoop+(len>.1?Math.sin(clock*(pushing()?8:11))*(pushing()?.035:.06):0),me.z);cam.rotation.set(look.pitch,look.yaw,0);
+ /* the head rides each step, while the eyes stay on the spot ahead, so the view turns a little against the movement */
+ gaitTick(dt);cam.position.set(me.x+Math.cos(look.yaw)*gait.side,1.75-.6*stoop+gait.bob,me.z-Math.sin(look.yaw)*gait.side);
+ cam.rotation.set(look.pitch-Math.atan(gait.bob/6),look.yaw+Math.atan(gait.side/6),gait.roll);
  /* one turn per circumference of yarn pulled, eased, and never faster than a turn every 2 s */
  spinTo=Math.min(spinTo+reeled/Math.max(2,mr),spin+1.6);reeled=0;
  spin+=Math.min((spinTo-spin)*Math.min(1,dt*4),Math.PI*dt);yarnBall.rotation.x=-spin;
  /* the thread leaves from the surface of the ball at reel height */
  const dy=1.4-mr*.93,from=-42+Math.sqrt(Math.max(0,mr*mr-dy*dy)),L=Math.max(.1,-11-from);strand.scale.y=strand.userData.len=L;strand.position.z=from+L/2;strand.visible=!S.done&&from<-11;
- const wig=job?Math.sin(clock*14):0,knitting=job&&job.kind==="knit";animateHands(dt,len>.1&&playing);stretchThread();
+ const wig=job?Math.sin(clock*14):0,knitting=job&&job.kind==="knit";animateHands(dt);stretchThread();
  const t=target();arrow.visible=t>=0&&!S.done&&!job;if(t>=0)arrow.position.set(ST[t].x,4.2+Math.sin(clock*4)*.25,ST[t].z);arrow.rotation.y=clock*2;arrow.scale.setScalar(Math.max(.3,Math.min(.8,Math.hypot(me.x-arrow.position.x,me.z-arrow.position.z)/12)));
  {const w=new T.Vector3();for(const g of signs){g.getWorldPosition(w);const k=Math.max(.35,Math.min(1,Math.hypot(me.x-w.x,me.z-w.z)/9));g.scale.set(2.8*k,.7*k,1)}}
  /* automatic deliveries keep the line moving too */
