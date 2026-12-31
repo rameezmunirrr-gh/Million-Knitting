@@ -88,6 +88,7 @@ W A S D walk. Arrow keys, drag or mouse look (V) turn the head. E, Space or clic
 | `sewing.js` | Upgraded sewing machines and cloth carriers (loads after `upgrades.js`) |
 | `carry.js` | Pushing and holding carriers (loads after `sewing.js`) |
 | `links.js` | Threads, cloth strips, drive belt and zipline cable that join the works (loads after `rules.js`) |
+| `limits.js` | How many finished goods each table holds, and the counters over the tables |
 | `reveal.js` | The purchase reveal |
 | `shop.js` | Shop tabs and pictures; a new item must be added to `TABS` |
 | `girl-model.js`, `heroine.js` | The heroine (KaosVS, CGTrader Royalty Free) and wardrobe. |
@@ -101,3 +102,6 @@ The game uses three.js r128. Progress is saved in the browser under `yarn-mounta
 ## Connections and reach
 - Anything new that works with something else needs a visible line to it in `links.js`. If you move a machine, move its line (and its box in `SOLIDS`).
 - A pushed cart or barrow counts as at a station when any part of it is inside the circle (`nearest()` in `rules.js`).
+
+## Table limits
+- The limit only exists so you never have to use up all waiting material before carrying a load on. It must not hold production back: keep it small by hand (16 rounds) and far out of reach when automated.
