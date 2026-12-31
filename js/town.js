@@ -41,11 +41,16 @@ const WEAR=(()=>{const S=1024,[c,g]=canvas(S),at=()=>[S*(.08+chance()*.84),S*(.0
  return c})();
 const tar=(c,rx,ry)=>{const t=new T.CanvasTexture(c);t.wrapS=t.wrapT=T.RepeatWrapping;t.repeat.set(rx,ry);t.anisotropy=8;return t};
 function tarmac(geo,y,w,len){const m=new T.Mesh(geo,new T.MeshPhongMaterial({map:tar(TAR,w/5,len/5),bumpMap:tar(TARBUMP,w/5,len/5),bumpScale:.025,specular:"#26282e",shininess:14}));m.rotation.x=-Math.PI/2;m.position.y=y;scene.add(m);return m}
+const PATH_R=21.3;
+/* the path bends inward to pass in front of the two walk-in buildings */
+function pathR(a){const d=Math.min(...[2.24,-2.24].map(c=>Math.abs(Math.atan2(Math.sin(a-c),Math.cos(a-c))))),k=Math.max(0,Math.min(1,(.55-d)/.43));return PATH_R-3.4*k*k*(3-2*k)}
+/* tarmac all the way out to the footpath */
+{const s=new T.Shape(Array.from({length:181},(_,i)=>{const a=i/180*Math.PI*2,r=pathR(a);return new T.Vector2(Math.sin(a)*r,-Math.cos(a)*r)}));tarmac(new T.ShapeGeometry(s),.048,1,1)}
 tarmac(new T.PlaneGeometry(11,61),.045,11,61).position.z=-49;tarmac(new T.CircleGeometry(18,64),.05,36,36);
 {const m=new T.Mesh(new T.CircleGeometry(18,64),new T.MeshLambertMaterial({map:tar(WEAR,1,1),transparent:true,depthWrite:false}));m.rotation.x=-Math.PI/2;m.position.y=.052;scene.add(m)}
 for(const k of[-1,1]){strip(PAVE,2.2,61,k*6.6,-49,.055);box(.25,.16,61,"#d9d6ce",k*5.55,.08,-49);box(.14,.02,61,"#eeeeee",k*5.1,.06,-49)}
 for(let z=-78;z<-19;z+=4)box(.22,.02,2,"#ffd21f",0,.065,z);
-const TOWNTREES=[[-10,-21],[10,-22],[-18,-4],[-18,4],[-10,20],[3,23],[-4,24],[23,13],[26,-7],[-26,-8],[-25,11],[15,21]];
+const TOWNTREES=[[-10,-21],[10,-22],[-21.5,-6],[-27,6],[-10,20],[3,23],[-4,24],[23,13],[26,-7],[-26,-8],[-25,11],[15,21]];
 for(const z of[-22,-8,7,16])for(const x of[-18,18]){cyl(.07,.1,3.2,"#3a3f55",x,1.6,z);ball(.22,"#ffe9a0",x,3.3,z)}
 /* mountain */
 const mount=group(0,0,-42),yarnBall=group(0,0,0,mount);ball(.985,"#a82a5c",0,0,0,yarnBall);

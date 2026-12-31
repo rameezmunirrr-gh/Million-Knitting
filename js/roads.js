@@ -1,7 +1,4 @@
 /* ---------- the circular footpath and the truck's run (loads after upgrades.js) ---------- */
-const PATH_R=21.3;
-/* the path bends inward to pass in front of the two walk-in buildings */
-function pathR(a){const d=Math.min(...[2.24,-2.24].map(c=>Math.abs(Math.atan2(Math.sin(a-c),Math.cos(a-c))))),k=Math.max(0,Math.min(1,(.55-d)/.43));return PATH_R-3.4*k*k*(3-2*k)}
 const ringAt=(a,r=pathR(a))=>[Math.sin(a)*r,Math.cos(a)*r];
 /* points along the footpath from angle a to angle b, the short way round */
 function ringWay(a,b){const d=Math.atan2(Math.sin(b-a),Math.cos(b-a)),n=Math.max(1,Math.ceil(Math.abs(d)/.15));return Array.from({length:n+1},(_,i)=>ringAt(a+d*i/n))}

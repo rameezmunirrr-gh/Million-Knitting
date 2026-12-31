@@ -3,7 +3,7 @@ const COATS=["#d1495b","#4a78c2","#6a994e","#8e5bd1","#f28c52","#3d8b8b","#c35a9
 /* strollers circle the town on the footpath: [start angle, direction, speed] */
 const walkers=[[.4,1,.8],[1.7,-1,1.5],[2.6,1,1.4],[4,-1,1.1],[5.2,1,1]].map(([a,dir,speed],i)=>{const g=person(COATS[i]),[x,z]=ringAt(a);g.position.set(x,0,z);return{g,a,dir,speed}});
 /* benches face the road. [x, z, what the sitter does] */
-const benches=[[24,-5,"read"],[-14,12,"rest"],[-24,7,"rest"],[18,18,"read"]];
+const benches=[[24,-5,"read"],[-15.5,17.5,"rest"],[-24,7,"rest"],[18,18,"read"]];
 benches.forEach(([x,z,doing],i)=>{const face=x<0?1:-1,b=group(x,0,z);b.rotation.y=face*1.5708;
  for(const k of[-.12,.08,.28])box(1.8,.06,.17,"#a46a3f",0,.5,k-.08,b);for(const y of[.75,.98])box(1.8,.17,.06,"#a46a3f",0,y,-.33,b);
  for(const s of[-.82,.82]){for(const k of[-.24,.22])box(.08,.5,.08,"#3a3f55",s,.25,k,b);box(.08,.6,.08,"#3a3f55",s,.75,-.33,b);box(.08,.06,.6,"#3a3f55",s,.68,-.04,b)}merge(b);
