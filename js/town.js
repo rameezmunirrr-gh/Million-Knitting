@@ -16,10 +16,33 @@ function paint(base,dots,joints){const c=document.createElement("canvas");c.widt
  for(let i=0;i<900;i++){g.fillStyle=dots[i%dots.length];g.fillRect((i*73+i*i*7)%128,(i*151+i*i*3)%128,2,2)}
  if(joints){g.fillStyle=joints;for(let y=0;y<128;y+=32){g.fillRect(0,y,128,3);for(let x=(y/32%2)*32;x<128;x+=64)g.fillRect(x,y,3,32)}}return c}
 const GRASS=(()=>{const c=document.createElement("canvas");c.width=c.height=256;const g=c.getContext("2d");g.fillStyle="#76ab55";g.fillRect(0,0,256,256);g.lineWidth=2;
- for(let i=0;i<2400;i++){const x=(i*97+i*i*13)%256,y=(i*57+i*i*31)%256;g.strokeStyle=["#639a47","#87ba63","#96c46a","#5d9144","#a3c96c"][i%5];g.beginPath();g.moveTo(x,y);g.lineTo(x+(i%7)-3,y-5-(i%5));g.stroke()}return c})(),ASPHALT=paint("#4d5058",["#44474e","#5b5e66","#6b6d73"]),PAVE=paint("#c9b49a",["#bda78d","#d6c3aa"],"#94816b");
+ for(let i=0;i<2400;i++){const x=(i*97+i*i*13)%256,y=(i*57+i*i*31)%256;g.strokeStyle=["#639a47","#87ba63","#96c46a","#5d9144","#a3c96c"][i%5];g.beginPath();g.moveTo(x,y);g.lineTo(x+(i%7)-3,y-5-(i%5));g.stroke()}return c})(),PAVE=paint("#c9b49a",["#bda78d","#d6c3aa"],"#94816b");
 function surface(img,geo,y,rx,ry){const t=new T.CanvasTexture(img);t.wrapS=t.wrapT=T.RepeatWrapping;t.repeat.set(rx,ry);t.anisotropy=4;const m=new T.Mesh(geo,new T.MeshLambertMaterial({map:t}));m.rotation.x=-Math.PI/2;m.position.y=y;scene.add(m);return m}
 const strip=(img,w,len,x,z,y)=>{const m=surface(img,new T.PlaneGeometry(w,len),y,w/2,len/2);m.position.x=x;m.position.z=z;return m};
-strip(ASPHALT,11,61,0,-49,.045);surface(PAVE,new T.CircleGeometry(18,64),.05,18,18);
+/* tarmac for the road and the square: a repeating tile of stone chips, with a bump map so the sun catches them,
+   and over the square one sheet of wear (stains, patches, cracks) that never repeats */
+const chance=(()=>{let n=7;return()=>(n=n*16807%2147483647)/2147483647})();
+const canvas=size=>{const c=document.createElement("canvas");c.width=c.height=size;return[c,c.getContext("2d")]};
+/* draws at x,y and again across the edges, so the tile has no seams */
+const wrapped=(size,x,y,r,draw)=>{for(const dx of[-size,0,size])for(const dy of[-size,0,size])if(x+dx>-r&&x+dx<size+r&&y+dy>-r&&y+dy<size+r)draw(x+dx,y+dy)};
+function soft(g,x,y,r,rgb,alpha){const f=g.createRadialGradient(x,y,0,x,y,r);f.addColorStop(0,`rgba(${rgb},${alpha})`);f.addColorStop(1,`rgba(${rgb},0)`);g.fillStyle=f;g.fillRect(x-r,y-r,r*2,r*2)}
+const[TAR,TARBUMP]=(()=>{const S=512,[c,g]=canvas(S),[h,b]=canvas(S);g.fillStyle="#4d5058";g.fillRect(0,0,S,S);b.fillStyle="#606060";b.fillRect(0,0,S,S);
+ for(let i=0;i<50;i++){const x=chance()*S,y=chance()*S,r=30+chance()*70,rgb=i%2?"28,30,36":"120,122,128";wrapped(S,x,y,r,(x,y)=>soft(g,x,y,r,rgb,.16))}
+ const chips=["#383a41","#42454c","#575a62","#64666d","#75767b","#716c66","#35373e"];
+ for(let i=0;i<15000;i++){const x=chance()*S,y=chance()*S,r=.6+chance()**3*1.7,col=chips[Math.floor(chance()*chips.length)],turn=chance()*3,flat=.55+chance()*.45,top=Math.floor(110+chance()*145);
+  wrapped(S,x,y,r,(x,y)=>{for(const[ctx,fill,off]of[[g,"rgba(15,16,20,.55)",1],[g,col,0],[b,`rgb(${top},${top},${top})`,0]]){ctx.fillStyle=fill;ctx.beginPath();ctx.ellipse(x+off,y+off,r,r*flat,turn,0,7);ctx.fill()}})}
+ return[c,h]})();
+const WEAR=(()=>{const S=1024,[c,g]=canvas(S),at=()=>[S*(.08+chance()*.84),S*(.08+chance()*.84)];
+ for(let i=0;i<120;i++){const[x,y]=at();soft(g,x,y,20+chance()*90,i%3?"18,20,26":"165,160,150",.1+chance()*.1)}
+ /* darker patches where the surface was repaired */
+ for(let i=0;i<7;i++){const[x,y]=at(),w=30+chance()*70,d=20+chance()*45;g.save();g.translate(x,y);g.rotate(chance()*3);g.fillStyle="rgba(20,21,26,.32)";g.fillRect(-w/2,-d/2,w,d);g.strokeStyle="rgba(10,10,14,.5)";g.lineWidth=2;g.strokeRect(-w/2,-d/2,w,d);g.restore()}
+ g.lineCap="round";
+ for(let i=0;i<16;i++){let[x,y]=at(),a=chance()*6.283;const n=8+Math.floor(chance()*22);for(let j=0;j<n;j++){a+=(chance()-.5)*1.1;const px=x,py=y;x+=Math.cos(a)*9;y+=Math.sin(a)*9;g.strokeStyle="rgba(10,11,14,.48)";g.lineWidth=1.4*(1-j/n)+.4;g.beginPath();g.moveTo(px,py);g.lineTo(x,y);g.stroke()}}
+ return c})();
+const tar=(c,rx,ry)=>{const t=new T.CanvasTexture(c);t.wrapS=t.wrapT=T.RepeatWrapping;t.repeat.set(rx,ry);t.anisotropy=8;return t};
+function tarmac(geo,y,w,len){const m=new T.Mesh(geo,new T.MeshPhongMaterial({map:tar(TAR,w/5,len/5),bumpMap:tar(TARBUMP,w/5,len/5),bumpScale:.025,specular:"#26282e",shininess:14}));m.rotation.x=-Math.PI/2;m.position.y=y;scene.add(m);return m}
+tarmac(new T.PlaneGeometry(11,61),.045,11,61).position.z=-49;tarmac(new T.CircleGeometry(18,64),.05,36,36);
+{const m=new T.Mesh(new T.CircleGeometry(18,64),new T.MeshLambertMaterial({map:tar(WEAR,1,1),transparent:true,depthWrite:false}));m.rotation.x=-Math.PI/2;m.position.y=.052;scene.add(m)}
 for(const k of[-1,1]){strip(PAVE,2.2,61,k*6.6,-49,.055);box(.25,.16,61,"#d9d6ce",k*5.55,.08,-49);box(.14,.02,61,"#eeeeee",k*5.1,.06,-49)}
 for(let z=-78;z<-19;z+=4)box(.22,.02,2,"#ffd21f",0,.065,z);
 const TOWNTREES=[[-10,-21],[10,-22],[-18,-4],[-18,4],[-10,20],[3,23],[-4,24],[23,13],[26,-7],[-26,-8],[-25,11],[15,21]];

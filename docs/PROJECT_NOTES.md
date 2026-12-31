@@ -7,7 +7,7 @@ Yarn falls from the sky and blocks the road, so nobody can drive in or out. The 
 - Round walled town, road running north, trees and rocks outside.
 - Down the middle of the road: yarn ball, pulling reel, knitting table, selling table.
 - Walk-in shop (west) and player's house with a wardrobe (east, start point). Other houses are scenery.
-- Asphalt, lane line, footpaths to every door, trees, lamps, bushes, flowers.
+- Tarmac road and town square (painted in `js/town.js`), lane line, footpaths to every door, trees, lamps, bushes, flowers.
 
 ## Controls
 W A S D walk. Arrow keys, drag or mouse look (V) turn the head. E, Space or click to work; hold to knit; tap to pick up goods. Touch: left circle walks, drag looks, Use works.
@@ -34,7 +34,7 @@ W A S D walk. Arrow keys, drag or mouse look (V) turn the head. E, Space or clic
 - The ball shrinks as yarn is pulled, not when it is sold.
 - The yarn ball is wound from thin strands and turns by the metres pulled (one turn per circumference, at most one every 2 s), by hand or belt.
 - Collisions, softlock fix and small bug fixes.
-- Shop catalogue with money, prices, owned and locked items (walk-in only).
+- The shop is a closed building in the middle of the square with sliding doors on four sides (`js/stations.js`). Click, tap or E inside opens the menu: For sale, Locked, then Owned (`js/shop.js`).
 - Customer queue with jointed, walking people. Buyers hold everything they bought.
 - Carried and finished clothes are all shown (up to 8).
 - Hand loom model replaces the table's centre spot once bought.

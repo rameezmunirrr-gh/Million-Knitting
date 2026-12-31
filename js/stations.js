@@ -26,11 +26,48 @@ for(const[x,z,d,c,name]of ROOMS){for(const[a,b,w,l]of[[-4*d,0,.3,7],[0,-3.5,8,.3
  dressRoom(x,z,d,name==="Shop");if(name!=="Shop")sign(name,x+4.9*d,3.9,z)}
 /* wardrobe in the house */
 box(.8,2.6,2.6,"#7b553a",22.4,1.3,-15);for(let i=0;i<4;i++){const g=garment(["shirt","sweater","pants","hat"][i],scene);g.position.set(21.9,1.6,-15.9+i*.6);g.rotation.y=-1.57;g.scale.setScalar(.5)}
-/* open shop counter in the middle of the square */
-for(const s of[-1,1]){box(2.2,1,.3,"#a46a3f",0,.5,s*.95);box(.3,1,1.6,"#a46a3f",s*.95,.5,0)}
-const keeper=shopkeeper();sign("Shop",0,3.2,0);
+/* the shop: a closed building in the middle of the square, with sliding doors on all four sides.
+   SH is half its width, GAP half a doorway. The counter and the woman behind it stand in the middle */
+const SH=4.6,GAP=1.35,DOORS=[];
+for(const s of[-1,1]){box(2.2,1,.3,"#a46a3f",0,.5,s*.95);box(.3,1,1.6,"#a46a3f",s*.95,.5,0);box(2.3,.07,.4,"#d9a566",0,1.03,s*.95);box(.4,.07,1.5,"#d9a566",s*.95,1.03,0)}
+const keeper=shopkeeper();sign("Shop",0,6.7,0);
+{const g=group(),H=3.4,len=SH-GAP,YARN=["#c4356f","#4a90e2","#f4c430","#4caf6e","#9b6bd3","#e8739f"];
+ const piece=(make,k,c,par,x,y,z,size)=>{const q=make(KINDS[k],par);dye(q,k,c);q.position.set(x,y,z);q.scale.setScalar(size);return q};
+ /* the three kinds of wall display. Each is drawn facing -z, with its back to the wall */
+ const shelves=par=>{for(const x of[-1.1,1.1])slab(.08,2.2,.45,"#8a5a32",x,1.1,0,par);for(const y of[.45,1.15,1.85])slab(2.3,.07,.45,"#a46a3f",0,y,0,par)};
+ const show=[
+  par=>{shelves(par);[.45,1.15,1.85].forEach((y,j)=>{for(let i=0;i<6;i++){const q=part(new T.SphereGeometry(.15,12,10),YARN[(i+j*2)%6],-.85+i*.34,y+.18,0,par);part(new T.TorusGeometry(.152,.012,6,20),"#ffffff",q.position.x,q.position.y,0,par).rotation.set(1+i,j,0)}})},
+  par=>{shelves(par);[.45,1.15,1.85].forEach((y,j)=>{for(let i=0;i<4;i++)for(let n=0;n<3-(i+j)%2;n++)piece(foldedPiece,(i+j)%6,(i+j+1)%5,par,-.75+i*.5,y+.06+n*.05,0,.52)})},
+  par=>{for(const x of[-1.05,1.05])slab(.07,1.9,.07,"#3a3f55",x,.95,0,par);slab(2.2,.06,.06,"#c9ced8",0,1.9,0,par);slab(2.2,.06,.4,"#a46a3f",0,.1,0,par);[0,2,0,1,2,0].forEach((k,i)=>piece(garment,k,(i*2)%5,par,-.8+i*.32,1.52,0,.62).rotation.y=.55)}];
+ slab(SH*2,.04,SH*2,PAPER.floor,0,.11,0,g);
+ for(let i=0;i<4;i++){const side=group(0,0,0,g);side.rotation.y=i*Math.PI/2;
+  for(const s of[-1,1]){const x=s*(GAP+len/2);
+   slab(len,H,.24,WALL.shopBrick,x,H/2,SH,side);slab(len-.12,H-.05,.03,PAPER.shop,x,H/2,SH-.14,side);
+   pane(side,x,1.75,SH+.17,1.3,1.3);
+   show[(i*2+(s>0))%3](group(s*2.75,0,SH-.4,side));
+   slab(.14,2.65,.34,"#ffffff",s*GAP,1.32,SH,side)}
+  slab(GAP*2,H-2.6,.24,WALL.shopBrick,0,(H+2.6)/2,SH,side);slab(GAP*2+.2,.14,.34,"#ffffff",0,2.62,SH,side);
+  for(let j=0;j<6;j++)slab(.52,.07,.8,j%2?"#ffffff":"#c4356f",-1.3+j*.52,2.82,SH+.45,side).rotation.x=.3;
+  slab(2.5,.05,.7,WALL.stone,0,.06,SH+.45,side)}
+ /* a display table in each corner: folded clothes, or a mannequin in a sweater */
+ [[1,1],[-1,1],[-1,-1],[1,-1]].forEach(([a,b],i)=>{const q=group(a*2.85,0,b*2.85,g);q.rotation.y=Math.atan2(-a,-b);
+  if(i%2){part(new T.CylinderGeometry(.3,.34,.08,20),"#3a3f55",0,.16,0,q);part(new T.CylinderGeometry(.035,.035,1,8),"#c9ced8",0,.65,0,q);piece(garment,2,i,q,0,1.35,0,.8);part(new T.SphereGeometry(.14,14,10),"#f1dfc0",0,1.9,0,q);piece(garment,4,4-i,q,0,2.05,0,.36)}
+  else{slab(.95,.09,.7,"#d9a566",0,.82,0,q);for(const x of[-.4,.4])for(const z of[-.28,.28])slab(.08,.78,.08,"#8a5a32",x,.41,z,q);
+   for(let n=0;n<3;n++){piece(foldedPiece,0,(n+i)%5,q,-.22,.9+n*.05,0,.55);piece(foldedPiece,2,(n+i+2)%5,q,.24,.9+n*.05,0,.55)}}
+  WALLS.push([a*2.85,b*2.85,.4,.4])});
+ for(const a of[-1,1])for(const b of[-1,1])slab(.34,H,.34,"#ffffff",a*SH,H/2,b*SH,g);
+ slab(SH*2+.2,.14,SH*2+.2,CEILING,0,H+.05,0,g);hip(g,SH*2+1,SH*2+1,H+.1,2.4,ROOF.green);
+ part(new T.SphereGeometry(.22,12,10),new T.MeshBasicMaterial({color:"#fff0b8"}),0,3.15,0,g);part(new T.CylinderGeometry(.02,.02,.3,6),"#444a63",0,3.33,0,g);
+ merge(g);
+ for(const s of[-1,1])for(const t of[-1,1]){const at=s*(GAP+len/2);WALLS.push([at,t*SH,len/2,.14],[t*SH,at,.14,len/2],[s*2.75,t*(SH-.4),1.15,.23],[t*(SH-.4),s*2.75,.23,1.15])}}
+/* two glass panels per doorway. They slide into the wall as you come near */
+{const glass=new T.MeshLambertMaterial({color:"#bfe6f5",transparent:true,opacity:.32,depthWrite:false});
+ for(let i=0;i<4;i++){const side=group();side.rotation.y=i*Math.PI/2;
+  const panels=[-1,1].map(s=>{const q=group(s*GAP/2,0,SH,side),m=new T.Mesh(new T.BoxGeometry(GAP-.04,2.5,.04),glass);m.position.y=1.3;q.add(m);
+   for(const y of[.1,2.52])box(GAP,.09,.07,"#2a9d78",0,y,0,q);for(const x of[-1,1])box(.07,2.45,.07,"#2a9d78",x*(GAP/2-.035),1.3,0,q);box(.05,.4,.1,"#ffd21f",-s*(GAP/2-.15),1.2,0,q);return{q,s}});
+  DOORS.push({x:Math.sin(i*Math.PI/2)*SH,z:Math.cos(i*Math.PI/2)*SH,panels,open:0})}}
+function doorTick(dt){for(const d of DOORS){const near=!!rv||Math.hypot(me.x-d.x,me.z-d.z)<3;d.open+=((near?1:0)-d.open)*Math.min(1,dt*7);
+ for(const{q,s}of d.panels)q.position.x=s*(GAP/2+d.open*(GAP-.08))}}
 for(let i=0;i<64;i++){const a=i/64*6.2832,x=Math.cos(a)*30.3,z=Math.sin(a)*30.3;if(z<0&&Math.abs(x)<13.5||ROOMS.some(([rx,rz])=>Math.abs(x-rx)<5&&Math.abs(z-rz)<5))continue;box(.8,1.8,3.1,"#9a8f86",x,.9,z).rotation.y=-a}
 for(let z=-27;z>-84;z-=3)for(const s of[-13.7,13.7])box(.8,1.8,3.1,"#9a8f86",s,.9,z);
-/* [from z, to z, colour]: pull, loom, sew, sell */
-for(const[a,b,c]of[[0,-12,"#ff6fa5"],[13.5,0,"#4aa3ff"],[0,13.5,"#ffc933"],[-12,0,"#4cd98a"]]){const m=new T.Mesh(new T.PlaneGeometry(9,9),new T.MeshBasicMaterial({color:c,transparent:true,opacity:.2,depthWrite:false}));m.rotation.x=-1.5708;m.position.set(a,.07,b);scene.add(m)}
 const rings=ST.map(s=>{const m=new T.Mesh(new T.RingGeometry(2.45,2.7,48),new T.MeshBasicMaterial({color:"#ffffff",transparent:true,opacity:.3,depthWrite:false}));m.rotation.x=-1.5708;m.position.set(s.x,.06,s.z);scene.add(m);return m});

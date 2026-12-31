@@ -11,7 +11,7 @@ const SOLIDS=[...WALLS,...TOWNTREES.map(([x,z])=>[x,z,0,0,.32]),...[-22,-8,7,16]
  ...[[-23,5],[-22,-4],[22,7],[22,-2],[-19,18],[-23,10],[13,25],[7,25],[16,-20],[-16,-20]].map(([x,z])=>[x+.4,z,0,0,.6])];
 /* low run of the yarn conveyor, a slanted line outside the pulling and knitting areas */
 for(let i=-5;i<=5;i++)SOLIDS.push([10.5+i*.75,-10.5+i*.75,0,0,.5,own("belt")]);
-const inRoom=i=>i===1?Math.hypot(me.x,me.z)<2.1:Math.abs(me.x-ROOMS[i][0])<3.9&&Math.abs(me.z-ROOMS[i][1])<3.4;
+const inRoom=i=>i===1?Math.abs(me.x)<SH&&Math.abs(me.z)<SH:Math.abs(me.x-ROOMS[i][0])<3.9&&Math.abs(me.z-ROOMS[i][1])<3.4;
 const atRobe=()=>Math.hypot(me.x-22,me.z+15)<2.4;
 /* a carrier travelling with you must not block you; the motor's box moves with it */
 for(const q of SOLIDS){if(q[0]===15&&q[1]===-3.2)q.auto=true;for(const[id,x,z]of[["reel",3.6,-11],["barrow",3.95,-12],["basket",3.8,-12],["cart",-13,-4.5],["sack",-13,-4.5],["ctray",4.6,13],["csack",4.6,13],["ccart",4.6,13]])if(q[0]===x&&q[1]===z){const on=q[5];q[5]=()=>on()&&carrier()!==id}}
@@ -37,7 +37,7 @@ const me={x:19,z:-15},look={yaw:1.5708,pitch:.02},keys={},stick={x:0,y:0};
 const unpulled=()=>Math.max(0,TOTAL-S.used-S.bin-S.out-S.cloth-S.sewn-S.hn);
 /* a station counts when you stand at it, or any part of what you push is inside its circle. You stay at it until you step well away */
 let lastST=-1;
-function nearest(){const id=pushing(),load=id?hullPoints(id,CR.id===id?CR.h:look.yaw):[];
+function nearest(){if(inRoom(1))return lastST=-1;const id=pushing(),load=id?hullPoints(id,CR.id===id?CR.h:look.yaw):[];
  const i=ST.findIndex(s=>Math.hypot(me.x-s.x,me.z-s.z)<2.8||load.some(q=>Math.hypot(q.x-s.x,q.z-s.z)<2.7+q.r*.5));
  if(i>=0)return lastST=i;const s=ST[lastST];return s&&Math.hypot(me.x-s.x,me.z-s.z)<7.2?lastST:-1}
 /* S.dm lists [first piece number, colours] so clothes already waiting keep theirs when a dye is bought */
@@ -78,7 +78,7 @@ function start(kind,dur,i){job={kind,dur,i,t:0};if(kind==="knit"||kind==="sew")j
 function release(){if(job.kind==="knit"||job.kind==="sew")knitT=job.t;job=null}
 function act(){if(!playing||S.done)return;const i=nearest();
  if(atRobe()){if(!job)start("change",.6,i);return}
- if(inRoom(1)){shopShut=false;return}
+ if(inRoom(1)){shopShut=!shopShut;return}
  if(job)return;
  if(i<0&&(boostable(1)||boostable(3)))return;
  if(i<0){const t=target();say(t<0?"Everything is running by itself. Buy upgrades from the shop.":`Walk to the sign "${ST[t].num}. ${ST[t].n}" first.`);return}
@@ -125,20 +125,11 @@ function hud(){$("money").textContent="$"+fmt(S.money+1e-6);$("left").textConten
  $("found").textContent=`Free upgrades: ${S.n} of ${FREE.length}`+(S.n<FREE.length?`, next at ${fmt(FREE[S.n][0])} m`:"");
  const t=target(),i=nearest(),tap=touch?"Tap Use":"Click",useKey=touch?"Use":"E";
  const help=boostable(1)?1:boostable(3)?3:0,fast=help&&holding(),plus=`+${Math.round((BOOST-1)*100)}%`;
- $("goal").textContent=atRobe()?`Hold ${useKey} to change clothes`:inRoom(1)?"Welcome to the shop":S.done?"The town is free":job?{pull:"Pulling…",drop:"Unloading…",knit:`${S.o.loom?"Weaving":"Knitting"} cloth…`,sew:"Sewing…",take:"Picking up…",serve:"Packing…",change:"Changing…"}[job.kind]+(fast?` · machine ${plus}`:""):fast?`Speeding up ${help===1?"knitting":"sewing"}: ${plus}`:help&&!(i===help&&!S.hand&&(help===1?!P.cbelt&&S.out>=.001:!P.zip&&S.sewn>=.001))?`Hold ${useKey} to speed up ${help===1?"knitting":"sewing"}`:t<0?"The machines are doing everything":i===3&&canSew()?`Hold ${useKey} to sew`:i===1&&canKnit()?`Hold ${useKey} to knit`:i===1&&!S.hand&&!P.cbelt&&!P.auto&&outRoom()<.001?`Table full. Hold ${useKey} to pick up cloth`:i===3&&!S.hand&&!P.zip&&!P.tailor&&sewnRoom()<.001?`Table full. Hold ${useKey} to pick up clothes`:i===t?[`Hold ${useKey} to pull yarn`,S.hand?`Hold ${useKey} to unload yarn`:`Hold ${useKey} to pick up cloth`,`Hold ${useKey} to pack and sell`,S.hand?`Hold ${useKey} to unload cloth`:`Hold ${useKey} to pick up clothes`][t]:`Go to ${ST[t].num}. ${ST[t].n}`;
+ $("goal").textContent=atRobe()?`Hold ${useKey} to change clothes`:inRoom(1)?(shopShut?`${touch?"Tap":"Click or press E"} to open the shop`:"Welcome to the shop"):S.done?"The town is free":job?{pull:"Pulling…",drop:"Unloading…",knit:`${S.o.loom?"Weaving":"Knitting"} cloth…`,sew:"Sewing…",take:"Picking up…",serve:"Packing…",change:"Changing…"}[job.kind]+(fast?` · machine ${plus}`:""):fast?`Speeding up ${help===1?"knitting":"sewing"}: ${plus}`:help&&!(i===help&&!S.hand&&(help===1?!P.cbelt&&S.out>=.001:!P.zip&&S.sewn>=.001))?`Hold ${useKey} to speed up ${help===1?"knitting":"sewing"}`:t<0?"The machines are doing everything":i===3&&canSew()?`Hold ${useKey} to sew`:i===1&&canKnit()?`Hold ${useKey} to knit`:i===1&&!S.hand&&!P.cbelt&&!P.auto&&outRoom()<.001?`Table full. Hold ${useKey} to pick up cloth`:i===3&&!S.hand&&!P.zip&&!P.tailor&&sewnRoom()<.001?`Table full. Hold ${useKey} to pick up clothes`:i===t?[`Hold ${useKey} to pull yarn`,S.hand?`Hold ${useKey} to unload yarn`:`Hold ${useKey} to pick up cloth`,`Hold ${useKey} to pack and sell`,S.hand?`Hold ${useKey} to unload cloth`:`Hold ${useKey} to pick up clothes`][t]:`Go to ${ST[t].num}. ${ST[t].n}`;
  $("cyc").style.width=job?Math.min(100,job.t/job.dur*100)+"%":"0";
  $("chapter").innerHTML=`Your money: <b>$${fmt(S.money+1e-6)}</b> · ${Object.values(S.o).reduce((a,b)=>a+b,0)} of ${EQ.length+AD.length*4} bought`;
  const key=JSON.stringify(S.o);if(key!==shopKey){shopKey=key;catalogue()}
- for(const b of $("shop").querySelectorAll("button[data-price]"))b.disabled=S.money<+b.dataset.price-1e-6}
-/* every item in the game: owned, for sale, or locked with what it needs */
-function catalogue(){const name=id=>EQ.find(e=>e[0]===id)[1],box=$("shop");box.textContent="";
- const head=t=>{const h=document.createElement("h3");h.textContent=t;box.appendChild(h)};
- const card=(id,title,note,price,label,locked)=>{const el=document.createElement("div");el.className="up"+(locked?" locked":"");
-  el.innerHTML=`<span>${title}</span><small>${note}</small><button ${label?"disabled":`data-id="${id}" data-price="${price}"`}>${label||"$"+fmt(price)}</button>`;box.appendChild(el)};
- head("Machines and equipment");
- for(const[id,title,price,needs,eff]of EQ){const miss=needs.filter(x=>!S.o[x]);card(id,title,miss.length?`${eff}. Needs: ${miss.map(name).join(", ")} ($${fmt(price)})`:eff,price,S.o[id]?"Owned":miss.length?"Locked":"",miss.length>0)}
- head("Improvements (4 levels each)");
- for(const[id,title,needs,eff,costs]of AD){const l=S.o[id]||0,open=needs.some(x=>S.o[x]);card(id,`${title} (level ${l} of 4)`,open?eff:`${eff}. Needs: ${needs.map(name).join(" or ")}`,costs[Math.min(l,3)],l>=4?"Maxed":open?"":"Locked",!open)}}
+ shopRefresh()}
 const FINDS=[["Lost button",40],["Teapot",600],["Bicycle",8e3],["Umbrella stand",1e5],["Sleepy cow",1e6],["Piano",1e7],["Whole house",5e7],["School bus",2e8],["Lighthouse",5e8],["Giant paw print",9.5e8]];
 function finish(){me.x=0;me.z=-7;look.yaw=0;look.pitch=.1;document.exitPointerLock&&document.exitPointerLock();const m=Math.floor(S.time/60);
  $("endtext").textContent=`You unravelled all 1,000,000,000 metres in ${Math.floor(m/60)} h ${m%60} min. The road is open, cars are driving through and the whole town is celebrating you.`;$("end").hidden=false}

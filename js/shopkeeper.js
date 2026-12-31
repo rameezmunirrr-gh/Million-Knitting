@@ -67,7 +67,7 @@ function shopkeeper(){const g=group(),body=group(0,0,0,g),model=group(0,0,0,body
  const start=(a,t)=>{act=a;left=t};
  express("calm");
  keeperTick=dt=>{if(!(dt>0))return;
-  const dx=me.x-g.position.x,dz=me.z-g.position.z,d=Math.hypot(dx,dz),was=near;near=d<(was?8:6.5);
+  const dx=me.x-g.position.x,dz=me.z-g.position.z,d=Math.hypot(dx,dz),was=near;near=d<(was?6.5:5.2);
   const have=Object.values(S.o).reduce((a,b)=>a+b,0);if(bought!==null&&have>bought)party=true;bought=have;
   left-=dt;if(left<=0)act="rest";
   if(S.done)start("cheer",.2);

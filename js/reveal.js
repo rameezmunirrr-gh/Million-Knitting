@@ -14,14 +14,16 @@ function reveal(id,item){const objs=id==="loom"?[loom]:extras.filter(e=>e.userDa
  const box3=new T.Box3();for(const o of objs){o.visible=true;box3.expandByObject(o)}
  const c=box3.getCenter(new T.Vector3()),size=box3.getSize(new T.Vector3()),
   /* the way from the counter to the spot. She stops short of the station, so she never runs through it */
-  dist=Math.hypot(c.x,c.z)||1,ux=c.x/dist,uz=c.z/dist,run=Math.max(3,Math.min(8,dist-3.5)),
+  dist=Math.hypot(c.x,c.z)||1,side=Math.abs(c.x)>Math.abs(c.z),ux=side?Math.sign(c.x):0,uz=side?0:Math.sign(c.z)||1,run=Math.max(SH+2.8,Math.min(8.5,dist-3.5)),
   /* sewing machines and cloth carriers are filmed closer and from higher, over the sewing table */
   near=/^(sew\d|ctray|csack|ccart)$/.test(id),far=near?Math.max(2.4,Math.max(size.x,size.z,size.y)*.8+1.1):Math.max(4.5,Math.min(11,Math.max(size.x,size.z)*.9+3));
  rv={t:0,id,item,objs,base:objs.map(o=>o.position.y),c,ux,uz,run,hero,hit:false,
   eye:new T.Vector3(c.x>0?c.x-far:c.x+far,near?Math.max(2.3,c.y+1.3):2,c.z+(near?far*.3:2.5))};
  /* station signs would sit on top of the banner */
  for(const s of signs)s.visible=false;
- hero.visible=true;hero.add(sparks);sparks.visible=false;hero.position.set(ux*1.7,0,uz*1.7);hero.rotation.y=Math.atan2(ux,uz);
+ /* never film from inside the shop's walls */
+ if(Math.abs(rv.eye.x)<SH+1&&Math.abs(rv.eye.z)<SH+1)rv.eye.x=(Math.sign(c.x)||1)*(SH+1);
+ hero.visible=true;hero.add(sparks);sparks.visible=false;hero.position.set(ux*(SH+.8),0,uz*(SH+.8));hero.rotation.y=Math.atan2(ux,uz);
  playing=false;mouseHeld=actHeld=false;$("game").classList.add("reveal");revealBox.hidden=false;revealBox.firstChild.textContent=""}
 
 function endReveal(){if(!rv)return;rv.objs.forEach((o,i)=>o.position.y=rv.base[i]);rv.hero.visible=false;rv.hero.scale.set(1,1,1);rv.hero.userData.face=rv.hero.userData.mouth=null;rv.hero.remove(sparks);for(const s of signs)s.visible=true;for(const p of puffs.splice(0))scene.remove(p.m);
@@ -41,13 +43,13 @@ function revealTick(dt){if(!rv)return;const t=rv.t+=dt,{ux,uz,run,hero,c,objs}=r
   arm=(i,x,z,bend)=>{f.arms[i].sh.rotation.set(x,0,f.arms[i].k*z);f.arms[i].el.rotation.x=bend},both=(x,z,bend)=>{arm(0,x,z,bend);arm(1,x,z,bend)},
   hop=(a,w)=>{const q=Math.abs(Math.sin(t*w));hero.position.y=q*a;hero.scale.set(1,.93+.11*Math.min(1,q*2),1)},
   JOY={"Face_Details:Key 2":1,"Eye L":1,"Eye R":1},AWE={"Eyebrows:Key 2":1},U=hero.userData;
- const at=1.7+(run-1.7)*Math.min(1,t/1.8),x=ux*at,z=uz*at;hero.position.set(x,0,z);hero.scale.set(1,1,1);hero.rotation.y=face;
+ const at=SH+.8+(run-SH-.8)*Math.min(1,t/1.8),x=ux*at,z=uz*at;hero.position.set(x,0,z);hero.scale.set(1,1,1);hero.rotation.y=face;
  sparks.visible=t>=1.8;sparks.children.forEach((q,i)=>{const k=(t*.6+i/12)%1,w=i*.52+t*1.5;q.position.set(Math.cos(w)*(.35+k*.35),.7+k*1.1,Math.sin(w)*(.35+k*.35));q.scale.setScalar(.16*Math.sin(k*3.1416))});
  const front=()=>{cam.position.set(x+ux*1.6+sx*.9,1.35,z+uz*1.6+sz*.9);cam.lookAt(x,1.05,z)};
  if(t<1.8){/* an eager run, arms flung about */
   U.mouth="smile";U.face=null;for(const l of f.legs){l.hip.rotation.x*=1.5;l.knee.rotation.x*=1.4}
   const q=Math.sin(t*13);arm(0,-.7+q,.5,-1.1);arm(1,-.7-q,.5,-1.1);hop(.07,13);say_("");
-  cam.position.set(x-ux*4+sx*2.2,2.6,z-uz*4+sz*2.2);cam.lookAt(x+ux*2,1.2,z+uz*2)}
+  cam.position.set(x+ux*3.2+sx*2.4,2.4,z+uz*3.2+sz*2.4);cam.lookAt(x,1.2,z)}
  else if(t<2.9){/* gasp: a startled little jump, hands to her cheeks */
   U.mouth="o";U.face=AWE;const k=Math.min(1,(t-1.8)*5);hero.position.y=Math.sin(Math.min(1,(t-1.8)*2.5)*3.1416)*.3;
   both(-.95*k,-.12*k,-2.35*k);f.head.rotation.set(-.15,0,Math.sin(t*9)*.05);say_("!!!");front()}

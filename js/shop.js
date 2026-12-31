@@ -1,9 +1,9 @@
-/* shop menu with tabs and cut-out pictures. Replaces catalogue() from rules.js; load after it.
+/* shop menu: tabs, then For sale (cheapest first), Locked, and Owned at the bottom. Styles are in style.css.
    A new item in data.js must be added to TABS (otherwise it shows under All only). */
-const TABS=[["all","All"],["pull","Pulling Yarn","basket barrow reel loader wheel belt belt2 belt3 deep pull claws lgears bin bmotor"],
+const TABS=[["all","All"],["pull","Pull","basket barrow reel loader wheel belt belt2 belt3 deep pull claws lgears bin bmotor"],
  ["loom","Loom","needles loom crank circ pedal motor auto drum mega twin dye1 dye2 dye3 dye4 gears"],
  ["sew","Sewing","sew sew2 sew3 sew4 sew5 sew6 tailor ctray csack ccart cbelt cbelt2"],
- ["sell","Selling","tray sack cart zip truck wrap shed"],["me","Player Upgrades","strap shoes unload"]];
+ ["sell","Selling","tray sack cart zip truck wrap shed"],["me","Player","strap shoes unload"]];
 /* improvements: a related machine's picture, or an icon for the player's own */
 const PICS={deep:"basket",pull:"barrow",claws:"loader",lgears:"drum",bin:"belt",bmotor:"belt",gears:"needles",wrap:"tray",shed:"zip",strap:"🎒",shoes:"👟",unload:"📦"};
 /* shown together with the machine they are fitted to */
@@ -24,23 +24,30 @@ function shot(id){if(id in shots)return shots[id];
   r.render(sc,cam);shots[id]=r.domElement.toDataURL();
   for(const[o,p,v]of was){p.add(o);o.visible=v}}catch(e){console.warn(e);shots[id]=""}
  return shots[id]}
-catalogue=function(){const name=id=>EQ.find(e=>e[0]===id)[1],box=$("shop"),ids=(TABS.find(t=>t[0]===tab)[2]||"").split(" ");box.textContent="";
- const inTab=a=>tab==="all"||ids.includes(a[0]);
- const head=t=>{const h=document.createElement("h3");h.textContent=t;box.appendChild(h)};
- const card=(id,title,note,price,label,locked,level)=>{const p=PICS[id]||id,src=/\W/.test(p)?"":shot(p),el=document.createElement("div");el.className="up"+(locked?" locked":"");
-  el.innerHTML=`<i>${src?`<img src="${src}" alt="">`:/\W/.test(p)?p:""}${level===undefined?"":`<em>${level}/4</em>`}</i><span>${title}</span><small>${note}</small><button ${label?"disabled":`data-id="${id}" data-price="${price}"`}>${label||"$"+fmt(price)}</button>`;box.appendChild(el)};
- const eq=EQ.filter(inTab).sort((a,b)=>a[2]-b[2]),ad=AD.filter(inTab);
- if(eq.length)head("Machines and equipment");
- for(const[id,title,price,needs,eff]of eq){const miss=needs.filter(x=>!S.o[x]);card(id,title,miss.length?`${eff}. Needs: ${miss.map(name).join(", ")} ($${fmt(price)})`:eff,price,S.o[id]?"Owned":miss.length?"Locked":"",miss.length>0)}
- if(ad.length)head("Improvements (4 levels each)");
- for(const[id,title,needs,eff,costs]of ad){const l=S.o[id]||0,open=needs.some(x=>S.o[x]);card(id,title,open?eff:`${eff}. Needs: ${needs.map(name).join(" or ")}`,costs[Math.min(l,3)],l>=4?"Maxed":open?"":"Locked",!open,l)}};
-{const css=document.createElement("style");css.textContent=`
-#shophead{flex-wrap:wrap}#tabs{display:flex;gap:4px;width:100%;overflow-x:auto}
-#tabs button{flex:none;background:#eceef5;color:var(--ink)}#tabs button[aria-pressed=true]{background:var(--yarn);color:#fff}
-#shop{grid-template-columns:repeat(auto-fill,minmax(250px,1fr))}
-.up{grid-template-columns:64px minmax(0,1fr) auto}.up i{grid-column:1;grid-row:1/span 2;position:relative;width:64px;height:64px;display:grid;place-items:center;font:400 34px sans-serif}
-.up img{width:64px;height:64px}.up em{position:absolute;right:0;bottom:0;font:800 11px Nunito,sans-serif;background:var(--ink);color:#fff;border-radius:6px;padding:0 4px}
-.up span,.up small{grid-column:2}.up button{grid-column:3}`;document.head.appendChild(css);
- const bar=document.createElement("div");bar.id="tabs";$("shophead").appendChild(bar);
- for(const[id,label]of TABS){const b=document.createElement("button");b.textContent=label;b.setAttribute("aria-pressed",id===tab);
+function catalogue(){const name=id=>EQ.find(e=>e[0]===id)[1],box=$("shop"),ids=(TABS.find(t=>t[0]===tab)[2]||"").split(" ");box.textContent="";
+ const inTab=a=>tab==="all"||ids.includes(a.id),sale=[],locked=[],owned=[];
+ for(const[id,title,price,needs,eff]of EQ){const miss=needs.filter(x=>!S.o[x]),it={id,title,note:eff,price};
+  if(S.o[id])owned.push(it);else if(miss.length)locked.push({...it,miss:miss.map(name).join(" + ")});else sale.push(it)}
+ for(const[id,title,needs,eff,costs]of AD){const level=S.o[id]||0,it={id,title,note:eff,price:costs[Math.min(level,3)],level};
+  if(level>=4)owned.push(it);else if(needs.some(x=>S.o[x]))sale.push(it);else locked.push({...it,miss:needs.map(name).join(" or ")})}
+ const card=(it,state)=>{const p=PICS[it.id]||it.id,src=/\W/.test(p)?"":shot(p),el=document.createElement("div");el.className="up "+state;
+  const pips=it.level===undefined?"":`<span class="pips" aria-label="level ${it.level} of 4">${[0,1,2,3].map(i=>`<i${i<it.level?" class=on":""}></i>`).join("")}</span>`;
+  el.innerHTML=`<div class="pic">${src?`<img src="${src}" alt="">`:/\W/.test(p)?p:""}</div><div class="what"><b>${it.title}</b>${pips}<small>${it.note}</small>${
+   state==="sale"?`<div class="save"><i></i></div><em></em>`:state==="locked"?`<em>Needs ${it.miss}</em>`:""}</div>`+
+   (state==="sale"?`<button data-id="${it.id}" data-price="${it.price}"><span></span>$${fmt(it.price)}</button>`
+    :`<button disabled>${state==="owned"?`<span>✓</span>${it.level===undefined?"Owned":"Max"}`:`<span>🔒 Locked</span>$${fmt(it.price)}`}</button>`);return el};
+ for(const[state,title,list]of[["sale","For sale",sale],["locked","Locked",locked],["owned","Owned",owned]]){
+  const mine=list.filter(inTab);if(state!=="owned")mine.sort((a,b)=>a.price-b.price);if(!mine.length)continue;
+  const h=document.createElement("h3");h.className=state;h.innerHTML=`${title} <span>${mine.length}</span>`;box.appendChild(h);
+  for(const it of mine)box.appendChild(card(it,state))}
+ /* each tab shows how many things in it are for sale */
+ for(const b of $("tabs").children){const list=(TABS.find(t=>t[0]===b.dataset.tab)[2]||"").split(" ");b.dataset.ids=sale.filter(i=>b.dataset.tab==="all"||list.includes(i.id)).map(i=>i.price).join(" ")}
+ shopRefresh()}
+/* money changes all the time: recolour in place, so nothing moves under the pointer */
+function shopRefresh(){for(const b of $("shop").querySelectorAll("button[data-price]")){const price=+b.dataset.price,can=S.money>=price-1e-6,el=b.parentElement;
+  b.disabled=!can;el.classList.toggle("short",!can);el.classList.toggle("ready",can);b.firstChild.textContent=can?"Buy":"Save up";
+  el.querySelector(".save i").style.width=Math.min(100,100*S.money/price)+"%";el.querySelector("em").textContent=can?"":`$${fmt(Math.ceil(price-S.money))} more needed`}
+ for(const b of $("tabs").children){const n=(b.dataset.ids||"").split(" ").filter(p=>p&&S.money>=+p-1e-6).length,i=b.lastChild;i.textContent=n||"";i.hidden=!n}}
+{const bar=document.createElement("div");bar.id="tabs";$("shophead").appendChild(bar);
+ for(const[id,label]of TABS){const b=document.createElement("button");b.dataset.tab=id;b.innerHTML=`${label}<i hidden></i>`;b.setAttribute("aria-pressed",id===tab);
   b.onclick=()=>{tab=id;for(const x of bar.children)x.setAttribute("aria-pressed",x===b);b.blur();shopKey=null;hud();$("shop").scrollTop=0};bar.appendChild(b)}}
