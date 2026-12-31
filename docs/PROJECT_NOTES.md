@@ -87,6 +87,7 @@ W A S D walk. Arrow keys, drag or mouse look (V) turn the head. E, Space or clic
 | `townsfolk.js` | Walkers, cyclists and people on benches |
 | `sewing.js` | Upgraded sewing machines and cloth carriers (loads after `upgrades.js`) |
 | `carry.js` | Pushing and holding carriers (loads after `sewing.js`) |
+| `links.js` | Threads, cloth strips, drive belt and zipline cable that join the works (loads after `rules.js`) |
 | `reveal.js` | The purchase reveal |
 | `shop.js` | Shop tabs and pictures; a new item must be added to `TABS` |
 | `girl-model.js`, `heroine.js` | The heroine (KaosVS, CGTrader Royalty Free) and wardrobe. |
@@ -96,3 +97,7 @@ W A S D walk. Arrow keys, drag or mouse look (V) turn the head. E, Space or clic
 | `input.js` | Keyboard, mouse, touch, buttons, startup |
 
 The game uses three.js r128. Progress is saved in the browser under `yarn-mountain-3d-v2`. Unlock order started from Too Many Lemons 1.0.9 guides; prices are now tuned by simulation (see `PLAN.md`). The shop is bought cheapest first, so changing a price can change the order.
+
+## Connections and reach
+- Anything new that works with something else needs a visible line to it in `links.js`. If you move a machine, move its line (and its box in `SOLIDS`).
+- A pushed cart or barrow counts as at a station when any part of it is inside the circle (`nearest()` in `rules.js`).

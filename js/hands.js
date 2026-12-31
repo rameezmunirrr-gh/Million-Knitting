@@ -37,7 +37,7 @@ const tray=group(0,0,0,hs);box(.48,.03,.4,"#a46a3f",0,0,0,tray);for(const z of[-
 const trayPile=clothPile(tray);trayPile.root.position.y=.032;
 const work=group(0,0,0,hs);ball(.065,"#c4356f",0,-.04,0,work);const making=wardrobe(work,PIECE);
 /* the pulled thread lives in the world: one end stays on the reel, the other follows your hands */
-const pulled=cyl(.012,.012,1,"#c4356f",0,0,0),REEL=new T.Vector3(0,1.4,-20.5),UPWARD=new T.Vector3(0,1,0);pulled.visible=false;
+const pulled=cyl(.012,.012,1,"#c4356f",0,0,0),REEL=new T.Vector3(0,1.4,-10.5),UPWARD=new T.Vector3(0,1,0);pulled.visible=false;
 function stretchThread(){if(!pulled.visible)return;cam.updateMatrixWorld();const end=cam.localToWorld(new T.Vector3(0,cam.aspect<.8?-.25:-.38,-.8)),dir=end.clone().sub(REEL);
  pulled.scale.y=dir.length();pulled.position.copy(REEL).add(end).multiplyScalar(.5);pulled.quaternion.setFromUnitVectors(UPWARD,dir.normalize())}
 /* pose: x, y, z, pitch, yaw, roll, finger curl */

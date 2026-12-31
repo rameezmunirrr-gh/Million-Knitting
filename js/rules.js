@@ -2,10 +2,10 @@
 /* [x, z, half width, half depth, rounding, when it exists]. A circle is a box of size 0 with rounding. */
 const own=id=>()=>!S.done&&stands(id),got=i=>()=>S.found>i;
 const SOLIDS=[...WALLS,...TOWNTREES.map(([x,z])=>[x,z,0,0,.32]),...[-22,-8,7,16].flatMap(z=>[[-18,z,0,0,.1],[18,z,0,0,.1]]),...HOMES.map(([x,z])=>[x,z,0,0,2.9]),
- [0,-11,1.1,.55],[11,0,1.2,.7],[15,0,1.02,1.03,0,own("loom")],[-11,0,.55,1.3],[-16.4,0,3.4,0,.4],[22.4,-15,.4,1.3],[0,0,1.1,1.1],
+ [0,-11,1.1,.55],[11,0,1.2,.7],[15,0,1.02,1.03,0,own("loom")],[-11,0,.55,1.3],[-16.4,0,3.4,0,.4],[22.4,-15,.4,1.3],[0,0,1.1,1.1],[1.9,-11,.75,.03,0,()=>!S.done&&stands("reel")&&carrier()!=="reel"],
  [15,0,.62,.56,0,own("crank")],[0,11,1,.55],[-11,2.35,.5,.75],[-1.65,11,0,0,.35,own("tailor")],[10.55,2.4,.6,.15,0,()=>!S.done&&[1,2,3,4].some(i=>S.o["dye"+i])],
- ...[["needles",12.6,-2.6,.25,.25],["basket",3.8,-12,0,0,.6],["barrow",3.95,-12,1.15,.43],["tray",-13,-4.5,.5,.35],["sack",-13,-4.5,0,0,.5],["reel",3.8,-12,.8,.95],["cart",-13,-4.5,.8,1.1],["sew2",0,15.5,.7,.43],["sew3",0,15.5,.7,.55],["sew4",0,15.5,1.45,.55],["sew5",0,15.5,1.85,.65],["sew6",0,15.5,1.15,1.2],["ctray",4.6,13,.36,.28],["csack",4.6,13,.55,.75],["ccart",4.6,13,.92,1.2],["auto",15,-3.2,.3,.3],
-  ["motor",15,0,.75,1.2],["loader",-3.6,-14.8,.5,.6],["wheel",-5,-10.5,.5,1.9],["drum",15,.2,1.2,1.62],["mega",15,0,.8,1.89],["twin",15,4,.8,2.2]].map(([id,x,z,hx,hz,r=0])=>[x,z,hx,hz,r,own(id)]),[15,0,0,0,.85,own("circ")],[15.18,0,.95,1.07,0,own("pedal")],
+ ...[["needles",12.6,-2.6,.25,.25],["basket",3.8,-12,0,0,.6],["barrow",3.95,-12,1.15,.43],["tray",-13,-4.5,.5,.35],["sack",-13,-4.5,0,0,.5],["reel",3.6,-11,.95,.8],["cart",-13,-4.5,.8,1.1],["sew2",0,15.5,.7,.43],["sew3",0,15.5,.7,.55],["sew4",0,15.5,1.45,.55],["sew5",0,15.5,1.85,.65],["sew6",0,15.5,1.15,1.2],["ctray",4.6,13,.36,.28],["csack",4.6,13,.55,.75],["ccart",4.6,13,.92,1.2],["auto",15,-3.2,.3,.3],
+  ["motor",15,0,.75,1.2],["loader",4.7,-15.9,.6,.6],["wheel",-5,-11,1.9,.6],["drum",15,.2,1.2,1.62],["mega",15,0,.8,1.89],["twin",15,4,.8,2.2]].map(([id,x,z,hx,hz,r=0])=>[x,z,hx,hz,r,own(id)]),[15,0,0,0,.85,own("circ")],[15.18,0,.95,1.07,0,own("pedal")],
  [-4,-20,0,0,.3,got(0)],[7,-19,0,0,.55,got(1)],[-15,-15,1.1,.15,0,got(2)],[22,9,0,0,.1,got(3)],[-16.8,12,1.2,.45,0,got(4)],[14,20,1,.45,0,got(5)],
  [-8,25,2.5,2,0,got(6)],[-24,-12,2.5,1.2,0,got(7)],[20,16,0,0,1.5,got(8)],
  ...[[-23,5],[-22,-4],[22,7],[22,-2],[-19,18],[-23,10],[13,25],[7,25],[16,-20],[-16,-20]].map(([x,z])=>[x+.4,z,0,0,.6])];
@@ -14,7 +14,7 @@ for(let i=-5;i<=5;i++)SOLIDS.push([10.5+i*.75,-10.5+i*.75,0,0,.5,own("belt")]);
 const inRoom=i=>i===1?Math.hypot(me.x,me.z)<2.1:Math.abs(me.x-ROOMS[i][0])<3.9&&Math.abs(me.z-ROOMS[i][1])<3.4;
 const atRobe=()=>Math.hypot(me.x-22,me.z+15)<2.4;
 /* a carrier travelling with you must not block you; the motor's box moves with it */
-for(const q of SOLIDS){if(q[0]===15&&q[1]===-3.2)q.auto=true;for(const[id,x,z]of[["reel",3.8,-12],["barrow",3.95,-12],["basket",3.8,-12],["cart",-13,-4.5],["sack",-13,-4.5],["ctray",4.6,13],["csack",4.6,13],["ccart",4.6,13]])if(q[0]===x&&q[1]===z){const on=q[5];q[5]=()=>on()&&carrier()!==id}}
+for(const q of SOLIDS){if(q[0]===15&&q[1]===-3.2)q.auto=true;for(const[id,x,z]of[["reel",3.6,-11],["barrow",3.95,-12],["basket",3.8,-12],["cart",-13,-4.5],["sack",-13,-4.5],["ctray",4.6,13],["csack",4.6,13],["ccart",4.6,13]])if(q[0]===x&&q[1]===z){const on=q[5];q[5]=()=>on()&&carrier()!==id}}
 /* stay inside the round town or on the road */
 function inTown(px,pz,r=.4){const d=Math.hypot(px,pz),R=29.8-r,W=13.2-r;if(d<=R||(Math.abs(px)<=W&&pz<0&&pz>=-78))return[px,pz];
  const a=[px*R/d,pz*R/d],b=[Math.max(-W,Math.min(W,px)),Math.max(-78,Math.min(0,pz))],far=q=>Math.hypot(q[0]-px,q[1]-pz);return far(a)<far(b)?a:b}
@@ -35,11 +35,11 @@ function collide(){[me.x,me.z]=pushOut(me.x,me.z,.4,[...movers(),...SOLIDS])}
 /* ---------- play ---------- */
 const me={x:19,z:-15},look={yaw:1.5708,pitch:.02},keys={},stick={x:0,y:0};
 const unpulled=()=>Math.max(0,TOTAL-S.used-S.bin-S.out-S.cloth-S.sewn-S.hn);
-/* a station counts when you, or the front of what you push, reach it. You stay at it until you step well away */
+/* a station counts when you stand at it, or any part of what you push is inside its circle. You stay at it until you step well away */
 let lastST=-1;
-function nearest(){const id=pushing(),tip=id&&hullPoints(id,CR.id===id?CR.h:look.yaw).pop();
- const i=ST.findIndex(s=>Math.hypot(me.x-s.x,me.z-s.z)<2.8||tip&&Math.hypot(tip.x-s.x,tip.z-s.z)<tip.r+1.2);
- if(i>=0)return lastST=i;const s=ST[lastST];return s&&Math.hypot(me.x-s.x,me.z-s.z)<6.2?lastST:-1}
+function nearest(){const id=pushing(),load=id?hullPoints(id,CR.id===id?CR.h:look.yaw):[];
+ const i=ST.findIndex(s=>Math.hypot(me.x-s.x,me.z-s.z)<2.8||load.some(q=>Math.hypot(q.x-s.x,q.z-s.z)<2.7+q.r*.5));
+ if(i>=0)return lastST=i;const s=ST[lastST];return s&&Math.hypot(me.x-s.x,me.z-s.z)<7.2?lastST:-1}
 /* S.dm lists [first piece number, colours] so clothes already waiting keep theirs when a dye is bought */
 /* a new garment takes the next shape and the next colour you own */
 function dyed(n){let c=S.dm[0][1];for(const[from,set]of S.dm)if(n>=from)c=set;return n%6+6*c[(n+Math.floor(n/6))%c.length]}

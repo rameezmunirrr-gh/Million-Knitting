@@ -74,4 +74,4 @@ const BOLTS=["#e8739f","#c4356f","#4a90e2","#f4c430","#4caf6e"];
  for(const x of[-.82,.82])for(const z of[-.55,.55]){mc(g,.34,.14,MT.gun,x,.34,z,"x");mc(g,.19,.16,MT.chrome,x,.34,z,"x");mc(g,.07,.19,MT.brass,x,.34,z,"x")}
  for(let j=0;j<3;j++)for(let i=0;i<4-j;i++)roll(g,BOLTS[(i+j*2)%5],0,.83+j*.26,-.6+i*.36+j*.18,1.24,.16);
  for(const x of[-.55,.55])part(new T.SphereGeometry(.09,10,8),MT.lamp,x,.98,-1,g);merge(g)}
-for(const id of["ctray","csack","ccart"])HOME.set(id,gear_(id).position.clone());
+for(const id of["ctray","csack","ccart"])HOME.set(id,{p:gear_(id).position.clone(),y:gear_(id).rotation.y});

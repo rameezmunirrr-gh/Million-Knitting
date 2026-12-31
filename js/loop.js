@@ -42,7 +42,7 @@ function frame(now){const dt=Math.max(0,Math.min(.1,(now-prev)/1000));prev=now;c
  /* the truck waits for anyone crossing in front of it */
  {const z=(truckAt%30)-15;if(!people.some(p=>p.g.visible&&Math.abs(p.g.position.x+21)<1.6&&p.g.position.z-z>-1&&p.g.position.z-z<4))truckAt+=9*dt;truck.position.set(-21,0,(truckAt%30)-15)}truck.rotation.y=-1.5708;wheel.rotation.z=run("crank")?clock*5:0;
   {const q=run("pedal")?Math.sin(clock*6):0;circHead.rotation.y=run("circ")?clock*4:0;beater.rotation.z=q*.3;treadles.forEach((p,i)=>p.rotation.z=(i?-q:q)*.14)}
- lumps.forEach((b,i)=>b.position.z=-21+((clock*(S.o.belt3?14:S.o.belt2?8:4)+i*1.3)%12));bolts.forEach((b,i)=>b.position.z=-4+((clock*(S.o.cbelt2?6:2.2)+i*1.43)%8.6));parcels.forEach((b,i)=>b.position.z=1+((clock*4+i*5.33)%16));
+ lumps.forEach((b,i)=>b.position.z=-21+((clock*(S.o.belt3?14:S.o.belt2?8:4)+i*1.3)%12));bolts.forEach((b,i)=>b.position.z=-4+((clock*(S.o.cbelt2?6:2.2)+i*1.43)%8.6));linkTick(clock);
  finds.forEach((g,i)=>g.visible=i<S.found);
  cars.forEach((c,i)=>{c.visible=S.done;c.position.set(i%2?3:-3,0,((i%2?1:-1)*clock*12+i*30)%90*(i%2?1:1));c.position.z=((c.position.z+90)%60)-80});
  {const inShop=inRoom(1);if(!inShop)shopShut=false;const show=playing&&inShop&&!shopShut;if(show&&$("shopbox").hidden&&document.pointerLockElement)document.exitPointerLock();$("shopbox").hidden=!show}
