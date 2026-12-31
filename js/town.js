@@ -97,14 +97,42 @@ function softSlab(w,t,dp,col,par,y=0){const key=`${w},${t},${dp}`;if(!SLABS[key]
    p.setXYZ(i,p.getX(i)*(1-.09*b**4),h*(1-.65*edge)-.022*a*a*b*b+(h>0?.007*Math.sin(a*6+b*3)*(1-edge):-.012*edge),p.getZ(i)*(1-.09*a**4))}
   g.computeVertexNormals();SLABS[key]=g}
  return fabric(mesh(SLABS[key],col,0,y,0,par))}
-function foldedPiece(kind,par){const g=group(0,0,0,par),[c,d]=COL[kind],top=.034,mark=(w,dp,x,z,a=0,col=d)=>{const m=box(w,.008,dp,col,x,top,z,g);m.rotation.y=a;return m};
- if(kind==="pants"){softSlab(.84,.058,.56,c,g);mark(.1,.52,-.34,0);mark(.62,.012,.05,0);mark(.12,.012,-.22,.14,.6);mark(.06,.5,.36,0)}
- else if(kind==="scarf"){softSlab(.8,.058,.42,c,g);for(const x of[-.26,-.16,.16,.26])mark(.05,.4,x,0);for(let i=-3;i<=3;i++)box(.09,.012,.022,d,.43,0,i*.055,g)}
- else{softSlab(.74,.058,.72,c,g);if(kind==="shirt"){for(const s of[-1,1])mark(.17,.09,s*.085,-.27,s*.6);for(const z of[-.14,0,.14,.27])mark(.028,.028,0,z,0,"#ffffff");mark(.008,.5,0,.07)}
-  else{const n=mesh(new T.TorusGeometry(.11,.025,6,16,Math.PI),d,0,top,-.34,g);n.rotation.x=1.5708;for(const z of[.02,.14])mark(.68,.05,0,z);for(const s of[-1,1])mark(.09,.3,s*.27,-.12,s*.25);mark(.68,.07,0,.32)}}
- return g}
+const PROTO={};
+/* a thin layer of cloth with rounded edges. pts are [x, z] seen from above, y is its underside */
+function ply(g,pts,col,y,t=.012){const sh=new T.Shape(),n=pts.length,mid=i=>[(pts[i%n][0]+pts[(i+1)%n][0])/2,-(pts[i%n][1]+pts[(i+1)%n][1])/2];
+ /* corners are eased, so nothing looks cut from card */
+ sh.moveTo(...mid(n-1));for(let i=0;i<n;i++){const[x,z]=pts[i],[px,pz]=pts[(i+n-1)%n],[qx,qz]=pts[(i+1)%n],near=(ax,az)=>{const k=Math.min(.4,.05/(Math.hypot(ax-x,az-z)||1));return[x+(ax-x)*k,-(z+(az-z)*k)]};
+  sh.lineTo(...near(px,pz));sh.quadraticCurveTo(x,-z,...near(qx,qz))}
+ const b=Math.min(.009,t*.6),geo=new T.ExtrudeGeometry(sh,{depth:t,bevelThickness:b,bevelSize:b*1.4,bevelOffset:-b*1.4,bevelSegments:3,curveSegments:5});geo.rotateX(-Math.PI/2);geo.translate(0,y+b,0);
+ return fabric(mesh(geo,col,0,0,0,g))}
+function foldedPiece(kind,par){if(!PROTO[kind]){const g=group(0,0,0,null||scene),[c,d]=COL[kind],
+  rect=(x,z,w,l,a=0)=>[[-w,-l],[w,-l],[w,l],[-w,l]].map(([u,v])=>[x+(u*Math.cos(a)-v*Math.sin(a))/2,z+(u*Math.sin(a)+v*Math.cos(a))/2]),
+  band=(x,z,w,l,y,a=0,col=d)=>ply(g,rect(x,z,w,l,a),col,y,.004),
+  ribs=(x,z,w,l,y,k)=>{for(let i=0;i<k;i++)band(x-w/2+(i+.5)*w/k,z,w/k*.55,l,y)};
+ if(kind==="shirt"||kind==="sweater"){
+  /* back of the garment, then both sides folded over it */
+  ply(g,rect(0,.005,.66,.74),c,-.029,.012);ply(g,rect(0,0,.6,.7),c,-.008,.012);
+  for(const s of[-1,1]){ply(g,[[s*.3,-.35],[s*.13,-.35],[s*.17,.2],[s*.3,.24]],c,.012,.005);
+   const a=s*(kind==="shirt"?.28:.5);ply(g,rect(s*.17,-.07,.14,.44,a),c,.018+(s>0?.004:0),.004);
+   band(s*(.17-.21*Math.sin(Math.abs(a))),-.07+.2*Math.cos(a),.14,.055,.028+(s>0?.004:0),a)}
+  if(kind==="shirt"){band(0,.04,.05,.58,.022);for(const z of[-.14,0,.14,.27])ball(.017,"#ffffff",0,.034,z,g);
+   ply(g,rect(0,-.33,.2,.07),d,.024,.006);for(const s of[-1,1])ply(g,[[0,-.31],[s*.15,-.37],[s*.13,-.22]],c,.034,.006)}
+  else{const n=mesh(new T.TorusGeometry(.105,.022,8,20,Math.PI),d,0,.03,-.33,g);n.rotation.x=Math.PI/2;fabric(n);ribs(0,.32,.6,.08,.016,13)}}
+ else if(kind==="pants"){ply(g,[[-.42,-.27],[.42,-.22],[.42,.2],[-.42,.27]],c,-.029,.014);ply(g,[[-.42,-.25],[.14,-.22],[.14,.23],[-.42,.25]],c,-.004,.016);
+  band(-.37,0,.09,.52,.022);for(const z of[-.16,0,.16])band(-.37,z,.11,.03,.028,0,c);ball(.02,"#ffffff",-.37,.037,.08,g);
+  band(-.21,-.16,.17,.012,.022,.75);band(-.11,.02,.012,.44,.022);band(.29,-.01,.27,.012,-.001);band(.38,-.01,.045,.42,-.001)}
+ else if(kind==="scarf"){ply(g,rect(0,.03,.74,.3),c,-.029,.012);ply(g,rect(.02,-.03,.72,.3,.04),c,-.007,.012);ply(g,rect(-.04,.02,.62,.27,-.05),c,.015,.012);
+  for(const x of[-.25,-.18,.12,.19])band(x,.02-(x+.04)*.05,.03,.27,.038,-.05);for(let i=-4;i<=4;i++)band(.43,.03+i*.031,.11,.012,-.02,i*.03)}
+ else if(kind==="sock"){for(const[x,z,a,y]of[[-.1,.02,-.2,-.029],[.12,-.02,.14,-.004]]){
+   const at=pts=>pts.map(([u,v])=>[x+u*Math.cos(a)-v*Math.sin(a),z+u*Math.sin(a)+v*Math.cos(a)]);
+   ply(g,at([[-.11,-.36],[.09,-.36],[.09,.08],[.27,.22],[.25,.34],[.14,.37],[-.05,.27],[-.11,.15]]),c,y,.014);
+   ply(g,at([[-.11,-.36],[.09,-.36],[.09,-.25],[-.11,-.25]]),d,y+.022,.005);ply(g,at([[.19,.17],[.27,.22],[.25,.34],[.14,.37]]),d,y+.022,.004);ply(g,at([[-.11,.08],[-.02,.17],[-.11,.19]]),d,y+.022,.004)}}
+ else{ply(g,[[-.29,.13],[-.27,-.1],[-.15,-.25],[0,-.29],[.15,-.25],[.27,-.1],[.29,.13]],c,-.029,.022);ply(g,rect(0,.19,.62,.15),c,-.022,.022);ribs(0,.19,.6,.15,.01,12);
+  for(const x of[-.13,0,.13])band(x,-.06,.012,.3,.002,-x*1.6);const p=ball(.085,"#ffffff",0,.01,-.33,g);p.scale.y=.45}
+ merge(g);scene.remove(g);PROTO[kind]=g}
+ const q=PROTO[kind].clone();par.add(q);return q}
 /* one of each kind, show() picks which is visible. Socks and hats keep their shapes, laid flat */
-function wardrobe(par,size){const root=group(0,0,0,par),all=KINDS.map(k=>{const soft=k!=="sock"&&k!=="hat",g=soft?foldedPiece(k,root):group(0,0,0,root);if(!soft){const f=garment(k,g);f.rotation.x=-1.5708;f.scale.set(.62,.62,.45);f.position.y=.01}g.scale.setScalar(size);return g});
+function wardrobe(par,size){const root=group(0,0,0,par),all=KINDS.map(k=>{const g=foldedPiece(k,root);g.scale.setScalar(size);return g});
  return{root,show(i){all.forEach((g,n)=>g.visible=n===i%6);dye(all[i%6],i%6,Math.floor(i/6)%5)}}}
 /* one mixed stack: pants at the bottom, tops above, socks and hats resting on top */
 const RANK=[1,0,1,3,3,2];
