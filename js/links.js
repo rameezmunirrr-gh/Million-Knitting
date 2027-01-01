@@ -5,15 +5,16 @@ function link(on,flow){const g=group();g.visible=false;g.userData.moving=[];link
 /* a striped skin, so that a thread or cloth strip is seen to run while material is going along it */
 function skin(mesh,c,len,per,dir){const p=mesh.geometry.parameters,cloth=p.depth!==undefined,n=len===1?800:Math.max(12,Math.ceil(len*(cloth?8:36)));
  let t=null;
- if(cloth){t=KNIT.clone();t.needsUpdate=true;t.repeat.set(2,Math.max(1,Math.round(len*6)));mesh.material=new T.MeshLambertMaterial({map:t,color:c,emissive:"#3a0c20",side:T.DoubleSide})}
+ if(cloth){t=KNIT.clone();t.needsUpdate=true;t.repeat.set(2,Math.max(1,Math.round(len*6)));mesh.material=new T.MeshLambertMaterial({map:t,vertexColors:true,emissive:"#1e1e1e",side:T.DoubleSide})}
  else mesh.material=new T.MeshLambertMaterial({vertexColors:true,emissive:"#3a0c20"});
  /* cut into many short pieces along its length, so that it can bend, and twist like rope */
  mesh.geometry=cloth?new T.BoxGeometry(p.width,.007,p.depth,8,1,n):new T.CylinderGeometry(thin(p.radiusTop),thin(p.radiusBottom),p.height,12,n);
- const a=mesh.geometry.attributes,turns=cloth?null:Float32Array.from({length:a.position.count},(_,i)=>1.5*Math.atan2(a.position.getZ(i),a.position.getX(i)));
+ const a=mesh.geometry.attributes;if(cloth)mesh.geometry.setAttribute("color",new T.BufferAttribute(new Float32Array(a.position.count*3),3));
+ const turns=cloth?null:Float32Array.from({length:a.position.count},(_,i)=>1.5*Math.atan2(a.position.getZ(i),a.position.getX(i)));
  if(!cloth)mesh.geometry.setAttribute("color",new T.BufferAttribute(new Float32Array(a.position.count*3),3));
  mesh.frustumCulled=false;
- /* cloth hangs under its own weight between its two ends, and its edges curl down */
- if(cloth){const q=a.position,sag=Math.min(.16,p.depth*.035);for(let i=0;i<q.count;i++){const u=q.getZ(i)/p.depth+.5,e=q.getX(i)/p.width*2;q.setY(i,q.getY(i)-sag*4*u*(1-u)-.028*e**4*Math.min(1,4*Math.sin(Math.PI*u)))}mesh.geometry.computeVertexNormals()}
+ /* cloth edges curl down. Its weight and movement are worked out in drape() */
+ if(cloth){const q=a.position;for(let i=0;i<q.count;i++){const u=q.getZ(i)/p.depth+.5,e=q.getX(i)/p.width*2;q.setY(i,q.getY(i)-.028*e**4*Math.min(1,4*Math.sin(Math.PI*u)))}mesh.geometry.computeVertexNormals()}
  return{t,per,dir,mesh,cloth,turns,flat:a.position.array.slice(),still:true,up:new Float32Array(NODES),vup:new Float32Array(NODES),side:new Float32Array(NODES),vside:new Float32Array(NODES),sag:-1,owed:0,run:0}}
 const thin=r=>Math.max(.022,r*.52),NODES=32,GROOVE=new T.Color("#a82a5c"),CREST=new T.Color("#f26b9f");
 /* a thread is a string held at both ends. Each point is pulled by its two neighbours (tension), loses speed (damping)
@@ -37,17 +38,53 @@ function twang(m,dt,amp,ran){const g=m.mesh.geometry,p=g.parameters,len=p.height
   a.array[j]=m.flat[j]*f2+UP.x*up+SIDE_.x*side;a.array[j+1]=m.flat[j+1]+UP.y*up+SIDE_.y*side;a.array[j+2]=m.flat[j+2]*f2+UP.z*up+SIDE_.z*side;
   col[j]=GROOVE.r+(CREST.r-GROOVE.r)*shade;col[j+1]=GROOVE.g+(CREST.g-GROOVE.g)*shade;col[j+2]=GROOVE.b+(CREST.b-GROOVE.b)*shade}
  a.needsUpdate=true;g.attributes.color.needsUpdate=true}
-/* a wave running along the line towards where the material is going. Both ends stay where they are tied */
+/* A strip of cloth running fast between rollers. It is held at both ends and hangs in a shallow curve under its own
+   weight (longer spans hang lower, upright ones not at all). The rollers knock it as it passes over them; each knock
+   is carried along with the cloth while it spreads and dies away, so it jumps and shivers but does not wave or twist.
+   u is how far each point is from its hanging shape, v how fast it is moving */
 const UP=new T.Vector3(),SIDE_=new T.Vector3(),ALONG=new T.Vector3(),TURN=new T.Quaternion();
-function ripple(m,ph,amp){if(!amp&&m.still)return;m.still=!amp;
- const g=m.mesh.geometry,a=g.attributes.position,p=g.parameters,axis=m.cloth?2:1,whole=m.cloth?p.depth:p.height,len=whole*m.mesh.scale.getComponent(axis),go=m.cloth?m.dir:-m.dir;
- ALONG.set(0,m.cloth?0:1,m.cloth?1:0);UP.set(0,1,0).applyQuaternion(TURN.copy(m.mesh.quaternion).invert());UP.addScaledVector(ALONG,-UP.dot(ALONG));
- if(UP.lengthSq()<.05)UP.set(1,0,0);UP.normalize();SIDE_.crossVectors(ALONG,UP);
- const size=amp*(m.cloth?.09:.07)*Math.min(1,len/2.5);
- for(let i=0;i<a.count;i++){const j=i*3,u=m.flat[j+axis]/whole+.5,d=u*len,pin=size*Math.min(1,Math.sin(Math.PI*u)*2),
-   up=pin*Math.sin(d*4.5*go-ph*3),side=pin*.3*Math.sin(d*9.5*go-ph*6.5),flap=m.cloth?pin*.8*(m.flat[j]/p.width*2)*Math.sin(d*7*go-ph*4.3):0;
-  a.array[j]=m.flat[j]+UP.x*up+SIDE_.x*side;a.array[j+1]=m.flat[j+1]+UP.y*up+SIDE_.y*side+flap;a.array[j+2]=m.flat[j+2]+UP.z*up+SIDE_.z*side}
- a.needsUpdate=true;if(m.cloth)g.computeVertexNormals()}
+const POINTS=28,KNOCKED=new Float32Array(POINTS),MOVING_=new Float32Array(POINTS),
+ WAVE=15,          /* how fast a knock spreads through the tight cloth, metres a second */
+ DAMP=3.5,         /* how quickly it dies away */
+ RUN=2.4;          /* how far the cloth travels for each unit of flow */
+/* one short step: the knocks move downstream with the cloth, then the tension pulls each point towards its neighbours */
+function clothStep(m,h,len,amp){const{u,v}=m,N=POINTS,dx=len/(N-1),shift=amp*RUN*1.2*h/dx;
+ if(shift>0){KNOCKED.set(u);MOVING_.set(v);for(let i=1;i<N-1;i++){const q=m.dir>0?Math.max(0,i-shift):Math.min(N-1,i+shift),n=Math.min(N-2,q|0),f=q-n;
+   u[i]=KNOCKED[n]+(KNOCKED[n+1]-KNOCKED[n])*f;v[i]=MOVING_[n]+(MOVING_[n+1]-MOVING_[n])*f}}
+ const pull=Math.min(.45/(h*h),WAVE*WAVE/(dx*dx));
+ for(let i=1;i<N-1;i++)v[i]+=(pull*(u[i-1]+u[i+1]-2*u[i])-DAMP*v[i])*h;
+ for(let i=1;i<N-1;i++)u[i]+=v[i]*h;
+ if(amp<=0)return;const size=amp*Math.min(1,len/2.5);
+ /* the roller it has just left: small, frequent knocks */
+ if(Math.random()<h*14){const at=m.dir>0?2+Math.random()*3|0:N-3-(Math.random()*3|0),hit=(Math.random()-.5)*1.5*size;v[at]+=hit;v[at-1]+=hit*.5;v[at+1]+=hit*.5}
+ /* now and then a lump jolts the whole span, mostly upwards, and it drops back */
+ if(Math.random()<h*2.2){const hit=(Math.random()*.8-.25)*size;for(let i=1;i<N-1;i++)v[i]+=hit*Math.sin(Math.PI*i/(N-1))}}
+/* your dyes, in bands that ride along with the cloth */
+const BAND=.8,SHADE=new T.Color();
+function dyeBands(m,len,ph){const have=owned(S.o),key=have.join(),travel=ph*RUN*m.dir;if(m.key===key&&m.at===travel)return;m.key=key;m.at=travel;
+ const g=m.mesh.geometry,col=g.attributes.color,depth=g.parameters.depth;
+ for(let i=0;i<col.count;i++){const s=(m.flat[i*3+2]/depth+.5)*len+m.start-travel,k=Math.floor(s/BAND),c=have[((k%have.length)+have.length)%have.length];
+  SHADE.set(DYES[c][0]);col.setXYZ(i,SHADE.r,SHADE.g,SHADE.b)}
+ col.needsUpdate=true}
+function drape(m,ph,amp,dt){const g=m.mesh.geometry,a=g.attributes.position,p=g.parameters,len=p.depth*m.mesh.scale.z,N=POINTS;
+ if(!m.u){m.u=new Float32Array(N);m.v=new Float32Array(N);m.owed=0;m.sag=null}
+ dyeBands(m,len,ph);
+ /* the weave runs at the same speed as the bands */
+ m.t.offset.y=(m.dir*ph*RUN*m.t.repeat.y/len)%1;
+ for(m.owed=Math.min(.05,m.owed+dt);m.owed>=1/120;m.owed-=1/120)clothStep(m,1/120,len,amp);
+ let energy=0;for(let i=0;i<N;i++)energy=Math.max(energy,Math.abs(m.u[i]),Math.abs(m.v[i])*.1);
+ /* which way is down for this strip: none of its weight bends a strip that runs straight up */
+ UP.set(0,1,0).applyQuaternion(TURN.copy(m.mesh.quaternion).invert());UP.z=0;const level=UP.length();
+ if(level>.05)UP.divideScalar(level);else UP.set(0,1,0);
+ /* it draws tighter, and so straighter, while it is being pulled along */
+ const want=Math.min(.38,.011*len*len)*level*(amp>0?1:1.25),sag=m.sag===null?want:m.sag+(want-m.sag)*Math.min(1,dt*5);
+ if(amp<=0&&energy<.002&&m.sag!==null&&Math.abs(sag-m.sag)<.0005)return;m.sag=sag;
+ for(let i=0;i<a.count;i++){const j=i*3,s=Math.max(0,Math.min(1,m.flat[j+2]/p.depth+.5)),q=s*(N-1),n=Math.min(N-2,q|0),f=q-n,
+   shake=m.u[n]+(m.u[n+1]-m.u[n])*f,e=m.flat[j]/p.width*2,
+   /* the loose edges shiver a little more than the middle */
+   d=shake*(1+.18*e*e)-sag*4*s*(1-s);
+  a.array[j]=m.flat[j]+UP.x*d;a.array[j+1]=m.flat[j+1]+UP.y*d;a.array[j+2]=m.flat[j+2]}
+ a.needsUpdate=true;g.computeVertexNormals()}
 /* what is flowing just now. Each stays on for a moment, so short gaps between batches do not make it stutter */
 const runFor={pull:0,knit:0,cloth:0,sew:0,zip:0},phase={pull:0,knit:0,cloth:0,sew:0,zip:0},SPEED={pull:2.6,knit:1.8,cloth:1.2,sew:.9,zip:4};
 function flows(){if(!playing||S.done)return{};const k=job&&job.kind,knit=k==="knit"||!!(P.auto&&S.bin>=.001&&outRoom()>=.001),sew=k==="sew"||!!(P.tailor&&S.cloth>=.001&&sewnRoom()>=.001);
@@ -55,7 +92,7 @@ function flows(){if(!playing||S.done)return{};const k=job&&job.kind,knit=k==="kn
 let flowAt=0;
 function flowTick(t){const dt=Math.min(.1,Math.max(0,t-flowAt)),now=flows();flowAt=t;
  for(const k in runFor){runFor[k]=now[k]?.35:Math.max(0,runFor[k]-dt);if(runFor[k]>0)phase[k]+=dt*SPEED[k]}
- for(const l of links)for(const m of l.g.userData.moving){if(m.t)m.t.offset.y=(m.dir*phase[l.flow]*m.per)%1;if(!l.g.visible)continue;if(m.cloth)ripple(m,phase[l.flow],runFor[l.flow]/.35);else twang(m,dt,runFor[l.flow]/.35,phase[l.flow])}
+ for(const l of links)for(const m of l.g.userData.moving){if(!l.g.visible)continue;if(m.cloth)drape(m,phase[l.flow],runFor[l.flow]/.35,dt);else twang(m,dt,runFor[l.flow]/.35,phase[l.flow])}
  const u=strand.userData.run||(strand.userData.run=skin(strand,"#c4356f",1,3,-1));twang(u,dt,runFor.pull/.35,phase.pull);
  /* the yarn in your hands is the same rope */
  const h=pulled.userData.run||(pulled.userData.run=skin(pulled,"#c4356f",1,4,-1));if(pulled.visible)twang(h,dt,runFor.pull/.35,phase.pull);
@@ -63,8 +100,8 @@ function flowTick(t){const dt=Math.min(.1,Math.max(0,t-flowAt)),now=flows();flow
  lumps.forEach((b,i)=>b.position.z=-21+((phase.pull*(S.o.belt3?5.4:S.o.belt2?3.1:1.5)+i*1.3)%12));bolts.forEach((b,i)=>b.position.z=-4+((phase.cloth*(S.o.cbelt2?5:1.8)+i*1.43)%8.6))}
 /* a taut thread through the points, and a flat strip of cloth through them */
 const yarnLine=(g,pts,r=.03,c=PINK,dir=-1)=>{for(let i=1;i<pts.length;i++){const m=strut(g,pts[i-1],pts[i],r,c);g.userData.moving.push(skin(m,c,V(pts[i-1]).distanceTo(V(pts[i])),4,dir))}};
-function clothLine(g,pts,w=.34){for(let i=1;i<pts.length;i++){const a=V(pts[i-1]),b=V(pts[i]),d=b.clone().sub(a),m=box(w,.025,d.length(),ROSE,0,0,0,g);
- m.position.copy(a).addScaledVector(d,.5);m.lookAt(b);g.userData.moving.push(skin(m,ROSE,d.length(),2.5,1))}
+function clothLine(g,pts,w=.34){let run=0;for(let i=1;i<pts.length;i++){const a=V(pts[i-1]),b=V(pts[i]),d=b.clone().sub(a),m=box(w,.025,d.length(),ROSE,0,0,0,g);
+ m.position.copy(a).addScaledVector(d,.5);m.lookAt(b);const k=skin(m,ROSE,d.length(),2.5,1);k.start=run;run+=d.length();g.userData.moving.push(k)}
  for(const p of pts.slice(1,-1)){const q=cyl(.07,.07,w+.1,SILVER,p[0],p[1],p[2],g),n=V(pts[pts.length-1]).sub(V(pts[0]));q.quaternion.setFromUnitVectors(V([0,1,0]),V([-n.z,0,n.x]).normalize())}}
 /* a post from the ground (or a table top) up to a guide eye */
 const post=(g,[x,y,z],foot=0)=>{strut(g,[x,foot,z],[x,y,z],.035,DARK);ring(g,.07,.018,SILVER,x,y,z,"y")};

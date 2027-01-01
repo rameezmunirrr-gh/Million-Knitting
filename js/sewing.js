@@ -12,6 +12,8 @@ const cone_=(g,c,x,y,z)=>{const q=mc(g,.03,.22,M(c),x,y+.11,z,"y",.09,12);mc(g,.
 const dyedParts=[],tint=(m,n)=>{dyedParts.push([m,n]);return m};
 /* the cloth stacked on the loom table wears your dyes, like the cloth on the carriers */
 folded.forEach((m,i)=>tint(m,i));
+/* and so do the pieces on the conveyor, on the packing table and in your arms */
+for(const list of[bolts,packing.children.filter(m=>m.userData.cloth),hCloth.children])list.forEach((m,i)=>tint(m,i));
 function recolour(){const have=owned(S.o);for(const[m,n]of dyedParts){const c=DYES[have[n%have.length]][Math.floor(n/have.length)%2];m.material=m.userData.cloth?weave_(c):M(c)}
  /* the shop's pictures of these are taken again */
  if(typeof shots==="object")for(const id of["sew2","sew3","sew4","sew5","ctray","csack","ccart"])delete shots[id]}
