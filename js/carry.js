@@ -71,7 +71,7 @@ function fillCarriers(){const[f,level]=loading(),packing=!!job&&job.kind==="take
   if(id==="basket"||id==="barrow"){const k=Math.min(1,lv*items.length-i);m.visible=k>0;m.scale.setScalar(.35+.65*Math.max(0,k))}
   else m.visible=i<filled(lv,items.length)});
  for(const id in LOADS){const lv=id===f?level:0;
-  if(id==="reel"){const r=.16+.84*lv;for(const m of LOADS.reel.children)if(m.isMesh){m.visible=lv>0;m.scale.set(1,r,r)}}
+  if(id==="reel"){for(const m of LOADS.reel.children)if(m.isMesh){m.visible=lv>0;m.geometry.setDrawRange(0,Math.ceil(m.geometry.index.count/3*lv)*3)}}
   else fill(id,LOADS[id],lv)}
  for(const id in armLoads)fill(id,armLoads[id],id===f?level:0);
  const codes=n=>Array.from({length:filled(level,n)},(_,i)=>packing?dyed(firstReady()+i):carried(i));

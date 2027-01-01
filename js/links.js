@@ -74,25 +74,30 @@ const up=id=>()=>stands(id);
 const DRUM={y:1.4,z:-11,r:.57},BACK=DRUM.z-DRUM.r,EYE=3.25;
 /* the yarn wound on the drum: tightly laid turns of twisted rope from flange to flange, with a few looser
    passes crossing over them so the turning is easy to see. All of it is one mesh, to stay light on phones */
-function wound(){const pos=[],col=[],idx=[],c=new T.Color(),TAU=Math.PI*2;
+function winding(lay_,detail=96,sides=10){const pos=[],col=[],idx=[],c=new T.Color(),TAU=Math.PI*2;
  /* one rope wrapped round the drum: from x0 to x1 in `turns` turns at radius R, `thick` across its own radius */
  const rope=(x0,x1,turns,R,thick,start,tints,sway=0)=>{const path=new T.Curve();
   path.getPoint=(u,out=new T.Vector3())=>{const a=start+u*turns*TAU,r=R+.004*Math.sin(a*2.3);
    return out.set(x0+(x1-x0)*u+sway*Math.sin(a*1.7),Math.cos(a)*r,Math.sin(a)*r)};
-  const n=Math.ceil(Math.abs(turns)*96),sides=10,g=new T.TubeGeometry(path,n,thick,sides),p=g.attributes.position,len=Math.abs(turns)*TAU*R,base=pos.length/3,q=new T.Vector3(),o=new T.Vector3();
+  const n=Math.ceil(Math.abs(turns)*detail),g=new T.TubeGeometry(path,n,thick,sides),p=g.attributes.position,len=Math.abs(turns)*TAU*R,base=pos.length/3,q=new T.Vector3(),o=new T.Vector3();
   for(let i=0;i<=n;i++){path.getPointAt(i/n,o);const tint=tints[Math.floor(i/n*Math.abs(turns))%tints.length];
    for(let j=0;j<=sides;j++){const k=i*(sides+1)+j,lay=Math.abs(Math.cos(j/sides*TAU*1.5-i/n*len*26));
     q.fromBufferAttribute(p,k).sub(o).multiplyScalar(.7+.3*lay).add(o);pos.push(q.x,q.y,q.z);
     c.set("#6e1239").lerp(new T.Color(tint),lay);col.push(c.r,c.g,c.b)}}
   for(const v of g.index.array)idx.push(base+v);g.dispose()};
- rope(-.775,.775,28,.565,.031,0,["#e8739f","#d9588a","#f26b9f","#c4356f","#ee82ac"]);
+ lay_(rope,["#e8739f","#d9588a","#f26b9f","#c4356f","#ee82ac"]);
+ const g=new T.BufferGeometry();g.setAttribute("position",new T.Float32BufferAttribute(pos,3));g.setAttribute("color",new T.Float32BufferAttribute(col,3));g.setIndex(idx);g.computeVertexNormals();
+ return new T.Mesh(g,new T.MeshLambertMaterial({vertexColors:true,emissive:"#2c0818"}))}
+puller.add(winding((rope,tints)=>{rope(-.775,.775,28,.565,.031,0,tints);
  /* a full turn laid at each end, so the core never shows beside the flanges */
  for(const x of[-.775,.775])rope(x,x,1,.562,.033,x,["#d9588a"]);
  rope(-.74,.74,4.5,.597,.017,1,["#f58db5"],.03);
- rope(.74,-.74,3.5,.601,.017,3.5,["#c4356f"],.04);
- const g=new T.BufferGeometry();g.setAttribute("position",new T.Float32BufferAttribute(pos,3));g.setAttribute("color",new T.Float32BufferAttribute(col,3));g.setIndex(idx);g.computeVertexNormals();
- puller.add(new T.Mesh(g,new T.MeshLambertMaterial({vertexColors:true,emissive:"#2c0818"})))}
-wound();
+ rope(.74,-.74,3.5,.601,.017,3.5,["#c4356f"],.04)}));
+/* the reel cart's drum is wound the same way. The rope is listed in the order it goes on, layer over layer from
+   side to side, so that drawing only the first part of it shows a part-filled drum */
+{const drum=LOADS.reel;for(const m of drum.children.filter(m=>m.isMesh))drum.remove(m);
+ drum.add(winding((rope,tints)=>{[.17,.26,.35,.44].forEach((R,i)=>{const s=i%2?-1:1;rope(-.41*s,.41*s,13.5,R,.031,i*2,tints.slice(i).concat(tints.slice(0,i)))});
+  rope(-.39,.39,2.5,.474,.017,1,["#f58db5"],.025);rope(.39,-.39,2,.478,.017,3.5,["#c4356f"],.03)},64,8))}
 for(const x of[-.84,.84])spokes(puller,.64,DARK,x,0,0);
 {const g=group();for(const x of[-1.08,1.08])strut(g,[x,0,BACK],[x,EYE,BACK],.045,DARK);strut(g,[-1.08,EYE,BACK],[1.08,EYE,BACK],.035,DARK);for(const x of[-.6,.35,.6])ring(g,.07,.018,SILVER,x,EYE,BACK,"x")}
 /* where a thread from [u,v] just touches the upper side of a wheel of radius r centred at [cu,cv] */
