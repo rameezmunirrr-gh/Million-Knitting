@@ -16,7 +16,7 @@ function reveal(id,item){const objs=id==="loom"?[loom]:extras.filter(e=>e.userDa
   /* the way from the counter to the spot. She stops short of the station, so she never runs through it */
   dist=Math.hypot(c.x,c.z)||1,side=Math.abs(c.x)>Math.abs(c.z),ux=side?Math.sign(c.x):0,uz=side?0:Math.sign(c.z)||1,run=Math.max(SH+2.8,Math.min(8.5,dist-3.5)),
   /* sewing machines and carriers beside a table are filmed closer and from higher */
-  near=/^(sew\d|ctray|csack|ccart|tray|sack|cart)$/.test(id),far=near?Math.max(2.4,Math.max(size.x,size.z,size.y)*.8+1.1):Math.max(4.5,Math.min(11,Math.max(size.x,size.z)*.9+3));
+  near=/^(sew\d|tailor|ctray|csack|ccart|tray|sack|cart)$/.test(id),far=near?Math.max(2.4,Math.max(size.x,size.z,size.y)*.8+1.1):Math.max(4.5,Math.min(11,Math.max(size.x,size.z)*.9+3));
  rv={t:0,id,item,objs,base:objs.map(o=>o.position.y),c,ux,uz,run,hero,hit:false,
   eye:new T.Vector3(c.x>0?c.x-far:c.x+far,near?Math.max(2.3,c.y+1.3):2,c.z+(near?far*.3:2.5))};
  /* station signs would sit on top of the banner */

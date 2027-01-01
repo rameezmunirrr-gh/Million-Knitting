@@ -3,7 +3,7 @@
 const own=id=>()=>!S.done&&stands(id),got=i=>()=>S.found>i;
 const SOLIDS=[...WALLS,...TOWNTREES.map(([x,z])=>[x,z,0,0,.32]),...[-22,-8,7,16].flatMap(z=>[[-18,z,0,0,.1],[18,z,0,0,.1]]),...HOMES.map(([x,z])=>[x,z,0,0,2.9]),
  [0,-11,1.1,.55],[11,0,1.2,.7],[15,0,1.02,1.03,0,own("loom")],[-11,0,.55,1.3],[1.65,10.9,.5,.75],[-16.4,0,3.4,0,.4],[22.4,-15,.4,1.3],[0,0,1.1,1.1],[1.9,-11,.75,.03,0,()=>!S.done&&stands("reel")&&carrier()!=="reel"],
- [15,0,.62,.56,0,own("crank")],[0,11,1,.55],[-2.3,11.08,0,0,.72,own("tailor")],[-3.22,11.96,0,0,.3,own("tailor")],[10.55,2.4,.6,.15,0,()=>!S.done&&[1,2,3,4].some(i=>S.o["dye"+i])],
+ [15,0,.62,.56,0,own("crank")],[0,11,1,.55],[0,15.49,.76,.32,0,own("sew1")],[0,16.2,0,0,.2,own("sew1")],[-.07,11.75,0,0,.3,own("tailor")],[10.55,2.4,.6,.15,0,()=>!S.done&&[1,2,3,4].some(i=>S.o["dye"+i])],
  ...[["needles",12.6,-2.6,.25,.25],["basket",3.8,-12,0,0,.6],["barrow",3.95,-12,1.15,.43],["tray",...GOODS_SPOT,.5,.35],["sack",...GOODS_SPOT,0,0,.5],["reel",3.6,-11,.95,.8],["cart",...GOODS_SPOT,.8,1.1],["sew2",0,15.5,.7,.43],["sew3",0,15.5,.7,.55],["sew4",0,15.5,1.45,.55],["sew5",0,15.5,1.85,.65],["sew6",0,15.5,1.15,1.2],["ctray",...CLOTH_SPOT,.36,.28],["csack",...CLOTH_SPOT,.55,.75],["ccart",...CLOTH_SPOT,.92,1.2],["auto",15,-3.2,.3,.3],
   ["motor",15,0,.75,1.2],["loader",4.7,-15.9,.6,.6],["wheel",-5,-11,1.9,.6],["drum",15,.2,1.2,1.62],["mega",15,0,.8,1.89],["twin",15,4,.8,2.2]].map(([id,x,z,hx,hz,r=0])=>[x,z,hx,hz,r,own(id)]),[15,0,0,0,.85,own("circ")],[15.18,0,.95,1.07,0,own("pedal")],
  [-4,-20,0,0,.3,got(0)],[7,-19,0,0,.55,got(1)],[-15,-15,1.1,.15,0,got(2)],[22,9,0,0,.1,got(3)],[-16.8,12,1.2,.45,0,got(4)],[14,20,1,.45,0,got(5)],
@@ -13,6 +13,8 @@ const SOLIDS=[...WALLS,...TOWNTREES.map(([x,z])=>[x,z,0,0,.32]),...[-22,-8,7,16]
 for(let i=-5;i<=5;i++)SOLIDS.push([10.5+i*.75,-10.5+i*.75,0,0,.5,own("belt")]);
 const inRoom=i=>i===1?Math.abs(me.x)<SH&&Math.abs(me.z)<SH:Math.abs(me.x-ROOMS[i][0])<3.9&&Math.abs(me.z-ROOMS[i][1])<3.4;
 const atRobe=()=>Math.hypot(me.x-22,me.z+15)<2.4;
+/* the tailor's box goes where he does */
+const tailorBox=SOLIDS.find(q=>q[0]===-.07&&q[1]===11.75);tailorBox.tailor=true;
 /* a carrier travelling with you must not block you; the motor's box moves with it */
 for(const q of SOLIDS){if(q[0]===15&&q[1]===-3.2)q.auto=true;for(const[id,x,z]of[["reel",3.6,-11],["barrow",3.95,-12],["basket",3.8,-12],["cart",...GOODS_SPOT],["sack",...GOODS_SPOT],["tray",...GOODS_SPOT],["ctray",...CLOTH_SPOT],["csack",...CLOTH_SPOT],["ccart",...CLOTH_SPOT]])if(q[0]===x&&q[1]===z){const on=q[5];q[5]=()=>on()&&carrier()!==id}}
 /* stay inside the round town or on the road */
@@ -78,6 +80,8 @@ const BOOST=1.2,MACHINE_AT={1:[15,0],3:[0,15.5]};
 const beside=i=>nearest()===i||Math.hypot(me.x-MACHINE_AT[i][0],me.z-MACHINE_AT[i][1])<3.5;
 const boostable=i=>playing&&!S.done&&(i===1?P.auto&&S.bin>=.001&&outRoom()>=.001:P.tailor&&S.cloth>=.001&&sewnRoom()>=.001)&&beside(i);
 const boosted=i=>holding()&&boostable(i);
+/* against you sewing: slow on his own, as fast as you while you hold E beside him */
+const tailorPace=()=>boosted(3)?1:P.tp;
 let boostTick=0;
 function start(kind,dur,i){job={kind,dur,i,t:0};if(kind==="knit"||kind==="sew")job.t=job.from=Math.min(knitT,dur*.95);sfx("start")}
 /* letting go keeps the half-made piece for later. A quick tap picks up finished goods instead */
@@ -118,21 +122,21 @@ function step(dt){if(S.done||!playing)return;if(S.used>0||S.hn>0)S.time+=dt;
  /* machines that work without you */
  if(P.belt){const room=Math.max(0,P.bin-S.bin);const m=Math.min(P.belt*dt,room,unpulled());S.bin+=m;reeled+=m}
  if(P.auto){kp+=dt/P.tk*(boosted(1)?BOOST:1);const cycles=Math.floor(kp);if(cycles){kp-=cycles;const m=Math.min(cycles*P.K,S.bin,outRoom());S.bin-=m;S.out+=m;S.made+=cycles}}
- if(P.tailor){skp+=dt/P.st*(boosted(3)?BOOST:1);const c=Math.floor(skp);if(c){skp-=c;sew(Math.min(c*P.SK,S.cloth,sewnRoom()))}}
+ if(P.tailor){skp+=dt/P.st*tailorPace();const c=Math.floor(skp);if(c){skp-=c;sew(Math.min(c*P.SK,S.cloth,sewnRoom()))}}
  if(P.cbelt){const c=Math.min(P.cbelt*dt,S.out);S.out-=c;S.cloth+=c}
  truckStep(dt);
  if(P.zip&&!S.o.truck){const m=Math.min(P.zip*dt,S.sewn);if(m>0){S.sewn-=m;S.first+=m;sell(m);autoSold=true}}
  while(S.n<FREE.length&&S.used>=FREE[S.n][0]-1e-6){say(`Free upgrade: ${FREE[S.n][1].toLowerCase()}.`);S.n++;P=params(S.o,S.n);sfx("free");save()}
  while(S.found<FINDS.length&&S.used>=FINDS[S.found][1]){say(`A ${FINDS[S.found][0].toLowerCase()} came out of the yarn!`);S.found++;sfx("find")}
  if(TOTAL-S.used<.5){S.used=TOTAL;S.done=true;job=null;S.hand=null;S.hn=0;save();finish()}}
-function buy(id){const it=shopList(S.o).find(x=>x.id===id);if(!it||S.money<it.price-1e-6)return;S.money-=it.price;S.o[id]=(S.o[id]||0)+1;if(id.startsWith("dye")){const from=Math.ceil(S.first+S.sewn-1e-6);S.dm=S.dm.filter(m=>m[0]<from).concat([[from,owned(S.o)]]);recolour()}P=params(S.o,S.n);say(`${it.name}: ${it.eff.toLowerCase()}.`);sfx("buy");shopKey=null;save();hud();if(EQ.some(e=>e[0]===id))reveal(id,it)}
+function buy(id){const it=shopList(S.o).find(x=>x.id===id);if(!it||S.money<it.price-1e-6)return;S.money-=it.price;S.o[id]=(S.o[id]||0)+1;if(id.startsWith("dye")){const from=Math.ceil(S.first+S.sewn-1e-6);S.dm=S.dm.filter(m=>m[0]<from).concat([[from,owned(S.o)]]);recolour()}P=params(S.o,S.n);say(`${it.name}: ${it.eff.toLowerCase()}.`);sfx("buy");shopKey=null;save();hud();placeTailor();if(EQ.some(e=>e[0]===id))reveal(id,it)}
 function hud(){$("money").textContent="$"+fmt(S.money+1e-6);$("left").textContent=Math.ceil(TOTAL-S.used).toLocaleString("en-US");
  $("inv").textContent=(S.hand==="goods"?`Clothes in your shopping bags: ${fmt(S.hn)}`:S.hand?`In your hands: ${fmt(S.hn)} m of ${S.hand}`:"Your hands are empty");
  $("rate").textContent=`${[[S.bin,"yarn at the loom"],[S.out,"cloth at the loom"],[S.cloth,"m of cloth to sew"],[S.sewn,"clothes ready"]].filter(a=>a[0]>=.001).map(a=>fmt(a[0])+" "+a[1]).join(" · ")}`;
  $("found").textContent=`Free upgrades: ${S.n} of ${FREE.length}`+(S.n<FREE.length?`, next at ${fmt(FREE[S.n][0])} m`:"");
  const t=target(),i=nearest(),tap=touch?"Tap Use":"Click",useKey=touch?"Use":"E";
- const help=boostable(1)?1:boostable(3)?3:0,fast=help&&holding(),plus=`+${Math.round((BOOST-1)*100)}%`;
- $("goal").textContent=atRobe()?`Hold ${useKey} to change clothes`:inRoom(1)?(shopShut?`${touch?"Tap":"Click or press E"} to open the shop`:"Welcome to the shop"):S.done?"The town is free":job?{pull:"Pulling…",drop:"Unloading…",knit:`${S.o.loom?"Weaving":"Knitting"} cloth…`,sew:"Sewing…",take:job.i===3?"Packing into bags…":"Picking up…",change:"Changing…"}[job.kind]+(fast?` · machine ${plus}`:""):fast?`Speeding up ${help===1?"knitting":"sewing"}: ${plus}`:help&&!(i===help&&!S.hand&&(help===1?!P.cbelt&&S.out>=.001:!P.zip&&S.sewn>=.001))?`Hold ${useKey} to speed up ${help===1?"knitting":"sewing"}`:t<0?"The machines are doing everything":i===3&&canSew()?`Hold ${useKey} to sew`:i===1&&canKnit()?`Hold ${useKey} to knit`:i===1&&!S.hand&&!P.cbelt&&!P.auto&&outRoom()<.001?`Table full. Hold ${useKey} to pick up cloth`:i===3&&!S.hand&&!P.zip&&!P.tailor&&sewnRoom()<.001?`Table full. Hold ${useKey} to pack clothes into bags`:i===t?[`Hold ${useKey} to pull yarn`,S.hand?`Hold ${useKey} to unload yarn`:`Hold ${useKey} to pick up cloth`,"Waiting for the next customer",S.hand?`Hold ${useKey} to unload cloth`:`Hold ${useKey} to pack clothes into bags`][t]:t===2?"Walk up to the stall to sell your bags":`Go to ${ST[t].num}. ${ST[t].n}`;
+ const help=boostable(1)?1:boostable(3)?3:0,fast=help&&holding(),plus=help===3?"full speed":`+${Math.round((BOOST-1)*100)}%`;
+ $("goal").textContent=atRobe()?`Hold ${useKey} to change clothes`:inRoom(1)?(shopShut?`${touch?"Tap":"Click or press E"} to open the shop`:"Welcome to the shop"):S.done?"The town is free":job?{pull:"Pulling…",drop:"Unloading…",knit:`${S.o.loom?"Weaving":"Knitting"} cloth…`,sew:"Sewing…",take:job.i===3?"Packing into bags…":"Picking up…",change:"Changing…"}[job.kind]+(fast?` · ${help===3?"tailor at":"machine"} ${plus}`:""):fast?`Speeding up ${help===1?"knitting":"sewing"}: ${plus}`:help&&!(i===help&&!S.hand&&(help===1?!P.cbelt&&S.out>=.001:!P.zip&&S.sewn>=.001))?`Hold ${useKey} to speed up ${help===1?"knitting":"sewing"}`:t<0?"The machines are doing everything":i===3&&canSew()?`Hold ${useKey} to sew`:i===1&&canKnit()?`Hold ${useKey} to knit`:i===1&&!S.hand&&!P.cbelt&&!P.auto&&outRoom()<.001?`Table full. Hold ${useKey} to pick up cloth`:i===3&&!S.hand&&!P.zip&&!P.tailor&&sewnRoom()<.001?`Table full. Hold ${useKey} to pack clothes into bags`:i===t?[`Hold ${useKey} to pull yarn`,S.hand?`Hold ${useKey} to unload yarn`:`Hold ${useKey} to pick up cloth`,"Waiting for the next customer",S.hand?`Hold ${useKey} to unload cloth`:`Hold ${useKey} to pack clothes into bags`][t]:t===2?"Walk up to the stall to sell your bags":`Go to ${ST[t].num}. ${ST[t].n}`;
  $("cyc").style.width=job?Math.min(100,job.t/job.dur*100)+"%":"0";
  $("chapter").innerHTML=`Your money: <b>$${fmt(S.money+1e-6)}</b> · ${Object.values(S.o).reduce((a,b)=>a+b,0)} of ${EQ.length+AD.length*4} bought`;
  const key=JSON.stringify(S.o);if(key!==shopKey){shopKey=key;catalogue()}

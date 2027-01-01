@@ -2,10 +2,10 @@
    A new item in data.js must be added to TABS (otherwise it shows under All only). */
 const TABS=[["all","All"],["pull","Pull","basket barrow reel loader wheel belt belt2 belt3 deep pull claws lgears bin bmotor"],
  ["loom","Loom","needles loom crank circ pedal motor auto drum mega twin dye1 dye2 dye3 dye4 gears"],
- ["sew","Sewing","sew sew2 sew3 sew4 sew5 sew6 tailor ctray csack ccart cbelt cbelt2"],
+ ["sew","Sewing","sew sew1 sew2 sew3 sew4 sew5 sew6 tailor train ctray csack ccart cbelt cbelt2"],
  ["sell","Selling","tray sack cart zip truck wrap shed"],["me","Player","strap shoes unload"]];
 /* improvements: a related machine's picture, or an icon for the player's own */
-const PICS={deep:"basket",pull:"barrow",claws:"loader",lgears:"drum",bin:"belt",bmotor:"belt",gears:"needles",wrap:"tray",shed:"zip",strap:"🎒",shoes:"👟",unload:"📦"};
+const PICS={deep:"basket",pull:"barrow",claws:"loader",lgears:"drum",bin:"belt",bmotor:"belt",gears:"needles",train:"🧵",wrap:"tray",shed:"zip",strap:"🎒",shoes:"👟",unload:"📦"};
 /* shown together with the machine they are fitted to */
 const WITH={belt2:["belt"],belt3:["belt","belt2"],cbelt2:["cbelt"]},LONG=/^(belt|cbelt|zip)/;
 let tab="all",shooter;const shots={};

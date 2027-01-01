@@ -28,7 +28,9 @@ W A S D walk. Arrow keys, drag or mouse look (V) turn the head. E, Space or clic
 - Shirts, pants, sweaters and scarves are thin folded cloth, the same size everywhere, carried as one mixed stack with socks and hats on top.
 - Each finished piece keeps its colour from table to customer, however many are waiting.
 - Only the fastest owned knitting machine animates, with the auto-knit motor beside it (the helper woman is gone). Carts, wheelbarrow, basket and sack travel with you while loaded.
-- Four stations: pull, loom (cloth), sew, sell. Sewing is by hand, then a sewing machine ($30), then a hired tailor ($500). The cloth conveyor (and the express one) carries cloth to sewing; the zipline and truck only sell finished clothes. Older saves that owned the zipline or truck are given the conveyors.
+- Four stations: pull, loom (cloth), sew, sell. Sewing is by hand, then the machines in order: normal, treadle (`sew1`), electric, overlock and up.
+- The hired tailor ($19) has no machine of his own: he works at the best one owned (`SPOTS_` in `js/tailor.js` says where he sits or stands at each). On his own he sews at 40% of your pace, up to 85% with "Tailor training" (`TAILOR_PACE` in `js/data.js`); holding E beside him gives 100%. Older saves with the electric machine or better are given the treadle.
+- The cloth conveyor (and the express one) carries cloth to sewing; the zipline and truck only sell finished clothes. Older saves that owned the zipline or truck are given the conveyors.
 - Four dyes (pots beside the loom) colour new clothes; each adds 5% to prices.
 - The yarn conveyor was called the yarn belt (its id is still `belt`).
 - All 21 machines and equipment appear as objects once bought (goat, spider, ship, crane and factory stand-ins removed). Improvements are stats only.
@@ -94,7 +96,7 @@ W A S D walk. Arrow keys, drag or mouse look (V) turn the head. E, Space or clic
 | `townsfolk.js` | Walkers, cyclists and people on benches |
 | `mayor.js` | The mayor and his pigeon beside the selling table: faces, actions and what sets them off |
 | `sewing.js` | Upgraded sewing machines and cloth carriers (loads after `upgrades.js`) |
-| `tailor.js` | The hired tailor: treadle sewing machine, measuring tape and the dress he makes (loads after `sewing.js`) |
+| `tailor.js` | The treadle sewing machine, and the hired tailor who works at whichever machine is best (loads after `sewing.js`) |
 | `carry.js` | Pushing and holding carriers (loads after `sewing.js`) |
 | `links.js` | Threads, cloth strips, drive belt and zipline cable that join the works (loads after `rules.js`) |
 | `limits.js` | How many finished goods each table holds, and the counters over the tables |
