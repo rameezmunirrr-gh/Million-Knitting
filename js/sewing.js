@@ -10,6 +10,8 @@ const cone_=(g,c,x,y,z)=>{const q=mc(g,.03,.22,M(c),x,y+.11,z,"y",.09,12);mc(g,.
 /* thread and cloth that must only show dyes you own. n spreads the parts over those colours, in the lighter
    and darker shade by turns. These parts go on a machine's outer group, because merged parts share one material */
 const dyedParts=[],tint=(m,n)=>{dyedParts.push([m,n]);return m};
+/* the cloth stacked on the loom table wears your dyes, like the cloth on the carriers */
+folded.forEach((m,i)=>tint(m,i));
 function recolour(){const have=owned(S.o);for(const[m,n]of dyedParts){const c=DYES[have[n%have.length]][Math.floor(n/have.length)%2];m.material=m.userData.cloth?weave_(c):M(c)}
  /* the shop's pictures of these are taken again */
  if(typeof shots==="object")for(const id of["sew2","sew3","sew4","sew5","ctray","csack","ccart"])delete shots[id]}
