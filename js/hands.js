@@ -111,7 +111,7 @@ function animateHands(dt){
   p[0]*=kx;if(p[1]>-1.2)p[1]+=up;
   /* hands close round the handle of what you push, or go under what you carry */
   const side=ph?-1:1;if(pushing()){const g=gripInView(side);p=[Math.max(-.5,Math.min(.5,g.x*side))*kx,Math.max(-.62,Math.min(-.2,g.y))+up*.5,Math.max(-1.15,Math.min(-.7,g.z+.04)),.15,.2,-1.45,1.5]}
-  else if(holdingCarrier()&&!trayOn)p=[(holdingCarrier()==="sack"?.25:.3)*kx,-.42+up+sway,-.95,.15,.25,-1.9,.9];
+  else if(holdingCarrier()&&!trayOn)p=[(holdingCarrier()==="sack"?.275:.3)*kx,(holdingCarrier()==="sack"?-.46:-.42)+up+sway,-.95,.15,.25,-1.9,.9];
   pose(hand,p,dt);hand.needle.visible=(kind==="knit"&&!S.o.loom)||(kind==="sew"&&!S.o.sew)}
  hCloth.visible=S.hand==="cloth"||kind==="knit";hCloth.position.set(0,-.42+up+sway,-.95);hCloth.scale.y=kind==="knit"?.2+.8*q:1;hCloth.rotation.set(sway*2.5,0,walking?Math.sin(gait.ph)*.05*gait.a:0);
  const size=1+Math.min(.45,Math.log10(1+S.hn)/14),dip=kind==="drop"?Math.sin(q*Math.PI)*.12:0;
@@ -120,7 +120,7 @@ function animateHands(dt){
  const wob=walking?Math.sin(gait.ph*2)*.004:0;
  if(hGood.visible){handBag.dye(carried(0));hGood.position.set(.23*kx,-.54+up+sway+wob,-.86);hGood.rotation.set(0,-.25,walking?Math.sin(gait.ph)*.07*gait.a:0)}
  tray.visible=trayOn;tray.position.set(0,-.4+up+sway,-.95);tray.scale.setScalar(Math.min(1,kx+.1));
- trayBags(trayOn?bagCodes(8):[]);sackBags(holdingCarrier()==="sack"?bagCodes(5):[]);cartBags(carrier()==="cart"?bagCodes(12):[]);
+ trayBags(trayOn?bagCodes(8):[]);cartBags(carrier()==="cart"?bagCodes(12):[]);
  sweep.visible=packs;
  if(packs){const n=Math.min(8,Math.ceil(Math.min(P.D,S.sewn)-.001));sweep.position.set(0,-.5+up,-1.02);sweep.scale.setScalar(Math.min(1,kx+.1));
   sweepBags(Array.from({length:Math.min(2,n)},(_,i)=>dyed(firstReady()+i)));

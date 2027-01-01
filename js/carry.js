@@ -58,8 +58,8 @@ const inArms={};
  const weave=(g,w,d,h)=>{box(w,.02,d,"#7b553a",0,-h,0,g);for(const s of[-1,1]){box(w,h,.025,"#b5854a",0,-h/2,s*d/2,g);box(.025,h,d,"#b5854a",s*w/2,-h/2,0,g);box(w+.03,.028,.04,"#7b553a",0,0,s*d/2,g);box(.04,.028,d,"#7b553a",s*w/2,0,0,g);for(const y of[.3,.65])box(w+.006,.012,.03,"#8a6436",0,-h*y,s*d/2,g)}};
  const basket=inArms.basket=group(0,0,0,hs);weave(basket,.46,.3,.15);load(basket,["#c4356f","#c4356f","#c4356f"],-.02,.085);
  const ctray=inArms.ctray=group(0,0,0,hs);weave(ctray,.52,.32,.11);for(let i=0;i<3;i++)tint(folded_(ctray,"#e8739f",.15,.27,-.165+i*.165,-.1,0,i===1?5:4,.027),i);
- const sack=inArms.sack=group(0,0,0,hs);mesh(new T.SphereGeometry(.2,18,14),"#c9a66b",0,-.1,0,sack).scale.set(1.15,.85,.85);cyl(.1,.14,.09,"#c9a66b",0,.07,0,sack);mesh(new T.TorusGeometry(.1,.018,8,20),"#c4356f",0,.09,0,sack).rotation.x=1.5708;}
-/* shopping bags standing in the mouth of the sack, and in the bed of the delivery cart */
-const sackBags=bagSet(inArms.sack,[[-.13,.14,.05],[0,.17,.08],[.13,.14,.05],[-.08,.19,-.07],[.08,.19,-.07]],.4);
+ /* one big tied sack. The bags are inside it, so none of them show */
+ const sack=inArms.sack=group(0,0,0,hs),skin=mesh(new T.LatheGeometry([[0,0],[.38,.02],[.48,.18],[.46,.5],[.3,.82],[.12,.96],[.16,1.08],[.25,1.18],[0,1.1]].map(([x,y])=>new T.Vector2(x,y)),28),"#c9a66b",0,-.42,0,sack);skin.scale.setScalar(.52);mesh(new T.TorusGeometry(.068,.018,8,24),"#c4356f",0,.085,0,sack).rotation.x=1.5708}
+/* shopping bags in the bed of the delivery cart */
 const cartBags=bagSet(gear_("cart"),[-.7,-.23,.23,.7].flatMap(z=>[-.4,0,.4].map(x=>[x,.82,z])),1.05);
 recolour();
