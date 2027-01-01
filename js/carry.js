@@ -1,6 +1,6 @@
 /* Carriers. Barrows and carts are solid things you push by a handle; baskets and sacks are held in your arms.
    While pushing, the carrier's body collides like yours does, so nothing passes through anything */
-const PUSHED=["reel","barrow","cart","csack","ccart"],HELD=["basket","sack","ctray"];
+const PUSHED=["reel","barrow","cart","csack","ccart"],HELD=["basket","sack","tray","ctray"];
 /* y turns the model so its handle end faces you. w: wheels as [x, y, z, radius] in the model's own frame */
 const RIG={reel:{y:0,w:[[.74,.32,.62,.32],[.74,.32,-.62,.32]]},barrow:{y:-1.5708,w:[[.12,.3,-.7,.22]],axle:"model"},cart:{y:0,w:[[.76,.3,.65,.3],[.76,.3,-.65,.3]]},
  csack:{y:0,w:[[.5,.16,.58,.16],[.5,.16,-.58,.16]]},ccart:{y:0,w:[[.86,.34,.55,.34],[.86,.34,-.55,.34]]}};
@@ -58,5 +58,8 @@ const inArms={};
  const weave=(g,w,d,h)=>{box(w,.02,d,"#7b553a",0,-h,0,g);for(const s of[-1,1]){box(w,h,.025,"#b5854a",0,-h/2,s*d/2,g);box(.025,h,d,"#b5854a",s*w/2,-h/2,0,g);box(w+.03,.028,.04,"#7b553a",0,0,s*d/2,g);box(.04,.028,d,"#7b553a",s*w/2,0,0,g);for(const y of[.3,.65])box(w+.006,.012,.03,"#8a6436",0,-h*y,s*d/2,g)}};
  const basket=inArms.basket=group(0,0,0,hs);weave(basket,.46,.3,.15);load(basket,["#c4356f","#c4356f","#c4356f"],-.02,.085);
  const ctray=inArms.ctray=group(0,0,0,hs);weave(ctray,.52,.32,.11);for(let i=0;i<3;i++)tint(folded_(ctray,"#e8739f",.15,.27,-.165+i*.165,-.1,0,i===1?5:4,.027),i);
- const sack=inArms.sack=group(0,0,0,hs);mesh(new T.SphereGeometry(.2,18,14),"#c9a66b",0,-.1,0,sack).scale.set(1.15,.85,.85);cyl(.1,.14,.09,"#c9a66b",0,.07,0,sack);mesh(new T.TorusGeometry(.1,.018,8,20),"#c4356f",0,.09,0,sack).rotation.x=1.5708;for(const x of[-.06,.05])box(.09,.09,.09,"#d9a066",x,.14,0,sack).rotation.set(.3,x*9,.2)}
+ const sack=inArms.sack=group(0,0,0,hs);mesh(new T.SphereGeometry(.2,18,14),"#c9a66b",0,-.1,0,sack).scale.set(1.15,.85,.85);cyl(.1,.14,.09,"#c9a66b",0,.07,0,sack);mesh(new T.TorusGeometry(.1,.018,8,20),"#c4356f",0,.09,0,sack).rotation.x=1.5708;}
+/* shopping bags standing in the mouth of the sack, and in the bed of the delivery cart */
+const sackBags=bagSet(inArms.sack,[[-.13,.14,.05],[0,.17,.08],[.13,.14,.05],[-.08,.19,-.07],[.08,.19,-.07]],.4);
+const cartBags=bagSet(gear_("cart"),[-.7,-.23,.23,.7].flatMap(z=>[-.4,0,.4].map(x=>[x,.82,z])),1.05);
 recolour();

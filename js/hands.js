@@ -67,9 +67,12 @@ function bodyTick(){body_.position.y=-gait.bob;
 /* a point given ahead of your body, in the world. Head tilt plays no part */
 const fromBody=v=>v.applyAxisAngle(UPWARD_,look.yaw).add(cam.position),UPWARD_=new T.Vector3(0,1,0);
 const hYarn=group(0,0,0,hs);ball(.115,"#c4356f",0,0,0,hYarn);for(let i=0;i<6;i++)mesh(new T.TorusGeometry(.117,.007,6,30),"#e8739f",0,0,0,hYarn).rotation.set(i*1.1,i*1.9,i*.6);
-const hGood=group(0,0,0,hs),held=clothPile(hGood);
+/* clothes are always carried in shopping bags: one in your hand, or several on the tray */
+const hGood=group(0,0,0,hs),handBag=shoppingBag(hGood);handBag.root.scale.setScalar(.6);
 const tray=group(0,0,0,hs);box(.48,.03,.4,"#a46a3f",0,0,0,tray);for(const z of[-.2,.2])box(.5,.06,.025,"#7b553a",0,.01,z,tray);
-const trayPile=clothPile(tray);trayPile.root.position.y=.032;
+const trayBags=bagSet(tray,[-.09,.09].flatMap(z=>[-.174,-.058,.058,.174].map(x=>[x,.085,z])),.32);
+/* packing at the sewing table: folded clothes are swept in from both sides, into open bags */
+const sweep=group(0,0,0,hs),sweepBags=bagSet(sweep,[[-.14,0,0],[.14,0,0]],.62),swept=Array.from({length:8},()=>wardrobe(sweep,.5));
 const work=group(0,0,0,hs);ball(.065,"#c4356f",0,-.04,0,work);const making=wardrobe(work,PIECE);
 /* the pulled thread lives in the world: one end stays on the reel, the other follows your hands */
 const pulled=cyl(.012,.012,1,"#c4356f",0,0,0),REEL=new T.Vector3(0,1.97,-11),UPWARD=new T.Vector3(0,1,0);pulled.visible=false;
@@ -89,32 +92,42 @@ function gaitTick(dt){const d=Math.hypot(me.x-gait.x,me.z-gait.z);gait.x=me.x;ga
 function animateHands(dt){
  if(hc.aspect!==cam.aspect){hc.aspect=cam.aspect;hc.updateProjectionMatrix()}
  const narrow=cam.aspect<.8,fov=narrow?88:72;if(hc.fov!==fov){hc.fov=fov;hc.updateProjectionMatrix()}const kx=narrow?Math.max(.55,cam.aspect*1.15):1,up=narrow?.17:.04,kind=job&&job.kind,q=job?Math.min(1,job.t/job.dur):0;
- const trayOn=S.hand==="goods"&&!!S.o.tray,walking=gait.a>.15,sway=walking?Math.cos(gait.ph*2)*.016*gait.a:Math.sin(clock*1.8)*.006;
+ const trayOn=holdingCarrier()==="tray",packs=kind==="take"&&job.i===3,walking=gait.a>.15,sway=walking?Math.cos(gait.ph*2)*.016*gait.a:Math.sin(clock*1.8)*.006;
  hc.rotation.set(look.pitch-Math.atan(gait.bob/6),0,gait.roll);
  for(const[hand,ph]of[[handR,0],[handL,Math.PI]]){let p;
   if(kind==="pull"){const w=Math.sin(clock*9+ph);p=[.13,-.42+Math.max(0,Math.cos(clock*9+ph))*.05,-.86+w*.15,.2,.3,-1.3,w>0?1.3:.55]}
   else if(kind==="knit"||kind==="sew"){const w=Math.sin(clock*12+ph);p=[.21+w*.012,-.4+w*.02,-.86,.25,.45,-.85,1.05]}
+  else if(packs){/* each hand reaches out wide and drags a load in towards the bags, by turns */
+   const w=(q*3+(ph?.5:0))%1,out=w<.7?1-w/.7:(w-.7)/.3;p=[.12+.34*out,-.43+(w<.7?0:.07*Math.sin((w-.7)/.3*Math.PI)),-.86,.2,.2+.4*out,-1.5,.8]}
   else if(trayOn)p=[.27,-.48,-.9,.1,.15,-2.75,.3];
-  else if(S.hand)p=[.19,-.44,-.95,.25,.4,-1.35,.6];
+  /* one bag hangs from your right hand; the left stays free */
+  else if(S.hand==="goods"&&ph===0)p=[.23,-.35,-.85,.2,.2,-1.5,1.35];
+  else if(S.hand&&S.hand!=="goods")p=[.19,-.44,-.95,.25,.4,-1.35,.6];
   else{/* empty hands hang by your sides, out of sight unless you look down. Walking swings them opposite to each other,
    and each comes up into view on its way forward */
    const hang=[.32,-1.4,.08,-1.45,.1,-1.35,.45],t=.5+.5*Math.sin(gait.ph+ph),back=[.36,-1,-.2,-.9,.2,-1.2,.55],front=[.36,-.54,-.86,.3,.25,-1.15,.55];
    p=hang.map((v,i)=>v+(back[i]+(front[i]-back[i])*t-v)*gait.a)}
-  if(kind==="serve"){const r=Math.sin(q*Math.PI);p[2]-=r*.4;p[1]+=r*.08}
-  if(kind==="drop"||kind==="take")p[1]-=Math.sin(q*Math.PI)*.12;
+  if(kind==="drop"||kind==="take"&&!packs)p[1]-=Math.sin(q*Math.PI)*.12;
   p[0]*=kx;if(p[1]>-1.2)p[1]+=up;
   /* hands close round the handle of what you push, or go under what you carry */
   const side=ph?-1:1;if(pushing()){const g=gripInView(side);p=[Math.max(-.5,Math.min(.5,g.x*side))*kx,Math.max(-.62,Math.min(-.2,g.y))+up*.5,Math.max(-1.15,Math.min(-.7,g.z+.04)),.15,.2,-1.45,1.5]}
-  else if(holdingCarrier())p=[(holdingCarrier()==="sack"?.25:.3)*kx,-.42+up+sway,-.95,.15,.25,-1.9,.9];
+  else if(holdingCarrier()&&!trayOn)p=[(holdingCarrier()==="sack"?.25:.3)*kx,-.42+up+sway,-.95,.15,.25,-1.9,.9];
   pose(hand,p,dt);hand.needle.visible=(kind==="knit"&&!S.o.loom)||(kind==="sew"&&!S.o.sew)}
  hCloth.visible=S.hand==="cloth"||kind==="knit";hCloth.position.set(0,-.42+up+sway,-.95);hCloth.scale.y=kind==="knit"?.2+.8*q:1;hCloth.rotation.set(sway*2.5,0,walking?Math.sin(gait.ph)*.05*gait.a:0);
- const reach=kind==="serve"?Math.sin(q*Math.PI):0,size=1+Math.min(.45,Math.log10(1+S.hn)/14),dip=kind==="drop"?Math.sin(q*Math.PI)*.12:0;
+ const size=1+Math.min(.45,Math.log10(1+S.hn)/14),dip=kind==="drop"?Math.sin(q*Math.PI)*.12:0;
  hYarn.visible=S.hand==="yarn";hYarn.position.set(0,-.37+up+sway-dip,-.98);hYarn.scale.setScalar(size);
- hGood.visible=S.hand==="goods"&&!trayOn;
- const load=S.hand==="goods"&&!(job&&job.kind==="serve")?Array.from({length:Math.min(8,Math.ceil(S.hn))},(_,i)=>carried(i)):[],wob=walking?Math.sin(gait.ph*2)*.004:0;held.set(load,wob);trayPile.set(load,wob);held.root.rotation.x=.18;
- hGood.position.set(0,-.36+up+sway+reach*.08,-.98-reach*.4);
- tray.visible=trayOn;tray.position.set(0,-.4+up+sway+reach*.08,-.95-reach*.4);tray.scale.setScalar(Math.min(1,kx+.1));
+ hGood.visible=S.hand==="goods"&&!carrier();
+ const wob=walking?Math.sin(gait.ph*2)*.004:0;
+ if(hGood.visible){handBag.dye(carried(0));hGood.position.set(.23*kx,-.54+up+sway+wob,-.86);hGood.rotation.set(0,-.25,walking?Math.sin(gait.ph)*.07*gait.a:0)}
+ tray.visible=trayOn;tray.position.set(0,-.4+up+sway,-.95);tray.scale.setScalar(Math.min(1,kx+.1));
+ trayBags(trayOn?bagCodes(8):[]);sackBags(holdingCarrier()==="sack"?bagCodes(5):[]);cartBags(carrier()==="cart"?bagCodes(12):[]);
+ sweep.visible=packs;
+ if(packs){const n=Math.min(8,Math.ceil(Math.min(P.D,S.sewn)-.001));sweep.position.set(0,-.5+up,-1.02);sweep.scale.setScalar(Math.min(1,kx+.1));
+  sweepBags(Array.from({length:Math.min(2,n)},(_,i)=>dyed(firstReady()+i)));
+  swept.forEach((w,i)=>{const t=(q-i*.07)/.45,m=w.root,s=i%2?1:-1;m.visible=i<n&&t<1;if(!m.visible)return;w.show(dyed(firstReady()+i));const e=Math.max(0,t);
+   /* it waits on the table, slides in, then tips into the bag */
+   m.position.set(s*(.55-.41*e)+(t<=0?s*(i>>1)*.015:0),.06+(t<=0?(i>>1)*.035:Math.sin(e*Math.PI)*.16+.08*e),.02);m.rotation.z=s*e*e*.9;m.scale.setScalar(1-.35*e*e)})}
  work.visible=kind==="sew";making.show(dyed(firstReady()+Math.floor(S.sewn)));making.root.scale.y=.3+.7*q;making.root.position.y=.05;work.position.set(0,-.42+up+Math.sin(clock*12)*.008,-.92);
- const push=pushing(),arms=holdingCarrier();if(push||arms)hYarn.visible=hGood.visible=hCloth.visible=tray.visible=false;
+ const push=pushing(),arms=holdingCarrier();if(push||arms&&!trayOn)hYarn.visible=hGood.visible=hCloth.visible=tray.visible=false;
  for(const id in inArms){const g=inArms[id];g.visible=arms===id;g.position.set(0,-.31+up+sway,-1);g.scale.setScalar(Math.min(1,kx+.1));g.rotation.x=.12}
  pulled.visible=kind==="pull";bodyTick()}

@@ -23,7 +23,8 @@ W A S D walk. Arrow keys, drag or mouse look (V) turn the head. E, Space or clic
 - Synthesised sound effects and a background tune with its own Music button (`js/sound.js`).
 - Polish pass: merged machine meshes for phones, station rings, smaller hands and a full-screen shop on narrow screens, knitting names, Continue button, sound on after Start, icon and description.
 - Every action in the world is hold-to-do (E, Space, left mouse or the Use button). Menu buttons are still clicks.
-- A packing table beside the stall: clothes are packed into a shopping bag during the sale, and buyers carry bags home. No extra step for the player.
+- A packing table against the sewing table: holding at the sewing table sweeps clothes into shopping bags (`P.pack`, sped up by selling upgrades). Walking into the selling place sells the bags with no key (`sellBags` in `rules.js`).
+- Cloth carriers park beside the loom table (`CLOTH_SPOT`), delivery carriers beside the sewing table (`GOODS_SPOT`).
 - Shirts, pants, sweaters and scarves are thin folded cloth, the same size everywhere, carried as one mixed stack with socks and hats on top.
 - Each finished piece keeps its colour from table to customer, however many are waiting.
 - Only the fastest owned knitting machine animates, with the auto-knit motor beside it (the helper woman is gone). Carts, wheelbarrow, basket and sack travel with you while loaded.

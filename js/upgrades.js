@@ -82,13 +82,13 @@ function motor(p,x,y,z){const g=group(x,y,z,p);cyl(.22,.22,.5,"#2f62c9",0,0,0,g)
 /* wheelbarrow */
 {const g=at("barrow",3.8,-12);box(.9,.06,.65,"#2a9d78",0,.5,0,g);for(const z of[-.38,.38]){box(1.1,.4,.05,"#2a9d78",0,.7,z,g).rotation.x=z*.5;ring(g,.02,.02,SILVER,0,.9,z);strut(g,[-.7,.3,z*.3],[1.05,.68,z],.035,WOOD);strut(g,[1.05,.68,z],[1.3,.73,z],.05,BLACK);strut(g,[.4,.5,z*.8],[.55,.02,z*.9],.035,DARK)}for(const x of[-.52,.52])box(.05,.38,.72,"#238566",x,.68,0,g);ring(g,.22,.08,BLACK,-.7,.3,0);spokes(g,.17,SILVER,-.7,.3,0,"z");yarn(g,.3,-.2,.9,0);yarn(g,.22,.28,.84,.08,ROSE)}
 /* gift tray */
-{const g=at("tray",-13,-4.5);box(.9,.05,.6,WOOD,0,.72,0,g);for(const a of[-.38,.38])for(const b of[-.23,.23])box(.07,.72,.07,DW,a,.36,b,g);box(1.05,.04,.72,"#e8c07a",0,.79,0,g);for(const z of[-.36,.36])box(1.05,.1,.03,WOOD,0,.83,z,g);for(const x of[-.53,.53]){box(.03,.1,.72,WOOD,x,.83,0,g);ring(g,.11,.022,GOLD,x*1.06,.87,0,"x")}parcel(g,-.27,.93,.05,.3,"#5aa9e6");parcel(g,.2,.93,-.08,.3,"#d1495b");parcel(g,.2,1.17,-.08,.2,CREAM)}
+{const g=at("tray",...GOODS_SPOT);box(.9,.05,.6,WOOD,0,.72,0,g);for(const a of[-.38,.38])for(const b of[-.23,.23])box(.07,.72,.07,DW,a,.36,b,g);box(1.05,.04,.72,"#e8c07a",0,.79,0,g);for(const z of[-.36,.36])box(1.05,.1,.03,WOOD,0,.83,z,g);for(const x of[-.53,.53]){box(.03,.1,.72,WOOD,x,.83,0,g);ring(g,.11,.022,GOLD,x*1.06,.87,0,"x")}}
 /* cloth delivery sack with a tied neck */
-{const g=at("sack",-13,-4.5),pts=[[0,0],[.38,.02],[.48,.18],[.46,.5],[.3,.82],[.12,.96],[.16,1.08],[.25,1.18]].map(([x,y])=>new T.Vector2(x,y));const s=mesh(new T.LatheGeometry(pts,18),"#c9a66b",0,0,0,g);s.material.side=T.DoubleSide;ring(g,.13,.035,PINK,0,.97,0,"y");strut(g,[.1,.97,.08],[.3,.7,.3],.015,PINK);strut(g,[.08,.97,.1],[.16,.66,.4],.015,PINK);box(.26,.22,.02,CREAM,0,.42,.475,g);yarn(g,.07,0,.42,.49);parcel(g,.1,1.14,0,.18);parcel(g,.62,.14,.1,.28)}
+{const g=at("sack",...GOODS_SPOT),pts=[[0,0],[.38,.02],[.48,.18],[.46,.5],[.3,.82],[.12,.96],[.16,1.08],[.25,1.18]].map(([x,y])=>new T.Vector2(x,y));const s=mesh(new T.LatheGeometry(pts,18),"#c9a66b",0,0,0,g);s.material.side=T.DoubleSide;ring(g,.13,.035,PINK,0,.97,0,"y");strut(g,[.1,.97,.08],[.3,.7,.3],.015,PINK);strut(g,[.08,.97,.1],[.16,.66,.4],.015,PINK);box(.26,.22,.02,CREAM,0,.42,.475,g);yarn(g,.07,0,.42,.49)}
 /* reel cart */
 {const g=at("reel",3.6,-11);g.rotation.y=1.5708;box(1.3,.14,1.8,WOOD,0,.55,0,g);for(let i=-3;i<4;i++)box(1.32,.02,.03,DW,0,.63,i*.26,g);wheels(g,.74,.62,.32);roller(g,.48,.9,ROSE,0,1.22,0,"reel");for(const x of[-.58,.58])for(const z of[-.3,.3])strut(g,[x,.6,z],[x,1.22,0],.04,DARK);strut(g,[.62,1.22,0],[.8,1.22,0],.04,SILVER);strut(g,[.8,1.22,0],[.8,1,0],.03,SILVER);strut(g,[.8,1,0],[.98,1,0],.045,RED);for(const x of[-.3,.3])strut(g,[x,.55,.9],[x*.6,.55,1.5],.035,DARK);strut(g,[-.22,.55,1.5],[.22,.55,1.5],.045,BLACK)}
 /* delivery cart */
-{const g=at("cart",-13,-4.5);box(1.3,.1,2,"#2f62c9",0,.55,0,g);for(const x of[-.65,.65]){for(const y of[.72,.92])box(.05,.13,2,"#4a7fe0",x,y,0,g);for(const z of[-.98,0,.98])box(.09,.5,.09,DARK,x,.8,z,g)}for(const z of[-1,1])box(1.3,.35,.05,"#2f62c9",0,.76,z,g);wheels(g,.76,.65,.3);parcel(g,-.3,.82,-.5,.55);parcel(g,.3,.8,.1,.48,ROSE);parcel(g,-.2,.82,.62,.5,"#f4a300");parcel(g,-.25,1.2,-.4,.36,CREAM);for(const x of[-.45,.45])strut(g,[x,.55,1],[x,.8,1.75],.035,DARK);strut(g,[-.45,.8,1.75],[.45,.8,1.75],.045,BLACK)}
+{const g=at("cart",...GOODS_SPOT);box(1.3,.1,2,"#2f62c9",0,.55,0,g);for(const x of[-.65,.65]){for(const y of[.72,.92])box(.05,.13,2,"#4a7fe0",x,y,0,g);for(const z of[-.98,0,.98])box(.09,.5,.09,DARK,x,.8,z,g)}for(const z of[-1,1])box(1.3,.35,.05,"#2f62c9",0,.76,z,g);wheels(g,.76,.65,.3);for(const x of[-.45,.45])strut(g,[x,.55,1],[x,.8,1.75],.035,DARK);strut(g,[-.45,.8,1.75],[.45,.8,1.75],.045,BLACK)}
 /* auto-knit motor driving a needle wheel */
 {const g=at("auto",15,-3.2);box(.6,.55,.6,STEEL,0,.28,0,g);motor(g,0,.84,0);turn(gear(g,.17,.3,.84,.15),"auto");turn(gear(g,.11,.3,.6,.15,SILVER),"auto");strut(g,[0,.95,-.2],[.4,1.3,-.4],.025,SILVER);spool(g,-.18,1.2,-.18,.7)}
 /* motor knitter: three feed rollers, needle bar, cloth and control panel */
@@ -126,10 +126,10 @@ const machine=at("sew",.15,10.95),sewNeedle=box(.03,.3,.03,SILVER,-.22,1.42,0,ma
 for(let i=1;i<5;i++){const g=at("dye"+i,10.1+i*.3,2.4),c=DYES[i][0];cyl(.13,.1,.28,"#e4e7ee",0,.64,0,g);cyl(.11,.11,.02,c,0,.79,0,g);ring(g,.13,.014,c,0,.68,0,"y");box(.3,.05,.3,WOOD,0,.47,0,g);box(.07,.45,.07,DW,0,.23,0,g);strut(g,[0,.7,0],[.1,1.05,.05],.015,WOOD)}
 
 /* carts travel with you while loaded, and the auto-knit motor sits at whichever machine is working */
-const gear_=id=>extras.find(e=>e.userData.need===id),HOME=new Map(["reel","barrow","basket","cart","sack"].map(id=>[id,{p:gear_(id).position.clone(),y:gear_(id).rotation.y}]));
+const gear_=id=>extras.find(e=>e.userData.need===id),HOME=new Map(["reel","barrow","basket","cart","sack","tray"].map(id=>[id,{p:gear_(id).position.clone(),y:gear_(id).rotation.y}]));
 const AUTO_AT={loom:[15,-3.2]};const OLD_AUTO={loom:[-1.1,-7.6],crank:[-2.5,-7.1],circ:[-4.4,-7.4],pedal:[-4.3,-1.2],motor:[-4.4,-11.6],drum:[2.3,-12.8],mega:[2.8,-9.1]};
 /* id of the carrier in use, or null: the best one you own for what is in your hands */
-const carrier=()=>!S.hand||S.done?null:(S.hand==="yarn"?["reel","barrow","basket"]:S.hand==="goods"?["cart","sack"]:["ccart","csack","ctray"]).find(id=>S.o[id])||null;
+const carrier=()=>!S.hand||S.done?null:(S.hand==="yarn"?["reel","barrow","basket"]:S.hand==="goods"?["cart","sack","tray"]:["ccart","csack","ctray"]).find(id=>S.o[id])||null;
 let lastX=0,lastZ=0;
 function moveGear(dt=.016){const c=carrier(),moved=Math.hypot(me.x-lastX,me.z-lastZ);lastX=me.x;lastZ=me.z;
  for(const[id,home]of HOME){const g=gear_(id);if(id!==c){g.position.copy(home.p);g.rotation.set(0,home.y,0);continue}

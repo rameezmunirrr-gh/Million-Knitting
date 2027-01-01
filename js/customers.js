@@ -5,9 +5,11 @@ const people=["#5aa9e6","#d1495b","#2a9d78","#f4a300","#8e5bd1","#f28c52","#4a78
 const queue=people.slice(0,5);queue.forEach((c,i)=>{c.g.visible=true;c.g.position.set(slot(i)[0],0,0);c.g.rotation.y=Math.PI/2;c.path=[slot(i)]});
 let visits=0,autoT=0;
 const ready=()=>{const c=queue[0];return Math.hypot(c.g.position.x-slot(0)[0],c.g.position.z)<.05};
-/* buyers carry their clothes home in shopping bags: one for a small order, one in each hand for more */
-function holdUp(c,kinds){if(!c.bags)c.bags=FOLK.find(f=>f.g===c.g).arms.map(a=>{const b=shoppingBag(a.el);b.root.position.set(0,-.62,0);b.root.rotation.y=1.5708;return b});
- const n=!kinds.length?0:kinds.length<3?1:2;c.bags.forEach((b,i)=>{b.root.visible=i<n;if(i<n)b.dye(kinds[i%kinds.length])})}
+/* buyers carry their clothes home in shopping bags: one for a single piece, otherwise at least two,
+   and one for every colour bought, shared between their hands */
+function holdUp(c,kinds){if(!c.bags){const arms=FOLK.find(f=>f.g===c.g).arms;c.bags=Array.from({length:6},(_,i)=>{const a=arms[i%2],j=i>>1,b=shoppingBag(a.el);b.root.position.set(a.k*j*.11,-.62-j*.04,0);b.root.rotation.y=1.5708;return b})}
+ const first=[...new Map(kinds.map(k=>[Math.floor(k/6),k])).values()],n=kinds.length<2?kinds.length:Math.max(2,first.length),show=first.length>1?first:kinds;
+ c.bags.forEach((b,i)=>{b.root.visible=i<n;if(i<n)b.dye(show[i%show.length])})}
 function nextCustomer(kinds){const c=queue.shift(),n0=visits++,a=homeAngle(n0),home=homeDoor(n0),west=a<-1.2;
  /* the buyer holds up the purchase for a moment, steps out of line to their own side and walks home */
  holdUp(c,kinds);c.wait=.4;c.speed=3.5*c.pace;/* step out of line, join the footpath (some cross the truck road to get there), then follow it home */

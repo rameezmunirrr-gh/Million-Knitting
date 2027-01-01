@@ -141,6 +141,9 @@ function clothPile(par,size=PIECE,max=8){const root=group(0,0,0,par),items=Array
   items.forEach((w,i)=>{const q=w.root;q.visible=i<list.length;if(!q.visible)return;w.show(list[i]);const j=i-soft,side=j>=0&&loose>1;
    q.position.set((side?(j%2?.2:-.2):Math.sin(i*2.3)*.025)*size+sway*i,(Math.min(i,soft)*.056+(side?Math.floor(j/4)*.09:0))*size,(side?(j%4<2?-.14:.18):Math.cos(i*1.7)*.025)*size);
    q.rotation.y=Math.sin(i*4.1)*(j<0?.07:.5)})}}}
+/* several bags at fixed places. Call the result with one piece code per bag to show */
+function bagSet(par,spots,size){const bags=spots.map(([x,y,z])=>{const b=shoppingBag(par);b.root.position.set(x,y,z);b.root.scale.setScalar(size);b.root.visible=false;return b});
+ return codes=>bags.forEach((b,i)=>{b.root.visible=i<codes.length;if(i<codes.length)b.dye(codes[i])})}
 /* stations */
 const signs=[];function sign(text,x,y,z,p=scene){const c=document.createElement("canvas");c.width=512;c.height=128;const g=c.getContext("2d");g.fillStyle="#fff";g.fillRect(0,0,512,128);g.fillStyle="#252a4a";g.font="800 62px Nunito,sans-serif";g.textAlign="center";g.textBaseline="middle";g.fillText(text,256,66);const s=new T.Sprite(new T.SpriteMaterial({map:new T.CanvasTexture(c)}));s.scale.set(2.8,.7,1);s.position.set(x,y,z);p.add(s);signs.push(s);return s}
 /* a paper shopping bag, about 0.4 wide, with rope handles and tissue showing */

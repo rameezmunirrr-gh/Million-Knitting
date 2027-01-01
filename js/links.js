@@ -129,8 +129,8 @@ for(const[id,d]of Object.entries(DEEP)){const g=link(()=>stands("cbelt")&&P.mach
 {const g=link(up("cbelt"),"cloth");post(g,[1.3,3.25,11.75]);clothLine(g,[BELT_B,[1.1,3.22,11.5],[.45,1.08,11.15]])}
 /* a sewing machine takes its cloth from the table */
 {const g=link(()=>/\d/.test(P.sewId||""),"sew");post(g,[-.75,2.6,11.75]);post(g,[-.75,2.6,14.1]);clothLine(g,[[-.5,1.08,11.3],[-.75,2.6,11.75],[-.75,2.6,14.1],[-.45,1.2,15.3]],.3)}
-/* the zipline: from the sewing table, along the high wire, down to the packing table. Parcels ride all of it */
-const ZIP=[[-.9,1.65,11.3],[-1.3,3.6,11.9],[-4.84,4.5,16.16],[-16.16,4.5,4.84],[-12.2,3.6,3],[-11,1.65,2.45]].map(V);
+/* the zipline: from the sewing table, along the high wire, down to the selling table. Parcels ride all of it */
+const ZIP=[[-.9,1.65,11.3],[-1.3,3.6,11.9],[-4.84,4.5,16.16],[-16.16,4.5,4.84],[-12.2,3.6,3],[-11,1.65,1]].map(V);
 {const g=link(up("zip"));for(let i=1;i<ZIP.length;i++)strut(g,ZIP[i-1].toArray(),ZIP[i].toArray(),.025,"#333");post(g,[-1.3,3.6,11.9]);post(g,[-12.2,3.6,3])}
 const zipLoad=add("zip",group());for(const p of parcels)zipLoad.add(p);
 const zipLen=ZIP.slice(1).map((q,i)=>q.distanceTo(ZIP[i])),zipAll=zipLen.reduce((a,b)=>a+b);
