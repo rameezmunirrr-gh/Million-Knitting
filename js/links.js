@@ -103,8 +103,17 @@ for(const x of[-.84,.84])spokes(puller,.64,DARK,x,0,0);
 /* where a thread from [u,v] just touches the upper side of a wheel of radius r centred at [cu,cv] */
 function wheelTouch([u,v],[cu,cv],r){const d=Math.hypot(u-cu,v-cv),t=Math.atan2(v-cv,u-cu),q=Math.acos(Math.min(1,r/d)),a=Math.sin(t+q)>Math.sin(t-q)?t+q:t-q;return[cu+r*Math.cos(a),cv+r*Math.sin(a)]}
 const offDrum=(x,...on)=>[[x,DRUM.y,BACK],[x,EYE,BACK],...on];
-/* to the reel cart parked beside it, onto the top of its spool */
-yarnLine(link(()=>stands("reel")&&carrier()!=="reel","pull"),offDrum(.6,[...wheelTouch([.6,EYE],[3.6,1.22],.5),-11]));
+/* to the reel cart parked beside it. Its end is moved along to wherever the yarn is going on to the spool */
+const cartLine=link(()=>stands("reel")&&carrier()!=="reel","pull");
+yarnLine(cartLine,offDrum(.6,[...wheelTouch([.6,EYE],[3.6,1.22],.5),-11]));
+function cartThread(){if(!cartLine.visible)return;const m=LOADS.reel.children.find(o=>o.isMesh),g=m.geometry;
+ /* the last piece of rope drawn says how far along and how high the winding has got. An empty spool ties on at the
+    axle, where the first turn starts */
+ const n=m.visible?Math.min(g.drawRange.count,g.index.count):0,p=g.attributes.position,i=n?g.index.array[n-1]:0;
+ const along=n?p.getX(i):-.41,r=n?Math.hypot(p.getY(i),p.getZ(i)):.07;
+ const a=V([.6,EYE,BACK]),[u,v]=wheelTouch([.6,EYE],[3.6,1.22],r),b=V([u,v,-11-along]),d=b.clone().sub(a),len=d.length();
+ const s=cartLine.userData.moving[cartLine.userData.moving.length-1].mesh;
+ s.scale.y=len/s.geometry.parameters.height;s.position.copy(a).addScaledVector(d,.5);s.quaternion.setFromUnitVectors(V([0,1,0]),d.divideScalar(len))}
 /* to the giant winding wheel, over the top of its rim */
 yarnLine(link(up("wheel"),"pull"),offDrum(-.6,[...wheelTouch([-.6,EYE],[-5,2.3],2.1),-11]));
 /* over a post and down onto the head of the yarn conveyor */
@@ -139,6 +148,6 @@ const ZIP=[[-.9,1.65,11.3],[-1.3,3.6,11.9],[-4.84,4.5,16.16],[-16.16,4.5,4.84],[
 {const g=link(up("zip"));for(let i=1;i<ZIP.length;i++)strut(g,ZIP[i-1].toArray(),ZIP[i].toArray(),.025,"#333");post(g,[-1.3,3.6,11.9]);post(g,[-12.2,3.6,3])}
 const zipLoad=add("zip",group());for(const p of parcels)zipLoad.add(p);
 const zipLen=ZIP.slice(1).map((q,i)=>q.distanceTo(ZIP[i])),zipAll=zipLen.reduce((a,b)=>a+b);
-function linkTick(t){drumTick();for(const l of links)l.g.visible=!S.done&&!rv&&!!l.on();flowTick(t);
+function linkTick(t){drumTick();for(const l of links)l.g.visible=!S.done&&!rv&&!!l.on();cartThread();flowTick(t);
  const d=DEEP[P.mach]||.75;driveBox[1]=(-3.05-d)/2;driveBox[3]=(3.05-d)/2;
  parcels.forEach((p,i)=>{let s=(phase.zip+i*zipAll/parcels.length)%zipAll,k=0;while(s>zipLen[k])s-=zipLen[k++];p.position.lerpVectors(ZIP[k],ZIP[k+1],s/zipLen[k]);p.position.y-=.3})}
