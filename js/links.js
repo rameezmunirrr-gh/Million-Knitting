@@ -140,8 +140,10 @@ for(const x of[-.84,.84])spokes(puller,.64,DARK,x,0,0);
 /* where a thread from [u,v] just touches the upper side of a wheel of radius r centred at [cu,cv] */
 function wheelTouch([u,v],[cu,cv],r){const d=Math.hypot(u-cu,v-cv),t=Math.atan2(v-cv,u-cu),q=Math.acos(Math.min(1,r/d)),a=Math.sin(t+q)>Math.sin(t-q)?t+q:t-q;return[cu+r*Math.cos(a),cv+r*Math.sin(a)]}
 const offDrum=(x,...on)=>[[x,DRUM.y,BACK],[x,EYE,BACK],...on];
-/* to the reel cart parked beside it. Its end is moved along to wherever the yarn is going on to the spool */
-const cartLine=link(()=>stands("reel")&&carrier()!=="reel","pull");
+/* to the reel cart parked beside it. Its end is moved along to wherever the yarn is going on to the spool. Once the yarn
+   goes off by itself (the conveyor), the cart is only threaded while you pull onto it by hand */
+const handPull=()=>!!job&&job.kind==="pull";
+const cartLine=link(()=>stands("reel")&&carrier()!=="reel"&&(!P.belt||handPull()),"pull");
 yarnLine(cartLine,offDrum(.6,[...wheelTouch([.6,EYE],[3.6,1.22],.5),-11]));
 function cartThread(){if(!cartLine.visible)return;const m=LOADS.reel.children.find(o=>o.isMesh),g=m.geometry;
  /* the last piece of rope drawn says how far along and how high the winding has got. An empty spool ties on at the
@@ -155,10 +157,12 @@ function cartThread(){if(!cartLine.visible)return;const m=LOADS.reel.children.fi
 yarnLine(link(up("wheel"),"pull"),offDrum(-.6,[...wheelTouch([-.6,EYE],[-5,2.3],2.1),-11]));
 /* over a post and down onto the head of the yarn conveyor */
 {const g=link(up("belt"),"pull");post(g,[5.86,2.7,-15.14]);yarnLine(g,offDrum(.35,[5.86,2.7,-15.14],[6.6,.85,-14.4]))}
-/* every spool turns at the speed the yarn runs, the way the yarn goes onto it */
+/* every spool turns at the speed the yarn runs, the way the yarn goes onto it. The cart's spool only takes yarn when
+   you pull, so it stands still otherwise */
 const spool_=need=>spun.find(o=>o.userData.by===need);
 const ON_DRUM=V([0,1,0]),LAND=V([0,0,0]);
-function drumTick(){const d=phase.pull;puller.rotation.x=d/DRUM.r;spool_("reel").rotation.x=d/.5;spool_("wheel").rotation.x=-d/2.1;
+let reelAt=0;
+function drumTick(){const d=phase.pull;puller.rotation.x=d/DRUM.r;if(handPull())spool_("reel").rotation.x+=(d-reelAt)/.5;reelAt=d;spool_("wheel").rotation.x=-d/2.1;
  /* the big thread from the ball lands on top of the drum */
  if(!strand.visible)return;const from=strand.position.z-strand.userData.len/2,[z,y]=wheelTouch([from,1.4],[DRUM.z,DRUM.y],DRUM.r);
  LAND.set(0,y-1.4,z-from);const L=LAND.length();strand.scale.y=L;strand.position.set(0,(y+1.4)/2,(from+z)/2);strand.quaternion.setFromUnitVectors(ON_DRUM,LAND.divideScalar(L))}
