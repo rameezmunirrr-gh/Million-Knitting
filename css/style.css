@@ -7,17 +7,24 @@ body{background:#a9d8ee;color:var(--ink);font:700 14px/1.35 Nunito,system-ui,san
 #game{position:relative;width:100%;height:100%;overflow:hidden}
 canvas{display:block;width:100%;height:100%;touch-action:none}
 .p{position:absolute;background:var(--panel);border-radius:12px;padding:8px 12px}
-#stats{top:10px;left:max(10px,env(safe-area-inset-left,0px));min-width:170px}
-#stats b{display:block;font:800 21px "Baloo 2",system-ui,sans-serif}
-#stats small{color:var(--soft);display:block}
-#tools{position:absolute;top:10px;right:max(10px,env(safe-area-inset-right,0px));display:flex;gap:6px}
+/* always on screen: coins (and what you carry) at the top left, one menu button at the top right */
+#stats{position:absolute;top:10px;left:max(10px,env(safe-area-inset-left,0px));display:flex;flex-direction:column;align-items:flex-start;gap:6px;pointer-events:none}
+#money,#inv{background:var(--panel);border-radius:99px;padding:5px 14px}
+#money{font:800 20px "Baloo 2",system-ui,sans-serif}
+#inv{font-size:13px}
+#tools{position:absolute;top:10px;right:max(10px,env(safe-area-inset-right,0px));display:flex;flex-direction:column;align-items:flex-end;gap:6px;z-index:2}
+#menu{display:flex;flex-direction:column;align-items:stretch;gap:6px}
 button{font:800 13px Nunito,system-ui,sans-serif;border:0;border-radius:10px;background:var(--teal);color:#fff;padding:8px 11px;cursor:pointer}
 button:disabled{background:#d5d8e6;color:var(--soft)}
 #tools button{background:var(--panel);color:var(--ink)}
-#bottom{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);width:min(430px,92vw);text-align:center;display:grid;gap:6px;pointer-events:none}
-#bottom>div{background:var(--panel);border-radius:12px;padding:7px 12px}
-#goal{font:800 17px "Baloo 2",system-ui,sans-serif;color:var(--yarn)}
-.bar{height:7px;background:#d5d8e6;border-radius:9px;overflow:hidden;margin-top:4px}
+#tools #menubtn{width:38px;height:38px;padding:0;border-radius:50%;font-size:18px}
+/* the bottom line only appears when there is something to do or to say */
+#bottom{position:absolute;left:50%;bottom:16px;transform:translateX(-50%);width:min(430px,92vw);display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center;pointer-events:none}
+#msg{background:rgba(30,33,62,.82);color:#fff;border-radius:12px;padding:6px 14px;opacity:0;transition:opacity .3s}
+#msg.on{opacity:1}
+#goal{background:var(--panel);border-radius:99px;padding:6px 16px;font:800 16px "Baloo 2",system-ui,sans-serif}
+#goal kbd{font:800 13px Nunito,system-ui,sans-serif;background:var(--yarn);color:#fff;border-radius:6px;padding:2px 8px;margin-right:8px;vertical-align:1px}
+.bar{width:180px;height:7px;background:var(--panel);border-radius:9px;overflow:hidden}
 .bar i{display:block;height:100%;width:0;background:var(--yarn)}
 #cross{position:absolute;left:50%;top:50%;width:8px;height:8px;margin:-4px;border-radius:9px;background:#fff;box-shadow:0 0 3px #000;pointer-events:none}
 #act{position:absolute;right:max(18px,env(safe-area-inset-right,0px));bottom:125px;width:84px;height:84px;border-radius:50%;background:var(--yarn);font-size:18px}
@@ -29,7 +36,7 @@ button:disabled{background:#d5d8e6;color:var(--soft)}
 h1,h2{font-family:"Baloo 2",system-ui,sans-serif;color:var(--yarn);margin:0}
 .touchonly{display:none}
 @media (pointer:coarse){.touchonly{display:block}.mouseonly{display:none}}
-@media (max-width:600px){#tools{flex-direction:column;align-items:stretch}#stats{min-width:0}#stats b{font-size:17px}#bottom{bottom:6px}}
+@media (max-width:600px){#money{font-size:17px}#bottom{bottom:6px}}
 #game.reveal>:not(canvas):not(.rv){visibility:hidden}
 
 /* shop: a centred window. Title, money, Close and tabs stay put; the list scrolls.

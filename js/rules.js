@@ -46,7 +46,7 @@ function inStation(i){if(inRoom(1))return false;const s=ST[i],id=pushing();retur
 /* walking into the selling place with bags sells them as soon as a customer is there. No key needed */
 function sellBags(){if(S.hand!=="goods"||!ready()||!inStation(2))return;
  const m=S.hn,kinds=bagCodes(8);S.hand=null;S.hn=0;sell(m);nextCustomer(kinds);
- say(m<=2?`Sold ${(m>1?[0,1]:[0]).map(i=>ART[KINDS[carried(i)%6]]).join(" and ")} for $${fmt(m*P.price)}.`:`Sold ${fmt(m)} m of clothes for $${fmt(m*P.price)}.`);sfx("sell");save()}
+ say(m<=2?`Sold ${(m>1?[0,1]:[0]).map(i=>ART[KINDS[carried(i)%6]]).join(" and ")} for ${cash(m*P.price)}.`:`Sold ${fmt(m)} m of clothes for ${cash(m*P.price)}.`);sfx("sell");save()}
 /* a station counts when you stand at it, or any part of what you push is inside its circle. You stay at it until you step well away */
 let lastST=-1;
 function nearest(){if(inRoom(1))return lastST=-1;const id=pushing(),load=id?hullPoints(id,CR.id===id?CR.h:look.yaw):[];
@@ -132,15 +132,29 @@ function step(dt){if(S.done||!playing)return;if(S.used>0||S.hn>0)S.time+=dt;
  while(S.found<FINDS.length&&S.used>=FINDS[S.found][1]){say(`A ${FINDS[S.found][0].toLowerCase()} came out of the yarn!`);S.found++;sfx("find")}
  if(TOTAL-S.used<.5){S.used=TOTAL;S.done=true;job=null;S.hand=null;S.hn=0;save();finish()}}
 function buy(id){const it=shopList(S.o).find(x=>x.id===id);if(!it||S.money<it.price-1e-6)return;S.money-=it.price;S.o[id]=(S.o[id]||0)+1;if(id.startsWith("dye")){const from=Math.ceil(S.first+S.sewn-1e-6);S.dm=S.dm.filter(m=>m[0]<from).concat([[from,owned(S.o)]]);recolour()}P=params(S.o,S.n);say(`${it.name}: ${it.eff.toLowerCase()}.`);sfx("buy");shopKey=null;save();hud();placeTailor();if(EQ.some(e=>e[0]===id))reveal(id,it)}
-function hud(){$("money").textContent="$"+fmt(S.money+1e-6);yarnBoard(Math.ceil(TOTAL-S.used));
- $("inv").textContent=(S.hand==="goods"?`Clothes in your shopping bags: ${fmt(S.hn)}`:S.hand?`In your hands: ${fmt(S.hn)} m of ${S.hand}`:"Your hands are empty");
- $("rate").textContent=`${[[S.bin,"yarn at the loom"],[S.out,"cloth at the loom"],[S.cloth,"m of cloth to sew"],[S.sewn,"clothes ready"]].filter(a=>a[0]>=.001).map(a=>fmt(a[0])+" "+a[1]).join(" · ")}`;
- $("found").textContent=`Free upgrades: ${S.n} of ${FREE.length}`+(S.n<FREE.length?`, next at ${fmt(FREE[S.n][0])} m`:"");
- const t=target(),i=nearest(),tap=touch?"Tap Use":"Click",useKey=touch?"Use":"E";
- const help=boostable(1)?1:boostable(3)?3:0,fast=help&&holding(),plus=help===3?"full speed":`+${Math.round((BOOST-1)*100)}%`;
- $("goal").textContent=atRobe()?`Hold ${useKey} to change clothes`:inRoom(1)?(shopShut?`${touch?"Tap":"Click or press E"} to open the shop`:"Welcome to the shop"):S.done?"The town is free":job?{pull:"Pulling…",drop:"Unloading…",knit:`${S.o.loom?"Weaving":"Knitting"} cloth…`,sew:"Sewing…",take:job.i===3?"Packing into bags…":"Picking up…",change:"Changing…"}[job.kind]+(fast?` · ${help===3?"tailor at":"machine"} ${plus}`:""):fast?`Speeding up ${help===1?"knitting":"sewing"}: ${plus}`:help&&!(i===help&&!S.hand&&(help===1?!P.cbelt&&S.out>=.001:!P.zip&&S.sewn>=.001))?`Hold ${useKey} to speed up ${help===1?"knitting":"sewing"}`:t<0?"The machines are doing everything":i===3&&canSew()?`Hold ${useKey} to sew`:i===1&&canKnit()?`Hold ${useKey} to knit`:i===1&&!S.hand&&!P.cbelt&&!P.auto&&outRoom()<.001?`Table full. Hold ${useKey} to pick up cloth`:i===3&&!S.hand&&!P.zip&&!P.tailor&&sewnRoom()<.001?`Table full. Hold ${useKey} to pack clothes into bags`:i===t?[`Hold ${useKey} to pull yarn`,S.hand?`Hold ${useKey} to unload yarn`:`Hold ${useKey} to pick up cloth`,"Waiting for the next customer",S.hand?`Hold ${useKey} to unload cloth`:`Hold ${useKey} to pack clothes into bags`][t]:t===2?"Walk up to the stall to sell your bags":`Go to ${ST[t].num}. ${ST[t].n}`;
- $("cyc").style.width=job?Math.min(100,job.t/job.dur*100)+"%":"0";
- $("chapter").innerHTML=`Your money: <b>$${fmt(S.money+1e-6)}</b> · ${Object.values(S.o).reduce((a,b)=>a+b,0)} of ${EQ.length+AD.length*4} bought`;
+/* the one line of guidance, as [key to hold, what it does]. Empty when the screen already shows it */
+function guide(){const t=target(),i=nearest(),key=touch?"Use":"E",hold=x=>[key,x],none=["",""];
+ if(S.done)return none;
+ if(atRobe())return job?none:hold("Change clothes");
+ if(inRoom(1))return shopShut?(touch?["Tap","Open shop"]:["E","Open shop"]):none;
+ const help=boostable(1)?1:boostable(3)?3:0;
+ if(help&&holding())return["",help===3?"Tailor at full speed":`Machine +${Math.round((BOOST-1)*100)}%`];
+ if(job)return none;
+ if(help&&!(i===help&&!S.hand&&(help===1?!P.cbelt&&S.out>=.001:!P.zip&&S.sewn>=.001)))return hold(help===1?"Speed up knitting":"Speed up sewing");
+ if(t<0)return none;
+ if(i===3&&canSew())return hold("Sew");
+ if(i===1&&canKnit())return hold(S.o.loom?"Weave":"Knit");
+ if(i===1&&!S.hand&&!P.cbelt&&!P.auto&&outRoom()<.001)return hold("Table full: pick up cloth");
+ if(i===3&&!S.hand&&!P.zip&&!P.tailor&&sewnRoom()<.001)return hold("Table full: pack clothes");
+ if(i===t){if(t===2)return none;return hold(t===0?"Pull yarn":t===1?(S.hand?"Unload yarn":"Pick up cloth"):S.hand?"Unload cloth":"Pack clothes")}
+ return["",t===2?"Take your bags to the stall":`Go to ${ST[t].num}. ${ST[t].n}`]}
+function hud(){$("money").textContent=cash(S.money+1e-6);yarnBoard(Math.ceil(TOTAL-S.used));
+ const held=S.hand?`Carrying ${fmt(S.hn)} ${S.hand==="goods"?"clothes":`m ${S.hand}`}`:"";
+ $("inv").textContent=held;$("inv").hidden=!held;
+ const [key_,text]=guide(),goal=(key_?`<kbd>${key_}</kbd>`:"")+text;
+ if($("goal").dataset.now!==goal){$("goal").dataset.now=goal;$("goal").innerHTML=goal}$("goal").hidden=!goal;
+ $("cyc").parentElement.hidden=!job;$("cyc").style.width=job?Math.min(100,job.t/job.dur*100)+"%":"0";
+ $("chapter").innerHTML=`Your money: <b>${cash(S.money+1e-6)}</b> · ${Object.values(S.o).reduce((a,b)=>a+b,0)} of ${EQ.length+AD.length*4} bought · Free upgrades: ${S.n} of ${FREE.length}`+(S.n<FREE.length?`, next at ${fmt(FREE[S.n][0])} m`:"");
  const key=JSON.stringify(S.o);if(key!==shopKey){shopKey=key;catalogue()}
  shopRefresh()}
 const FINDS=[["Lost button",40],["Teapot",600],["Bicycle",8e3],["Umbrella stand",1e5],["Sleepy cow",1e6],["Piano",1e7],["Whole house",5e7],["School bus",2e8],["Lighthouse",5e8],["Giant paw print",9.5e8]];

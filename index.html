@@ -12,10 +12,10 @@
 <div id="game">
 <canvas id="view" aria-label="First person view of the village and the yarn mountain"></canvas>
 <div id="cross"></div>
-<div class="p" id="stats"><small>Coins</small><b id="money"></b><small id="inv"></small><small id="rate"></small><small id="found"></small></div>
-<div id="tools"><button class="mouseonly" id="mlook">Mouse look (V)</button><button id="snd">Sound off</button><button id="mus">Music on</button><button id="reset">Restart</button></div>
+<div id="stats"><b id="money" aria-label="Coins"></b><span id="inv" hidden></span></div>
+<div id="tools"><button id="menubtn" aria-label="Menu" aria-expanded="false" aria-controls="menu">☰</button><div id="menu" hidden><button class="mouseonly" id="mlook">Mouse look (V)</button><button id="snd">Sound off</button><button id="mus">Music on</button><button id="reset">Restart</button></div></div>
 <div class="p" id="shopbox" hidden role="dialog" aria-label="Shop"><div id="shophead"><h2>Shop</h2><div id="chapter"></div><button id="shut" aria-label="Close the shop">✕</button></div><div id="shop"></div></div>
-<div id="bottom"><div><div id="goal"></div><div class="bar" style="padding:0"><i id="cyc"></i></div></div><div id="msg" aria-live="polite">Follow the yellow arrow.</div></div>
+<div id="bottom"><div id="msg" aria-live="polite"></div><div id="goal" hidden></div><div class="bar" hidden><i id="cyc"></i></div></div>
 <div class="touchonly" id="stick"><i></i></div>
 <button class="touchonly" id="act">Use</button>
 <div id="intro"><div><h1>Million Knitting</h1><p>A billion metres of yarn fell from the sky and blocked the only road. The town will buy all the clothes you can make. Pull, weave, sew and sell until the road is free.</p>

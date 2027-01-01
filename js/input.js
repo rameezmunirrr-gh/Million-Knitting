@@ -1,7 +1,10 @@
 /* ---------- input ---------- */
 const view=$("view"),touch=matchMedia("(pointer:coarse)").matches;let drag=null;
 const mouseLook=()=>{if(document.pointerLockElement){document.exitPointerLock();return}const no=()=>say("Mouse look is not available here. Drag or use the arrow keys.");try{const q=view.requestPointerLock();q&&q.catch&&q.catch(no)}catch(e){no()}};
-$("mlook").onclick=mouseLook;
+const openMenu=on=>{$("menu").hidden=!on;$("menubtn").setAttribute("aria-expanded",on)};
+$("menubtn").onclick=()=>openMenu($("menu").hidden);
+addEventListener("pointerdown",e=>{if(!$("tools").contains(e.target))openMenu(false)});addEventListener("keydown",e=>{if(e.key==="Escape")openMenu(false)});
+$("mlook").onclick=()=>{openMenu(false);mouseLook()};
 document.addEventListener("pointerlockchange",()=>{drag=null;say(document.pointerLockElement?"Mouse look on. Press Esc to use the buttons.":"Mouse look off. Drag to look.")});
 view.addEventListener("pointerdown",e=>{if(document.pointerLockElement===view){mouseHeld=true;act();return}drag={id:e.pointerId,x:e.clientX,y:e.clientY,moved:0};if(e.pointerType==="mouse"&&e.button===0){mouseHeld=true;if(!inRoom(1))act()}try{view.setPointerCapture(e.pointerId)}catch(x){}});
 addEventListener("pointermove",e=>{let dx,dy;if(document.pointerLockElement===view){dx=e.movementX;dy=e.movementY}else if(drag&&e.pointerId===drag.id){dx=e.clientX-drag.x;dy=e.clientY-drag.y;drag.x=e.clientX;drag.y=e.clientY;drag.moved+=Math.abs(dx)+Math.abs(dy);dx*=1.8;dy*=1.8}else return;look.yaw-=dx*.0025;look.pitch=Math.max(-1.35,Math.min(1.2,look.pitch-dy*.0025))});
@@ -20,7 +23,7 @@ $("snd").onclick=e=>{sound=!sound;e.target.textContent=sound?"Sound on":"Sound o
 $("mus").onclick=e=>{music=!music;e.target.textContent=music?"Music on":"Music off";try{localStorage.setItem(KEY+"-music",music?"on":"off")}catch(x){}if(music){sound=true;$("snd").textContent="Sound on";try{audio()}catch(x){}}};
 if(!music)$("mus").textContent="Music off";
 if(S.used>0||S.money>0||S.hand)$("start").textContent="Continue";
-$("start").onclick=()=>{sound=true;$("snd").textContent="Sound on";try{audio()}catch(e){}playing=true;$("intro").hidden=true;if(S.done)finish()};
+$("start").onclick=()=>{sound=true;$("snd").textContent="Sound on";try{audio()}catch(e){}playing=true;$("intro").hidden=true;if(S.done)finish();else if(!S.used&&!S.hand)say("Follow the yellow arrow.")};
 function restart(){S=fill();P=params(S.o,0);recolour();job=null;kp=0;knitT=0;shopKey=null;S.found=0;$("end").hidden=true;me.x=19;me.z=-15;look.yaw=1.5708;wear();look.pitch=.02;mr=14.5;save();hud();say("A fresh billion metres. Follow the yellow arrow.")}
 let armed=0;$("reset").onclick=e=>{if(Date.now()-armed<4000){armed=0;e.target.textContent="Restart";restart()}else{armed=Date.now();e.target.textContent="Tap again to erase";setTimeout(()=>e.target.textContent="Restart",4000)}};
 $("again").onclick=restart;$("close").onclick=()=>$("end").hidden=true;

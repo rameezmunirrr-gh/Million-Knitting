@@ -11,5 +11,9 @@ let S=fill();try{const x=JSON.parse(localStorage.getItem(KEY));if(x&&x.o){S=Obje
 let P=params(S.o,S.n),sound=false,ac,shopKey=null,shopShut=true,playing=false,job=null,kp=0;
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 const fmt=n=>n>=1e9?(n/1e9).toFixed(1)+"B":n>=1e6?(n/1e6).toFixed(n>=1e8?0:1)+"M":Math.floor(n).toLocaleString("en-US");
-const say=t=>$("msg").textContent=t;
+/* money is always written out in full, never as 1M or 1B */
+const cash=n=>"$"+Math.floor(n).toLocaleString("en-US");
+/* a message shows for a few seconds, long enough to read, then fades */
+let sayT=0;
+const say=t=>{const m=$("msg");m.textContent=t;m.classList.add("on");clearTimeout(sayT);sayT=setTimeout(()=>m.classList.remove("on"),Math.max(3e3,t.length*70))};
 

@@ -13,6 +13,7 @@ Yarn falls from the sky and blocks the road, so nobody can drive in or out. The 
 W A S D walk. Arrow keys, drag or mouse look (V) turn the head. E, Space or click to work; hold to knit; tap to pick up goods. Touch: left circle walks, drag looks, Use works.
 
 ## Done
+- Screen layout: only coins and a menu button (mouse look, sound, music, restart) stay on screen. Messages fade, the guidance line (`guide()` in `rules.js`) and progress bar show only when needed, and free upgrade progress is in the shop header.
 - Nature: swaying grass tufts and flowers, patchy ground, hills, and four kinds of tree (`js/nature.js`).
 - Sculpted faces in five shapes. Townspeople stroll at different speeds, ride bicycles and sit on benches (`js/townsfolk.js`).
 - Houses: four different shapes with brick, board, plaster and timber finishes; wallpaper inside the shop and player house (`js/houses.js`).

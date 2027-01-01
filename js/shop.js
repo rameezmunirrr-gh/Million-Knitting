@@ -35,8 +35,8 @@ function catalogue(){const name=id=>EQ.find(e=>e[0]===id)[1],box=$("shop"),ids=(
   const pips=it.level===undefined?"":`<span class="pips" aria-label="level ${it.level} of 4">${[0,1,2,3].map(i=>`<i${i<it.level?" class=on":""}></i>`).join("")}</span>`;
   el.innerHTML=`<div class="pic">${src?`<img src="${src}" alt="">`:/\W/.test(p)?p:""}</div><div class="what"><b>${it.title}</b>${pips}<small>${it.note}</small>${
    state==="sale"?`<div class="save"><i></i></div><em></em>`:state==="locked"?`<em>Needs ${it.miss}</em>`:""}</div>`+
-   (state==="sale"?`<button data-id="${it.id}" data-price="${it.price}"><span></span>$${fmt(it.price)}</button>`
-    :`<button disabled>${state==="owned"?`<span>✓</span>${it.level===undefined?"Owned":"Max"}`:`<span>🔒 Locked</span>$${fmt(it.price)}`}</button>`);return el};
+   (state==="sale"?`<button data-id="${it.id}" data-price="${it.price}"><span></span>${cash(it.price)}</button>`
+    :`<button disabled>${state==="owned"?`<span>✓</span>${it.level===undefined?"Owned":"Max"}`:`<span>🔒 Locked</span>${cash(it.price)}`}</button>`);return el};
  for(const[state,title,list]of[["sale","For sale",sale],["locked","Locked",locked],["owned","Owned",owned]]){
   const mine=list.filter(inTab);if(state!=="owned")mine.sort((a,b)=>a.price-b.price);if(!mine.length)continue;
   const h=document.createElement("h3");h.className=state;h.innerHTML=`${title} <span>${mine.length}</span>`;box.appendChild(h);
@@ -47,7 +47,7 @@ function catalogue(){const name=id=>EQ.find(e=>e[0]===id)[1],box=$("shop"),ids=(
 /* money changes all the time: recolour in place, so nothing moves under the pointer */
 function shopRefresh(){for(const b of $("shop").querySelectorAll("button[data-price]")){const price=+b.dataset.price,can=S.money>=price-1e-6,el=b.parentElement;
   b.disabled=!can;el.classList.toggle("short",!can);el.classList.toggle("ready",can);b.firstChild.textContent=can?"Buy":"Save up";
-  el.querySelector(".save i").style.width=Math.min(100,100*S.money/price)+"%";el.querySelector("em").textContent=can?"":`$${fmt(Math.ceil(price-S.money))} more needed`}
+  el.querySelector(".save i").style.width=Math.min(100,100*S.money/price)+"%";el.querySelector("em").textContent=can?"":`${cash(Math.ceil(price-S.money))} more needed`}
  for(const b of $("tabs").children){const n=(b.dataset.ids||"").split(" ").filter(p=>p&&S.money>=+p-1e-6).length,i=b.lastChild;i.textContent=n||"";i.hidden=!n}}
 {const bar=document.createElement("div");bar.id="tabs";$("shophead").appendChild(bar);
  for(const[id,label]of TABS){const b=document.createElement("button");b.dataset.tab=id;b.innerHTML=`${label}<i hidden></i>`;b.setAttribute("aria-pressed",id===tab);
