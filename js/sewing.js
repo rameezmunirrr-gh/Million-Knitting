@@ -79,4 +79,4 @@ const moving=[];
  for(const x of[-.82,.82])for(const z of[-.55,.55]){mc(g,.34,.14,MT.gun,x,.34,z,"x");mc(g,.19,.16,MT.chrome,x,.34,z,"x");mc(g,.07,.19,MT.brass,x,.34,z,"x")}
  for(let j=0;j<3;j++)for(let i=0;i<4-j;i++)tint(folded_(o,"#e8739f",1.22,.33,0,.68+j*.23,-.6+i*.36+j*.18,4,.055),i+j*2);
  for(const x of[-.55,.55])part(new T.SphereGeometry(.09,10,8),MT.lamp,x,.98,-1,g);merge(g)}
-for(const id of["ctray","csack","ccart"]){const g=gear_(id);HOME.set(id,{p:g.position.clone(),y:g.rotation.y});LOADS[id]=g.children.filter(m=>m.userData.cloth)}
+for(const id of["ctray","csack","ccart"]){const g=gear_(id);HOME.set(id,{p:g.position.clone(),y:g.rotation.y});LOADS[id]=g.children.filter(m=>m.userData.cloth).sort((a,b)=>a.position.y-b.position.y)}

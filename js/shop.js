@@ -15,14 +15,15 @@ function shot(id){if(id in shots)return shots[id];
  try{if(!shooter){const r=new T.WebGLRenderer({antialias:true,alpha:true,preserveDrawingBuffer:true});r.setSize(192,192);
    const sc=new T.Scene(),l=new T.DirectionalLight("#fff1cc",.42);l.position.set(30,50,20);sc.add(new T.HemisphereLight("#ffffff","#5c7a48",.7),l);shooter={r,sc}}
   const{r,sc}=shooter,was=objs.map(o=>[o,o.parent,o.visible]),box3=new T.Box3();
-  for(const o of objs){sc.add(o);o.visible=true;box3.expandByObject(o)}
+  /* a sack that is standing empty is still pictured upright */
+  const tall=objs.map(o=>o.scale.y);for(const o of objs){o.scale.y=1;sc.add(o);o.visible=true;box3.expandByObject(o)}
   const c=box3.getCenter(new T.Vector3()),s=box3.getSize(new T.Vector3());let h=s.length()*.46;
   /* long runs would be a thin line: frame a close-up of one end */
   if(LONG.test(id)){h=2;c.z=box3.min.z+1.8;c.y=Math.max(c.y,box3.max.y-1.2)}
   /* look from the side that faces the road */
   const cam=new T.OrthographicCamera(-h,h,h,-h,.1,200);cam.position.set(c.x+(c.x>0?-20:20),c.y+12,c.z+16);cam.lookAt(c);
   r.render(sc,cam);shots[id]=r.domElement.toDataURL();
-  for(const[o,p,v]of was){p.add(o);o.visible=v}}catch(e){console.warn(e);shots[id]=""}
+  was.forEach(([o,p,v],i)=>{p.add(o);o.visible=v;o.scale.y=tall[i]});}catch(e){console.warn(e);shots[id]=""}
  return shots[id]}
 function catalogue(){const name=id=>EQ.find(e=>e[0]===id)[1],box=$("shop"),ids=(TABS.find(t=>t[0]===tab)[2]||"").split(" ");box.textContent="";
  const inTab=a=>tab==="all"||ids.includes(a.id),sale=[],locked=[],owned=[];

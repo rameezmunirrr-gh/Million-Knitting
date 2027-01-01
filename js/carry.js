@@ -62,4 +62,19 @@ const inArms={};
  const sack=inArms.sack=group(0,0,0,hs),skin=mesh(new T.LatheGeometry([[0,0],[.38,.02],[.48,.18],[.46,.5],[.3,.82],[.12,.96],[.16,1.08],[.25,1.18],[0,1.1]].map(([x,y])=>new T.Vector2(x,y)),28),"#c9a66b",0,-.42,0,sack);skin.scale.setScalar(.52);mesh(new T.TorusGeometry(.068,.018,8,24),"#c4356f",0,.085,0,sack).rotation.x=1.5708}
 /* shopping bags in the bed of the delivery cart */
 const cartBags=bagSet(gear_("cart"),[-.7,-.23,.23,.7].flatMap(z=>[-.4,0,.4].map(x=>[x,.82,z])),1.05);
+const trayTop=bagSet(gear_("tray"),[-.17,.17].flatMap(z=>[-.36,-.12,.12,.36].map(x=>[x,.93,z])),.55);
+const armLoads={basket:inArms.basket.children.filter(o=>o.type==="Group"),ctray:inArms.ctray.children.filter(o=>o.userData.cloth)};
+/* yarn balls swell one after another, cloth and bags are added one by one, the reel winds thicker
+   and the sack stands up as it fills */
+function fillCarriers(){const[f,level]=loading(),packing=!!job&&job.kind==="take"&&job.i===3;
+ const fill=(id,items,lv)=>items.forEach((m,i)=>{
+  if(id==="basket"||id==="barrow"){const k=Math.min(1,lv*items.length-i);m.visible=k>0;m.scale.setScalar(.35+.65*Math.max(0,k))}
+  else m.visible=i<filled(lv,items.length)});
+ for(const id in LOADS){const lv=id===f?level:0;
+  if(id==="reel"){const r=.16+.84*lv;for(const m of LOADS.reel.children)if(m.isMesh){m.visible=lv>0;m.scale.set(1,r,r)}}
+  else fill(id,LOADS[id],lv)}
+ for(const id in armLoads)fill(id,armLoads[id],id===f?level:0);
+ const codes=n=>Array.from({length:filled(level,n)},(_,i)=>packing?dyed(firstReady()+i):carried(i));
+ cartBags(f==="cart"?codes(12):[]);trayTop(f==="tray"?codes(8):[]);
+ gear_("sack").scale.y=.45+.55*(f==="sack"?level:0)}
 recolour();

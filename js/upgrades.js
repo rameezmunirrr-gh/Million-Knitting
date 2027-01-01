@@ -132,6 +132,16 @@ for(let i=1;i<5;i++){const g=at("dye"+i,10.1+i*.3,2.4),c=DYES[i][0];cyl(.13,.1,.
 /* carts travel with you while loaded, and the auto-knit motor sits at whichever machine is working */
 const gear_=id=>extras.find(e=>e.userData.need===id),HOME=new Map(["reel","barrow","basket","cart","sack","tray"].map(id=>[id,{p:gear_(id).position.clone(),y:gear_(id).rotation.y}]));
 const AUTO_AT={loom:[15,-3.2]};const OLD_AUTO={loom:[-1.1,-7.6],crank:[-2.5,-7.1],circ:[-4.4,-7.4],pedal:[-4.3,-1.2],motor:[-4.4,-11.6],drum:[2.3,-12.8],mega:[2.8,-9.1]};
+/* the carrier being filled or used, and how full it is from 0 to 1. While you hold to pull, pick up or pack,
+   it fills where it is parked; after that it stays as full as the load you carry */
+const FOR={yarn:["reel","barrow","basket"],cloth:["ccart","csack","ctray"],goods:["cart","sack","tray"]};
+function loading(){const taking=job&&(job.kind==="pull"||job.kind==="take"),
+  what=!taking?S.hand:job.kind==="pull"?"yarn":job.i===1?"cloth":"goods";if(!what||S.done)return[null,0];
+ const id=FOR[what].find(i=>S.o[i])||null,cap=what==="yarn"?P.G:what==="cloth"?P.DC:P.D,
+  have=taking?Math.min(cap,what==="yarn"?unpulled():what==="cloth"?S.out:S.sewn)*Math.min(1,job.t/job.dur):S.hn;
+ return[id,id?Math.min(1,have/cap):0]}
+/* how many of n pieces show at this level: none when empty, at least one as soon as anything is in */
+const filled=(level,n)=>level>0?Math.max(1,Math.ceil(level*n-1e-6)):0;
 /* id of the carrier in use, or null: the best one you own for what is in your hands */
 const carrier=()=>!S.hand||S.done?null:(S.hand==="yarn"?["reel","barrow","basket"]:S.hand==="goods"?["cart","sack","tray"]:["ccart","csack","ctray"]).find(id=>S.o[id])||null;
 let lastX=0,lastZ=0;
@@ -139,8 +149,7 @@ function moveGear(dt=.016){const c=carrier(),moved=Math.hypot(me.x-lastX,me.z-la
  for(const[id,home]of HOME){const g=gear_(id);if(id!==c){g.position.copy(home.p);g.rotation.set(0,home.y,0);continue}
   /* a basket or sack is in your arms, so it is not also standing in the road */
   if(HELD.includes(id))g.visible=false;else placeCarrier(id,g,moved,dt)}
- /* parked carriers are empty; the yarn or cloth shows only on the one you are using */
- for(const id in LOADS){const load=Array.isArray(LOADS[id])?LOADS[id]:LOADS[id].children.filter(m=>m.isMesh);for(const m of load)m.visible=id===c}
+ fillCarriers();
  const a=AUTO_AT[P.mach]||AUTO_AT.loom,m=gear_("auto");m.position.set(a[0],0,a[1]);
  const solid=SOLIDS.find(q=>q.auto);if(solid){solid[0]=a[0];solid[1]=a[1]}}
 /* join the still parts of each machine that share a material, so phones draw far fewer objects.

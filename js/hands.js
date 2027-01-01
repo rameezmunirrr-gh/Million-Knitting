@@ -120,7 +120,7 @@ function animateHands(dt){
  const wob=walking?Math.sin(gait.ph*2)*.004:0;
  if(hGood.visible){handBag.dye(carried(0));hGood.position.set(.23*kx,-.54+up+sway+wob,-.86);hGood.rotation.set(0,-.25,walking?Math.sin(gait.ph)*.07*gait.a:0)}
  tray.visible=trayOn;tray.position.set(0,-.4+up+sway,-.95);tray.scale.setScalar(Math.min(1,kx+.1));
- trayBags(trayOn?bagCodes(8):[]);cartBags(carrier()==="cart"?bagCodes(12):[]);
+ trayBags(trayOn?bagCodes(8):[]);
  sweep.visible=packs;
  if(packs){const n=Math.min(8,Math.ceil(Math.min(P.D,S.sewn)-.001));sweep.position.set(0,-.5+up,-1.02);sweep.scale.setScalar(Math.min(1,kx+.1));
   sweepBags(Array.from({length:Math.min(2,n)},(_,i)=>dyed(firstReady()+i)));
