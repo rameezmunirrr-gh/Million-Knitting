@@ -162,7 +162,7 @@ yarnLine(link(up("wheel"),"pull"),offDrum(-.6,[...wheelTouch([-.6,EYE],[-5,2.3],
 const spool_=need=>spun.find(o=>o.userData.by===need);
 const ON_DRUM=V([0,1,0]),LAND=V([0,0,0]);
 let reelAt=0;
-function drumTick(){const d=phase.pull;puller.rotation.x=d/DRUM.r;if(handPull())spool_("reel").rotation.x+=(d-reelAt)/.5;reelAt=d;spool_("wheel").rotation.x=-d/2.1;
+function drumTick(){const d=phase.pull;puller.rotation.x=d/DRUM.r;if(handPull()&&(!cranking()||job.ready)){const r=spool_("reel");r.rotation.x+=(d-reelAt)/.5;gear_("reel").userData.crank.rotation.x=r.rotation.x}reelAt=d;spool_("wheel").rotation.x=-d/2.1;
  /* the big thread from the ball lands on top of the drum */
  if(!strand.visible)return;const from=strand.position.z-strand.userData.len/2,[z,y]=wheelTouch([from,1.4],[DRUM.z,DRUM.y],DRUM.r);
  LAND.set(0,y-1.4,z-from);const L=LAND.length();strand.scale.y=L;strand.position.set(0,(y+1.4)/2,(from+z)/2);strand.quaternion.setFromUnitVectors(ON_DRUM,LAND.divideScalar(L))}

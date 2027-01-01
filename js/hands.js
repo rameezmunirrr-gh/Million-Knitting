@@ -91,11 +91,11 @@ function gaitTick(dt){const d=Math.hypot(me.x-gait.x,me.z-gait.z);gait.x=me.x;ga
  const k=gait.a*GENTLE*(pushing()?.6:1);gait.bob=Math.cos(gait.ph*2)*.038*k;gait.side=Math.cos(gait.ph)*.028*k;gait.roll=-Math.cos(gait.ph)*.005*k}
 function animateHands(dt){
  if(hc.aspect!==cam.aspect){hc.aspect=cam.aspect;hc.updateProjectionMatrix()}
- const narrow=cam.aspect<.8,fov=narrow?88:72;if(hc.fov!==fov){hc.fov=fov;hc.updateProjectionMatrix()}const kx=narrow?Math.max(.55,cam.aspect*1.15):1,up=narrow?.17:.04,kind=job&&job.kind,q=job?Math.min(1,job.t/job.dur):0;
+ const narrow=cam.aspect<.8,fov=narrow&&!cranking()?88:72;if(hc.fov!==fov){hc.fov=fov;hc.updateProjectionMatrix()}const kx=narrow?Math.max(.55,cam.aspect*1.15):1,up=narrow?.17:.04,kind=job&&job.kind,q=job?Math.min(1,job.t/job.dur):0;
  const trayOn=holdingCarrier()==="tray",packs=kind==="take"&&job.i===3,walking=gait.a>.15,sway=walking?Math.cos(gait.ph*2)*.016*gait.a:Math.sin(clock*1.8)*.006;
  hc.rotation.set(look.pitch-Math.atan(gait.bob/6),0,gait.roll);
  for(const[hand,ph]of[[handR,0],[handL,Math.PI]]){let p;
-  if(kind==="pull"){const w=Math.sin(clock*9+ph);p=[.13,-.42+Math.max(0,Math.cos(clock*9+ph))*.05,-.86+w*.15,.2,.3,-1.3,w>0?1.3:.55]}
+  if(kind==="pull"&&!stands("reel")){const w=Math.sin(clock*9+ph);p=[.13,-.42+Math.max(0,Math.cos(clock*9+ph))*.05,-.86+w*.15,.2,.3,-1.3,w>0?1.3:.55]}
   else if(kind==="knit"||kind==="sew"){const w=Math.sin(clock*12+ph);p=[.21+w*.012,-.4+w*.02,-.86,.25,.45,-.85,1.05]}
   else if(packs){/* each hand reaches out wide and drags a load in towards the bags, by turns */
    const w=(q*3+(ph?.5:0))%1,out=w<.7?1-w/.7:(w-.7)/.3;p=[.12+.34*out,-.43+(w<.7?0:.07*Math.sin((w-.7)/.3*Math.PI)),-.86,.2,.2+.4*out,-1.5,.8]}
@@ -112,7 +112,8 @@ function animateHands(dt){
   /* hands close round the handle of what you push, or go under what you carry */
   const side=ph?-1:1;if(pushing()){const g=gripInView(side);p=[Math.max(-.5,Math.min(.5,g.x*side))*kx,Math.max(-.62,Math.min(-.2,g.y))+up*.5,Math.max(-1.15,Math.min(-.7,g.z+.04)),.15,.2,-1.45,1.5]}
   else if(holdingCarrier()&&!trayOn)p=[(holdingCarrier()==="sack"?.275:.3)*kx,(holdingCarrier()==="sack"?-.46:-.42)+up+sway,-.95,.15,.25,-1.9,.9];
-  pose(hand,p,dt);hand.needle.visible=(kind==="knit"&&!S.o.loom)||(kind==="sew"&&!S.o.sew)}
+  /* once you reach the reel cart your hands stay exactly on it, without lagging behind the handle */
+  if(cranking()&&job.ready)holdGrip(hand,!ph);else pose(hand,p,dt);hand.needle.visible=(kind==="knit"&&!S.o.loom)||(kind==="sew"&&!S.o.sew)}
  hCloth.visible=S.hand==="cloth"||kind==="knit";hCloth.position.set(0,-.42+up+sway,-.95);hCloth.scale.y=kind==="knit"?.2+.8*q:1;hCloth.rotation.set(sway*2.5,0,walking?Math.sin(gait.ph)*.05*gait.a:0);
  const size=1+Math.min(.45,Math.log10(1+S.hn)/14),dip=kind==="drop"?Math.sin(q*Math.PI)*.12:0;
  hYarn.visible=S.hand==="yarn";hYarn.position.set(0,-.37+up+sway-dip,-.98);hYarn.scale.setScalar(size);
@@ -130,4 +131,4 @@ function animateHands(dt){
  work.visible=kind==="sew";making.show(dyed(firstReady()+Math.floor(S.sewn)));making.root.scale.y=.3+.7*q;making.root.position.y=.05;work.position.set(0,-.42+up+Math.sin(clock*12)*.008,-.92);
  const push=pushing(),arms=holdingCarrier();if(push||arms&&!trayOn)hYarn.visible=hGood.visible=hCloth.visible=tray.visible=false;
  for(const id in inArms){const g=inArms[id];g.visible=arms===id;g.position.set(0,-.31+up+sway,-1);g.scale.setScalar(Math.min(1,kx+.1));g.rotation.x=.12}
- pulled.visible=kind==="pull";bodyTick()}
+ pulled.visible=kind==="pull"&&!stands("reel");bodyTick()}

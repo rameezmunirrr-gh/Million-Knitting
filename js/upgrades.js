@@ -90,7 +90,8 @@ const LOADS={};
 /* reel cart */
 {const g=at("reel",3.6,-11);g.rotation.y=1.5708;box(1.3,.14,1.8,WOOD,0,.55,0,g);for(let i=-3;i<4;i++)box(1.32,.02,.03,DW,0,.63,i*.26,g);wheels(g,.74,.62,.32);const drum=roller(g,.48,.9,ROSE,0,1.22,0,"reel");
  /* a bare axle, in its own group so that it stays when the yarn is hidden */
- cyl(.07,.07,.9,SILVER,0,0,0,group(0,0,0,drum)).rotation.z=1.5708;LOADS.reel=drum;for(const x of[-.58,.58])for(const z of[-.3,.3])strut(g,[x,.6,z],[x,1.22,0],.04,DARK);strut(g,[.62,1.22,0],[.8,1.22,0],.04,SILVER);strut(g,[.8,1.22,0],[.8,1,0],.03,SILVER);strut(g,[.8,1,0],[.98,1,0],.045,RED);for(const x of[-.3,.3])strut(g,[x,.55,.9],[x*.6,.55,1.5],.035,DARK);strut(g,[-.22,.55,1.5],[.22,.55,1.5],.045,BLACK)}
+ cyl(.07,.07,.9,SILVER,0,0,0,group(0,0,0,drum)).rotation.z=1.5708;LOADS.reel=drum;for(const x of[-.58,.58])for(const z of[-.3,.3])strut(g,[x,.6,z],[x,1.22,0],.04,DARK);/* the winding handle on the end of the axle. It turns with the spool, and grip is where your hand goes */
+ strut(g,[.45,1.22,0],[.86,1.22,0],.05,SILVER);const crank=group(.86,1.22,0,g);strut(crank,[0,0,0],[0,-.26,0],.04,SILVER);strut(crank,[0,-.26,0],[.32,-.26,0],.028,RED);ball(.04,RED,.33,-.26,0,crank);g.userData.crank=crank;for(const x of[-.3,.3])strut(g,[x,.55,.9],[x*.6,.55,1.5],.035,DARK);strut(g,[-.22,.55,1.5],[.22,.55,1.5],.045,BLACK)}
 /* delivery cart */
 {const g=at("cart",...GOODS_SPOT);box(1.3,.1,2,"#2f62c9",0,.55,0,g);for(const x of[-.65,.65]){for(const y of[.72,.92])box(.05,.13,2,"#4a7fe0",x,y,0,g);for(const z of[-.98,0,.98])box(.09,.5,.09,DARK,x,.8,z,g)}for(const z of[-1,1])box(1.3,.35,.05,"#2f62c9",0,.76,z,g);wheels(g,.76,.65,.3);for(const x of[-.45,.45])strut(g,[x,.55,1],[x,.8,1.75],.035,DARK);strut(g,[-.45,.8,1.75],[.45,.8,1.75],.045,BLACK)}
 /* auto-knit motor driving a needle wheel */

@@ -88,20 +88,20 @@ let boostTick=0;
 function start(kind,dur,i){job={kind,dur,i,t:0};if(kind==="knit"||kind==="sew")job.t=job.from=Math.min(knitT,dur*.95);sfx("start")}
 /* letting go keeps the half-made piece for later. A quick tap picks up finished goods instead */
 /* every action is a hold: letting go stops it. Weaving and sewing keep their progress */
-function release(){if(job.kind==="knit"||job.kind==="sew")knitT=job.t;job=null}
+function release(){if(job.kind==="knit"||job.kind==="sew")knitT=job.t;if(cranking())S.wound=job.t/job.dur;job=null}
 function act(){if(!playing||S.done)return;const i=nearest();
  if(atRobe()){if(!job)start("change",.6,i);return}
  if(inRoom(1)){shopShut=!shopShut;return}
  if(job)return;
  if(i<0&&(boostable(1)||boostable(3)))return;
  if(i<0){const t=target();say(t<0?"Everything is running by itself. Buy upgrades from the shop.":`Walk to the sign "${ST[t].num}. ${ST[t].n}" first.`);return}
- if(i===0){if(S.hand==="goods"||S.hand==="cloth")say("Your hands are full.");else if(S.hand==="yarn")say("Take this yarn to the knitting table.");else if(unpulled()<.001)say("No yarn left to pull.");else start("pull",P.tg,0)}
+ if(i===0){if(S.hand==="goods"||S.hand==="cloth")say("Your hands are full.");else if(S.hand==="yarn")say("Take this yarn to the knitting table.");else if(unpulled()<.001)say("No yarn left to pull.");else{start("pull",P.tg,0);if(stands("reel")){job.spun=S.wound||0;job.t=job.spun*job.dur}}}
  if(i===3){if(S.hand==="cloth")start("drop",P.dump,3);else if(S.hand)say(S.hand==="goods"?"Take your bags to the stall.":"Take this yarn to the loom.");else if(!P.tailor&&S.cloth>=.001&&sewnRoom()>=.001)start("sew",sewTime(),3);else if(!P.zip&&S.sewn>0)start("take",P.pack,3);else if(!boostable(3))say(sewnRoom()<.001?"The table is full. The zipline is clearing it.":"Nothing to sew yet. Bring cloth from the loom.")}
  if(i===1){if(S.hand==="cloth")say("Take this cloth to the sewing table.");else if(S.hand==="yarn")start("drop",P.dump,1);else if(S.hand==="goods")say("Take your bags to the stall.");
    else if(!P.auto&&S.bin>=.001&&outRoom()>=.001)start("knit",knitTime(),1);else if(!P.cbelt&&S.out>0)start("take",P.dump,1);else if(!boostable(1))say(outRoom()<.001?"The table is full. The conveyor is clearing it.":"Nothing to knit yet. Bring yarn from the reel.")}
  if(i===2)say(S.hand==="goods"?"The next customer is stepping up. Your bags sell when they arrive.":"Bring bags of clothes here to sell them.")}
 function done(k,i){
- if(k==="pull"){S.hand="yarn";S.hn=Math.min(P.G,unpulled())}
+ if(k==="pull"){S.wound=0;S.hand="yarn";S.hn=Math.min(P.G,unpulled())}
  if(k==="drop"){if(i===3)S.cloth+=S.hn;else S.bin+=S.hn;S.hand=null;S.hn=0;}
  if(k==="knit"){const m=Math.min(P.K<=2?1:P.K,S.bin,outRoom());knitT=0;S.bin-=m;S.out+=m;S.made++;if(holding()&&canKnit()){start("knit",knitTime(),1);job.chained=true}}
  if(k==="change"){S.outfit=((S.outfit||0)+1)%5;wear();say(`You changed into your ${OUTFITS[S.outfit][0]} outfit.`);save()}
@@ -118,7 +118,7 @@ let skp=0,autoSold=false;
 function step(dt){if(S.done||!playing)return;if(S.used>0||S.hn>0)S.time+=dt;
  sellBags();
  if(job&&!holding())release();
- if(job){if(job.i!==nearest()){job=null}else{job.t+=dt;if((job.tick=(job.tick||0)-dt)<=0&&(job.kind==="pull"||job.kind==="knit"||job.kind==="sew")){job.tick=job.kind==="sew"?.11:.19;sfx(job.kind)}if(job.kind==="pull"){const q=Math.min(1,job.t/job.dur);reeled+=(q-(job.spun||0))*Math.min(P.G,unpulled());job.spun=q}if(job.t>=job.dur){const k=job.kind,i=job.i;job=null;done(k,i);if(k!=="change"&&holding())chain=i}}}
+ if(job){if(job.i!==nearest()){job=null}else if(!cranking()||job.ready){job.t+=dt;if((job.tick=(job.tick||0)-dt)<=0&&(job.kind==="pull"||job.kind==="knit"||job.kind==="sew")){job.tick=job.kind==="sew"?.11:.19;sfx(job.kind)}if(job.kind==="pull"){const q=Math.min(1,job.t/job.dur);reeled+=(q-(job.spun||0))*Math.min(P.G,unpulled());job.spun=q}if(job.t>=job.dur){const k=job.kind,i=job.i;job=null;done(k,i);if(k!=="change"&&holding())chain=i}}}
  if(chain!==null)carryOn();
  if(!job&&(boosted(1)||boosted(3))){if((boostTick-=dt)<=0){boostTick=.16;sfx(boosted(1)?"knit":"sew")}}
  /* machines that work without you */
