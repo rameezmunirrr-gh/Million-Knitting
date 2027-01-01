@@ -71,7 +71,7 @@ const spot=(rmax)=>{for(;;){const a=rnd(0,6.283),d=Math.sqrt(rnd())*rmax,x=Math.
   g.setAttribute("position",new T.Float32BufferAttribute([cx-Math.sin(a)*.028,0,cz+Math.cos(a)*.028,cx+Math.sin(a)*.028,0,cz-Math.cos(a)*.028,cx+Math.cos(a)*lean,h,cz+Math.sin(a)*lean],3));g.setAttribute("normal",new T.Float32BufferAttribute([0,1,0,0,1,0,0,1,0],3));
   blades.push([g,i%2?"#90c65c":"#7ab24e",.18])}
  const tints=["#ffffff","#e8ffd0","#fff6b8","#cfe8c4"];
- scatter(blend(blades),breezy(.28,0),Array.from({length:6500},(_,i)=>{const[x,z]=spot(i<5000?29:50);return[x,z,rnd(.5,1.05),rnd(0,6),tints[i%4]]}));
+ scatter(blend(blades),breezy(.28,0),Array.from({length:6500},(_,i)=>{const[x,z]=spot(i<5000?29:50);/* the cat has flattened the grass where it plays */return[x,z,rnd(.5,1.05)*(Math.hypot(x-22,z+9.6)<1.7?.3:1),rnd(0,6),tints[i%4]]}));
  /* flowers grow in little groups */
  for(const petal of["#ffffff","#ffd83d","#ff7fae","#b58cf0"]){const parts=[[limb([0,0,0],[0,.24,0],.012,.01),"#5a9140"]];for(let i=0;i<5;i++){const a=i*1.257,g=new T.SphereGeometry(.045,6,4);g.scale(1,.35,.65);g.rotateY(-a);g.translate(Math.cos(a)*.048,.25,Math.sin(a)*.048);parts.push([g,petal])}parts.push([lump(.032,0,.265,0,0),petal==="#ffd83d"?"#c9781f":"#ffd21f"]);
   const places=[];for(let k=0;k<22;k++){const[x,z]=spot(29);for(let i=0;i<7;i++){const a=x+rnd(-.7,.7),b=z+rnd(-.7,.7);if(lawn(a,b))places.push([a,b,rnd(.8,1.3),rnd(0,6)])}}scatter(blend(parts),breezy(.18,0),places)}
