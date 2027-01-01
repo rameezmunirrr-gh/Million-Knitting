@@ -52,6 +52,10 @@ W A S D walk. Arrow keys, drag or mouse look (V) turn the head. E, Space or clic
 
 - Buying a machine or piece of equipment plays a reveal (`js/reveal.js`): the player leaves the shop in awe, then it slams down. Click to skip.
 
+## Ground and walking
+- `groundAt()` in `js/ground.js` gives the height of each surface; a new raised surface must be added there.
+- `walkLegs()` in `js/people.js` plants the feet and solves the knees.
+
 ## Hand tuning
 - Thickness: `PLUMP` (how chunky the fingers are) and `GIRTH` (overall width and depth) in `js/hands.js`.
 - Colour and shading: `skinMat` in `js/hands.js`.

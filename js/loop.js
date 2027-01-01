@@ -15,7 +15,7 @@ function frame(now){const dt=Math.max(0,Math.min(.1,(now-prev)/1000));prev=now;c
  const frac=Math.max(0,unpulled()-(job&&job.kind==="pull"?(job.spun||0)*Math.min(P.G,unpulled()):(S.wound||0)*Math.min(P.G,unpulled())))/TOTAL;mr+=((frac>0?2+12.5*Math.sqrt(frac):.01)-mr)*Math.min(1,dt*3);mount.scale.setScalar(mr);mount.position.set(0,mr*.93,-42);mount.visible=!S.done;
  if(!S.done){const dx=me.x,dz=me.z+42,d=Math.hypot(dx,dz)||1,min=mr+.6;if(d<min){me.x=dx/d*min;me.z=-42+dz/d*min}}
  /* the head rides each step, while the eyes stay on the spot ahead, so the view turns a little against the movement */
- gaitTick(dt);cam.position.set(me.x+Math.cos(look.yaw)*gait.side,1.75-.6*stoop+gait.bob,me.z-Math.sin(look.yaw)*gait.side);
+ gaitTick(dt);footfall();gait.floor=(gait.floor||0)+(groundAt(me.x,me.z)-(gait.floor||0))*Math.min(1,dt*15);cam.position.set(me.x+Math.cos(look.yaw)*gait.side,1.75+gait.floor-.6*stoop+gait.bob,me.z-Math.sin(look.yaw)*gait.side);
  cam.rotation.set(look.pitch-Math.atan(gait.bob/6),look.yaw+Math.atan(gait.side/6),gait.roll);
  /* one turn per circumference of yarn pulled, eased, and never faster than a turn every 2 s */
  spinTo=Math.min(spinTo+reeled/Math.max(2,mr),spin+1.6);reeled=0;
@@ -53,5 +53,5 @@ function frame(now){const dt=Math.max(0,Math.min(.1,(now-prev)/1000));prev=now;c
  finds.forEach((g,i)=>g.visible=i<S.found);
  cars.forEach((c,i)=>{c.visible=S.done;c.position.set(i%2?3:-3,0,((i%2?1:-1)*clock*12+i*30)%90*(i%2?1:1));c.position.z=((c.position.z+90)%60)-80});
  {const inShop=inRoom(1);if(!inShop)shopShut=true;const show=playing&&inShop&&!shopShut;if(show&&$("shopbox").hidden&&document.pointerLockElement)document.exitPointerLock();$("shopbox").hidden=!show}
- revealTick(dt);catTick(dt);R3.clear();R3.render(scene,cam);if(!rv&&!catCine){R3.clearDepth();R3.render(hs,hc)}hudT+=dt;saveT+=dt;if(hudT>.1){hud();hudT=0}if(saveT>3){save();saveT=0}requestAnimationFrame(frame)}
+ revealTick(dt);catTick(dt);groundTick();R3.clear();R3.render(scene,cam);if(!rv&&!catCine){R3.clearDepth();R3.render(hs,hc)}hudT+=dt;saveT+=dt;if(hudT>.1){hud();hudT=0}if(saveT>3){save();saveT=0}requestAnimationFrame(frame)}
 

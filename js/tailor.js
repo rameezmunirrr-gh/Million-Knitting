@@ -113,7 +113,7 @@ function tailorTick(dt){if(!(dt>0))return;
  if(!tailorSeat.visible)return;
  const treadles=P.sewId==="sew1",lift=p.stands?0:p.lift-.32;
  f.body.position.set(0,lift,0);f.body.rotation.x=working?.12:.02;
- f.legs.forEach(l=>{l.hip.rotation.x=p.stands?0:-1.48-(treadles?t.tilt*.12:0);l.knee.rotation.x=p.stands?0:1.38+(treadles?t.tilt*.75:0)});
+ f.legs.forEach(l=>{l.hip.rotation.x=p.stands?0:-1.48-(treadles?t.tilt*.12:0);l.knee.rotation.x=p.stands?0:1.38+(treadles?t.tilt*.75:0);if(l.ankle)l.ankle.rotation.x=-(l.hip.rotation.x+l.knee.rotation.x+f.body.rotation.x)});
  /* hands guide the cloth; with none, they rest in his lap or by his sides */
  const down=1.49+lift-p.h,[sh,el]=armTo(p.reach,down);
  f.arms.forEach((a,i)=>{const push=working?Math.sin(phase*.5+i*2)*.07:0;

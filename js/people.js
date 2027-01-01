@@ -84,7 +84,7 @@ const sleeveRings=(k,long)=>()=>{const x=k*.34,top=[[1.575,.05,.06,k*.27,[1]],[1
 const legRings=x=>()=>[[1,.108,.128,x*.9,[1]],[.9,.128,.14,x,[.5,.5]],[.8,.125,.132,x,[0,1]],[.62,.11,.116,x,[0,1]],[.52,.105,.11,x,[0,.75,.25]],[.46,.104,.109,x,[0,.5,.5]],[.4,.103,.108,x,[0,.25,.75]],[.28,.1,.104,x,[0,0,1]],[.14,.1,.106,x,[0,0,1]],[.085,.107,.122,x,[0,0,1]]];
 function person(col,p=scene){const n=FOLK.length,skin=SKINS[n%5],hair=HAIR[(n*3)%5],leg=LEGS[(n*7)%4],g=group(0,0,0,p),body=group(0,0,0,g);
  const trim="#"+new T.Color(col).multiplyScalar(.68).getHexString(),longSleeves=n%3!==1;
- const legs=[-.12,.12].map(x=>{const hip=group(x,.9,0,body);const knee=group(0,-.44,0,hip);rod(.05,.045,.09,skin,0,-.375,0,knee);oval(.082,"#3a2b22",0,-.417,.055,1,.7,1.75,knee);box(.166,.03,.3,"#1d1612",0,-.458,.055,knee);for(const z of[.075,.115])box(.07,.012,.012,"#e8e2d6",0,-.358-(z-.075)*.4,z,knee);return{hip,knee}});
+ const legs=[-.12,.12].map(x=>{const hip=group(x,.9,0,body);const knee=group(0,-.44,0,hip);rod(.05,.045,.09,skin,0,-.375,0,knee);const ankle=group(0,-.42,0,knee);oval(.082,"#3a2b22",0,.003,.055,1,.7,1.75,ankle);box(.166,.03,.3,"#1d1612",0,-.038,.055,ankle);for(const z of[.075,.115])box(.07,.012,.012,"#e8e2d6",0,.062-(z-.075)*.4,z,ankle);return{hip,knee,ankle}});
  turned("hips",[[0,.83],[.14,.85],[.215,.93],[.205,1.03],[0,1.04]],leg,body).scale.z=.68;
  rod(.075,.095,.16,skin,0,1.66,0,body);mesh(geo("collar",()=>new T.TorusGeometry(.093,.022,8,20)),trim,0,1.605,0,body).rotation.x=1.5708;
  if(n%2===0)for(const[y,z]of[[1.47,.201],[1.33,.203],[1.19,.195],[1.05,.19]])oval(.016,"#ffffff",0,y,z,1,1,.6,body);
@@ -98,12 +98,30 @@ function person(col,p=scene){const n=FOLK.length,skin=SKINS[n%5],hair=HAIR[(n*3)
  legs.forEach(({hip,knee},i)=>wear1("leg"+i,legRings(i?.12:-.12),leg,[body,hip,knee],body));
  g.scale.setScalar([1,.95,1.04,.91,.98,1.06][n%6]);
  FOLK.push({g,body,head,legs,arms,x:0,z:0,ph:n*1.3,a:0});return g}
+/* ----- walking. A foot on the ground stays where it landed while the body passes over it; the other lifts and swings ahead.
+   The hips ride at the height the standing leg allows, and the knees are solved from where each ankle has to be ----- */
+const STRIDE_K=4.4,STEP=Math.PI/STRIDE_K,THIGH=.44,SHIN=.42,REACH=.855;
+function walkLegs(f,a){const lean=.05*a;
+ const feet=f.legs.map((l,i)=>{const u=((f.ph/6.2832+i*.5)%1+1)%1,down=u<.5,s=(u-.5)*2;
+  const z=(down?STEP*(.5-2*u):STEP*(-.5*Math.cos(Math.PI*s)))*a;
+  /* heel first, flat, then off the toes */
+  const p=(down?(u<.12?-.3*(1-u/.12):u>.36?.4*(u-.36)/.14:0):.4-.7*s)*a;
+  const y=.053*Math.cos(p)+Math.max(0,.205*Math.sin(p),-.095*Math.sin(p))+(down?0:Math.sin(Math.PI*s)*.11*a);
+  return{z,p,y,down}});
+ const on=feet.find(q=>q.down)||feet[0],H=on.y+Math.sqrt(REACH*REACH-on.z*on.z);
+ f.body.position.set(0,H-.9,-.9*Math.sin(lean));f.body.rotation.x=lean;
+ f.legs.forEach((l,i)=>{const{z,p,y}=feet[i],dy=H-y,d=Math.min(THIGH+SHIN-.001,Math.max(.2,Math.hypot(dy,z))),
+   hip=-Math.atan2(z,dy)-Math.acos(Math.min(1,(THIGH*THIGH+d*d-SHIN*SHIN)/(2*THIGH*d)))-lean,
+   knee=Math.PI-Math.acos(Math.max(-1,(THIGH*THIGH+SHIN*SHIN-d*d)/(2*THIGH*SHIN)));
+  l.hip.rotation.x=hip;l.knee.rotation.x=knee;if(l.ankle)l.ankle.rotation.x=p-hip-knee-lean})}
 function animate(dt){if(!(dt>0))return;for(const f of FOLK){const{x,z}=f.g.position,d=Math.hypot(x-f.x,z-f.z);f.x=x;f.z=z;
   /* a: 0 standing, 1 walking. Big jumps are teleports, not steps */
-  const moving=d>.002&&d<1;f.a+=((moving?1:0)-f.a)*Math.min(1,dt*10);if(moving)f.ph+=d*3.5;
+  const moving=d>.002&&d<1;f.a+=((moving?1:0)-f.a)*Math.min(1,dt*10);if(moving)f.ph+=d*STRIDE_K/f.g.scale.x;
   const a=f.a,carry=f.g.userData.carry,sit=f.g.userData.sit,ride=f.g.userData.ride,cheer=S.done&&!carry&&!ride,idle=Math.sin(clock*1.6+f.ph);
-  f.legs.forEach((l,i)=>{const w=f.ph+i*Math.PI;l.hip.rotation.x=sit?-1.5:ride?-.95+Math.sin(w)*.38:Math.sin(w)*.55*a;l.knee.rotation.x=sit?1.45:ride?1.25+Math.cos(w)*.45:Math.max(0,-Math.cos(w))*.95*a});
   f.arms.forEach((m,i)=>{const w=f.ph+i*Math.PI;let up=-Math.sin(w)*.5*a+idle*.03,bend=-.12-.3*a,out=.09;
    if(carry){up=-.35;bend=-1.25;out=.04}if(sit){up=-.45+idle*.02;bend=sit==='read'?-1.35:-.75;out=sit==='read'?-.06:.07}if(ride){up=-1.05;bend=-.25;out=.05}if(f.g.userData.work){up=-.6+Math.sin(clock*9+i*Math.PI)*.15;bend=-.9}if(cheer){up=-2.6+Math.sin(clock*8+i)*.3;out=.35;bend=-.2}
    m.sh.rotation.set(up,0,m.k*out);m.el.rotation.x=bend});
-  f.body.position.set(0,sit?-.37:ride?.04:Math.abs(Math.cos(f.ph))*.05*a-.02*a,ride?-.3:0);f.body.rotation.x=ride?.32:.05*a;f.head.rotation.y=Math.sin(clock*.5+f.ph)*(ride?.08:.35)*(1-a);f.head.rotation.x=sit==='read'?.35:ride?-.25:0}}
+  if(sit||ride){f.body.position.set(0,sit?-.37:.04,ride?-.3:0);f.body.rotation.x=ride?.32:0;
+   f.legs.forEach((l,i)=>{const w=f.ph+i*Math.PI;l.hip.rotation.x=sit?-1.5:-.95+Math.sin(w)*.38;l.knee.rotation.x=sit?1.45:1.25+Math.cos(w)*.45;if(l.ankle)l.ankle.rotation.x=-(l.hip.rotation.x+l.knee.rotation.x+f.body.rotation.x)})}
+  else walkLegs(f,a);
+  f.head.rotation.y=Math.sin(clock*.5+f.ph)*(ride?.08:.35)*(1-a);f.head.rotation.x=sit==='read'?.35:ride?-.25:0}}

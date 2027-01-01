@@ -38,7 +38,7 @@ function duckTick(dt){const ease=Math.min(1,dt*10);stoop+=(underThread(me.x,me.z
   const ride=f.g.userData.ride,lean=(ride?1.35-.32:1.25)*k,q=ride?0:.69*k,all=f.body.rotation.x+lean;
   /* bend at the waist: the hips stay over the feet while the chest tips forward */
   f.body.position.y+=.9*(Math.cos(f.body.rotation.x)-Math.cos(all))-(ride?.12:.2)*k;f.body.position.z-=.9*(Math.sin(all)-Math.sin(f.body.rotation.x));f.body.rotation.x=all;
-  for(const l of f.legs){l.hip.rotation.x-=lean+q;l.knee.rotation.x+=2*q}
+  for(const l of f.legs){l.hip.rotation.x-=lean+q;l.knee.rotation.x+=2*q;if(l.ankle)l.ankle.rotation.x-=q}
   for(const m of f.arms)m.sh.rotation.x-=lean*(ride?.8:.5);
   f.head.rotation.x-=.7*k}}
 
