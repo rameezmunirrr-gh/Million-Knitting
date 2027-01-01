@@ -52,6 +52,29 @@ for(const k of[-1,1]){strip(PAVE,2.2,61,k*6.6,-49,.055);box(.25,.16,61,"#d9d6ce"
 for(let z=-78;z<-19;z+=4)box(.22,.02,2,"#ffd21f",0,.065,z);
 const TOWNTREES=[[-10,-21],[10,-22],[-21.5,-6],[-27,6],[-10,20],[3,23],[-4,24],[23,13],[26,-7],[-26,-8],[-25,11],[15,21]];
 for(const z of[-22,-8,7,16])for(const x of[-18,18]){cyl(.07,.1,3.2,"#3a3f55",x,1.6,z);ball(.22,"#ffe9a0",x,3.3,z)}
+/* the digital counter beside the road to the ball: how much yarn is still on it */
+const BOARD_AT={x:7.5,z:-17.6,turn:-.38};
+const yarnBoard=(()=>{const g=group(BOARD_AT.x,0,BOARD_AT.z);g.rotation.y=BOARD_AT.turn;
+ for(const k of[-1,1]){cyl(.09,.11,2.4,"#3a3f55",k*1.6,1.2,0,g);box(.42,.14,.42,"#d9d6ce",k*1.6,.07,0,g)}
+ box(4.5,2.1,.24,"#3a3f55",0,3.25,0,g);box(4.7,.14,.4,"#d9d6ce",0,4.36,0,g);
+ const c=document.createElement("canvas");c.width=1024;c.height=448;const x=c.getContext("2d"),tex=new T.CanvasTexture(c);tex.anisotropy=8;
+ /* it lights itself, so it reads the same in shade */
+ mesh(new T.PlaneGeometry(4.24,1.855),"#000",0,3.25,.125,g).material=new T.MeshBasicMaterial({map:tex});
+ /* seven-segment figures: which bars are lit for 0 to 9 */
+ const LIT=["abcdef","bc","abged","abgcd","fgbc","afgcd","afgedc","abc","abcdefg","abcdfg"],W=76,H=176,B=16,
+  BARS={a:[0,0,1],g:[0,H/2,1],d:[0,H,1],f:[0,0,0],b:[W,0,0],e:[0,H/2,0],c:[W,H/2,0]};
+ const bar=([px,py,flat],ox,oy)=>{const len=flat?W:H/2,h=B/2;x.save();x.translate(ox+px,oy+py);if(!flat)x.rotate(Math.PI/2);x.beginPath();
+  x.moveTo(2,0);x.lineTo(2+h,-h);x.lineTo(len-2-h,-h);x.lineTo(len-2,0);x.lineTo(len-2-h,h);x.lineTo(2+h,h);x.fill();x.restore()};
+ let shown=null;
+ return n=>{if(n===shown)return;shown=n;x.fillStyle="#0b0d16";x.fillRect(0,0,1024,448);
+  x.textAlign="center";x.textBaseline="middle";x.font="800 64px Nunito,sans-serif";x.fillStyle="#ff8fb8";x.fillText("YARN LEFT",512,66);
+  x.font="800 48px Nunito,sans-serif";x.fillStyle="#9aa3c7";x.fillText("METRES",512,390);
+  const text=n.toLocaleString("en-US"),wide=[...text].reduce((a,ch)=>a+(ch===","?34:W+26),-26);let at=(1024-wide)/2;
+  /* a full billion is wider than the screen, so the figures squeeze to fit */
+  x.save();x.translate(512,0);x.scale(Math.min(1,950/wide),1);x.translate(-512,0);
+  for(const ch of text){if(ch===","){x.fillStyle="#ffc93c";x.beginPath();x.arc(at+2,148+H,10,0,7);x.fill();x.fillRect(at+2,148+H,10,22);at+=34;continue}
+   for(const k in BARS){x.fillStyle=LIT[ch].includes(k)?"#ffc93c":"#1d2033";bar(BARS[k],at,148)}at+=W+26}
+  x.restore();tex.needsUpdate=true}})();
 /* mountain */
 const mount=group(0,0,-42),yarnBall=group(0,0,0,mount);ball(.985,"#a82a5c",0,0,0,yarnBall);
 /* wound yarn: bands of thin twisted strands lying side by side. One instanced ring keeps it to a single draw call */

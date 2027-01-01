@@ -10,6 +10,8 @@ const SOLIDS=[...WALLS,...TOWNTREES.map(([x,z])=>[x,z,0,0,.32]),...[-22,-8,7,16]
  [-8,25,2.5,2,0,got(6)],[-24,-12,2.5,1.2,0,got(7)],[20,16,0,0,1.5,got(8)],
  ...[[-23,5],[-23.8,-4],[22,7],[22,-2],[-19,18],[-23,10],[13,25],[7,25],[16,-20],[-16,-20]].map(([x,z])=>[x+.4,z,0,0,.6])];
 /* low run of the yarn conveyor, a slanted line outside the pulling and knitting areas */
+/* the legs of the yarn counter beside the road */
+for(const k of[-1,1])SOLIDS.push([BOARD_AT.x+k*1.6*Math.cos(BOARD_AT.turn),BOARD_AT.z-k*1.6*Math.sin(BOARD_AT.turn),0,0,.2]);
 for(let i=-5;i<=5;i++)SOLIDS.push([10.5+i*.75,-10.5+i*.75,0,0,.5,own("belt")]);
 const inRoom=i=>i===1?Math.abs(me.x)<SH&&Math.abs(me.z)<SH:Math.abs(me.x-ROOMS[i][0])<3.9&&Math.abs(me.z-ROOMS[i][1])<3.4;
 const atRobe=()=>Math.hypot(me.x-22,me.z+15)<2.4;
@@ -130,7 +132,7 @@ function step(dt){if(S.done||!playing)return;if(S.used>0||S.hn>0)S.time+=dt;
  while(S.found<FINDS.length&&S.used>=FINDS[S.found][1]){say(`A ${FINDS[S.found][0].toLowerCase()} came out of the yarn!`);S.found++;sfx("find")}
  if(TOTAL-S.used<.5){S.used=TOTAL;S.done=true;job=null;S.hand=null;S.hn=0;save();finish()}}
 function buy(id){const it=shopList(S.o).find(x=>x.id===id);if(!it||S.money<it.price-1e-6)return;S.money-=it.price;S.o[id]=(S.o[id]||0)+1;if(id.startsWith("dye")){const from=Math.ceil(S.first+S.sewn-1e-6);S.dm=S.dm.filter(m=>m[0]<from).concat([[from,owned(S.o)]]);recolour()}P=params(S.o,S.n);say(`${it.name}: ${it.eff.toLowerCase()}.`);sfx("buy");shopKey=null;save();hud();placeTailor();if(EQ.some(e=>e[0]===id))reveal(id,it)}
-function hud(){$("money").textContent="$"+fmt(S.money+1e-6);$("left").textContent=Math.ceil(TOTAL-S.used).toLocaleString("en-US");
+function hud(){$("money").textContent="$"+fmt(S.money+1e-6);yarnBoard(Math.ceil(TOTAL-S.used));
  $("inv").textContent=(S.hand==="goods"?`Clothes in your shopping bags: ${fmt(S.hn)}`:S.hand?`In your hands: ${fmt(S.hn)} m of ${S.hand}`:"Your hands are empty");
  $("rate").textContent=`${[[S.bin,"yarn at the loom"],[S.out,"cloth at the loom"],[S.cloth,"m of cloth to sew"],[S.sewn,"clothes ready"]].filter(a=>a[0]>=.001).map(a=>fmt(a[0])+" "+a[1]).join(" · ")}`;
  $("found").textContent=`Free upgrades: ${S.n} of ${FREE.length}`+(S.n<FREE.length?`, next at ${fmt(FREE[S.n][0])} m`:"");
