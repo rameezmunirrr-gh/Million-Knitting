@@ -77,18 +77,38 @@ const yarnBoard=(()=>{const g=group(BOARD_AT.x,0,BOARD_AT.z);g.rotation.y=BOARD_
    for(const k in BARS){x.fillStyle=LIT[ch].includes(k)?"#ffc93c":"#1d2033";bar(BARS[k],at,148)}at+=W+26}
   x.restore();tex.needsUpdate=true}})();
 /* mountain */
-const mount=group(0,0,-42),yarnBall=group(0,0,0,mount);ball(.985,"#a82a5c",0,0,0,yarnBall);
-/* wound yarn: bands of thin twisted strands lying side by side. One instanced ring keeps it to a single draw call */
-{const c=document.createElement("canvas");c.width=c.height=64;const g=c.getContext("2d");g.fillStyle="#fff";g.fillRect(0,0,64,64);
- g.strokeStyle="rgba(90,0,40,.28)";g.lineWidth=5;for(let x=-64;x<128;x+=16){g.beginPath();g.moveTo(x,0);g.lineTo(x+32,64);g.stroke()}
- const tex=new T.CanvasTexture(c);tex.wrapS=tex.wrapT=T.RepeatWrapping;tex.repeat.set(90,1);tex.anisotropy=4;
- const B=24,N=9,rings=new T.InstancedMesh(new T.TorusGeometry(1,.013,6,96),new T.MeshLambertMaterial({map:tex,emissive:"#451027"}),B*N),o=new T.Object3D(),col=new T.Color(),Z=new T.Vector3(0,0,1),
+const mount=group(0,0,-42),yarnBall=group(0,0,0,mount);
+/* its own dice, so that drawing the ball does not move the trees and everything else placed by chance() */
+const ballDice=(()=>{let n=11;return()=>(n=n*16807%2147483647)/2147483647})();
+/* the layers underneath: hundreds of strands painted on the core, each wound right round it, so no gap looks flat */
+{const W=2048,H=1024,c=document.createElement("canvas");c.width=W;c.height=H;const g=c.getContext("2d");g.fillStyle="#8e2150";g.fillRect(0,0,W,H);g.lineCap="round";
+ const TINT=["#b0306a","#c4356f","#d9487f","#a82a5c","#cf4278"],n=new T.Vector3(),u=new T.Vector3(),v=new T.Vector3(),p=new T.Vector3();
+ for(let k=0;k<420;k++){n.set(ballDice()-.5,ballDice()-.5,ballDice()-.5).normalize();u.set(1,0,0).cross(n).normalize();v.crossVectors(n,u);
+  const pts=[];for(let i=0,last;i<=180;i++){const a=i/180*Math.PI*2;p.copy(u).multiplyScalar(Math.cos(a)).addScaledVector(v,Math.sin(a));
+   const x=((Math.atan2(p.z,-p.x)/(Math.PI*2)+1)%1)*W,y=Math.acos(Math.max(-1,Math.min(1,p.y)))/Math.PI*H;
+   pts.push([x,y,last!==undefined&&Math.abs(x-last)<W/2]);last=x}
+  for(const[width,style,off]of[[9,"rgba(50,0,24,.55)",2],[6,TINT[k%5],0],[1.6,"rgba(255,190,215,.4)",-1.5]]){g.lineWidth=width;g.strokeStyle=style;g.beginPath();
+   for(const[x,y,join]of pts)join?g.lineTo(x,y+off):g.moveTo(x,y+off);g.stroke()}}
+ const tex=new T.CanvasTexture(c);tex.anisotropy=8;
+ yarnBall.add(new T.Mesh(new T.SphereGeometry(.985,72,48),new T.MeshLambertMaterial({map:tex,emissive:"#35091c"})))}
+/* the top layer: bands of plied strands lying side by side. One instanced ring keeps it to a single draw call */
+{const c=document.createElement("canvas");c.width=c.height=64;const g=c.getContext("2d");g.fillStyle="#e4e4e4";g.fillRect(0,0,64,64);
+ /* the twist of the plies: a shadowed groove, then a lit crest, over and over */
+ for(const[style,width,dx]of[["rgba(70,0,34,.32)",6,0],["rgba(255,255,255,.7)",8,9]]){g.strokeStyle=style;g.lineWidth=width;for(let x=-64;x<128;x+=21.33){g.beginPath();g.moveTo(x+dx,0);g.lineTo(x+dx+32,64);g.stroke()}}
+ const tex=new T.CanvasTexture(c);tex.wrapS=tex.wrapT=T.RepeatWrapping;tex.repeat.set(80,1);tex.anisotropy=8;
+ const B=34,N=10,rings=new T.InstancedMesh(new T.TorusGeometry(1,.0088,5,88),new T.MeshLambertMaterial({map:tex,emissive:"#3d0d21"}),B*N),o=new T.Object3D(),col=new T.Color(),Z=new T.Vector3(0,0,1),
   SHADES=["#d9487f","#c4356f","#e8739f","#b92f68","#e05a8d"];
- for(let i=0;i<B;i++){const y=1-(i+.5)*2/B,a=i*2.39996,q=Math.sqrt(1-y*y),n=new T.Vector3(q*Math.cos(a),y,q*Math.sin(a)),shift=((i*7)%11-5)*.035;
-  for(let j=0;j<N;j++){const h=shift+(j-(N-1)/2)*.025,s=Math.sqrt(1-h*h)*(1+((i*5)%B)*.0007);
+ for(let i=0;i<B;i++){const y=1-(i+.5)*2/B,a=i*2.39996,q=Math.sqrt(1-y*y),n=new T.Vector3(q*Math.cos(a),y,q*Math.sin(a)),shift=((i*7)%11-5)*.04;
+  for(let j=0;j<N;j++){const h=shift+(j-(N-1)/2)*.0165,s=Math.sqrt(1-h*h)*(.998+((i*7)%B)*.00036+Math.sin(j*2.1+i)*.0008);
    o.quaternion.setFromUnitVectors(Z,n);o.position.copy(n).multiplyScalar(h);o.scale.set(s,s,1);o.updateMatrix();rings.setMatrixAt(i*N+j,o.matrix);
-   rings.setColorAt(i*N+j,col.set(SHADES[(i+(j%3===0?1:0))%5]))}}
+   rings.setColorAt(i*N+j,col.set(SHADES[(i+(j%3===0?1:0))%5]).offsetHSL(0,0,Math.sin(j*5+i*3)*.025))}}
  yarnBall.add(rings)}
+/* a few strands that have slipped and stand a little proud of the rest */
+{const mat=new T.MeshLambertMaterial({color:"#ee82ac",emissive:"#4a1028"}),n=new T.Vector3(),u=new T.Vector3(),v=new T.Vector3();
+ for(let k=0;k<9;k++){n.set(ballDice()-.5,ballDice()-.5,ballDice()-.5).normalize();u.set(0,1,0).cross(n).normalize();v.crossVectors(n,u);
+  const span=.35+ballDice()*.5,lift=.025+ballDice()*.03,lean=(ballDice()-.5)*.3;
+  const pts=Array.from({length:9},(_,i)=>{const t=i/8,a=(t-.5)*span;return n.clone().multiplyScalar(Math.cos(a)).addScaledVector(u,Math.sin(a)).addScaledVector(v,Math.sin(t*Math.PI)*lean*span).setLength(1.008+Math.sin(t*Math.PI)*lift)});
+  yarnBall.add(new T.Mesh(new T.TubeGeometry(new T.CatmullRomCurve3(pts),40,.0045,5),mat))}}
 /* The ball's size is worked out from the yarn on it. 1 unit is 1 m. Wound yarn fills about 60% of its space, so with
    3.12 mm chunky yarn:  4/3 pi r^3 x PACK = metres x pi (d/2)^2.  A billion metres is a ball 29 m across */
 const YARN_D=.00312,PACK=.6,ballRadius=m=>Math.cbrt(Math.max(0,m)*3*YARN_D*YARN_D/(16*PACK));

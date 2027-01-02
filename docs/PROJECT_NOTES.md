@@ -60,6 +60,10 @@ W A S D walk. Arrow keys, drag or mouse look (V) turn the head. E, Space or clic
 - The board shows the yarn still on the ball (`onBall()`), so it counts down as you pull, not when clothes sell.
 - `layThread()` in `js/links.js` runs the thread from the top of the ball to the top of the drum.
 
+## Deliveries to tables
+- `feed()` in `js/life.js` brings each finished piece from the machine (or cloth from the cloth conveyor) to its place on the table.
+- The yarn guide post stands only once the yarn conveyor is bought.
+
 ## The seller
 - With the zipline, a seller at the stall packs each order into the bags, basket or trolley (`js/life.js`, hooked into the sale through `packer` in `js/customers.js`).
 

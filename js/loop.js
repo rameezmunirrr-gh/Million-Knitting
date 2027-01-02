@@ -31,7 +31,7 @@ function frame(now){const dt=Math.max(0,Math.min(.1,(now-prev)/1000));prev=now;c
  moveCustomers(dt);moveTownsfolk(dt);wind.value=clock;animate(dt);dodgeBuyers(dt);duckTick(dt);
  /* packing: pieces leave the sewing table one after another, fly across and drop into the bag on the packing table */
  const packs=!!job&&job.kind==="take"&&job.i===3,pq=packs?Math.min(1,job.t/job.dur):0,leaving=packs?Math.min(P.D,S.sewn):0,gone=Math.floor(leaving*Math.min(1,pq*1.3));
- {const n=S.bin<1?0:Math.min(5,1+Math.floor(Math.log10(S.bin)/1.3));tableYarn.forEach((b,i)=>b.visible=i<n);folded.forEach((q,i)=>q.visible=i<Math.ceil(S.out-.001));const k=Math.max(0,Math.min(8,Math.ceil(S.sewn-gone-.001)));sewn[0].set(Array.from({length:k},(_,i)=>dyed(firstReady()+gone+i)));for(const q of tableNeedles)q.visible=!knitting}
+ {const n=S.bin<1?0:Math.min(5,1+Math.floor(Math.log10(S.bin)/1.3));tableYarn.forEach((b,i)=>b.visible=i<n);outFeed(Math.ceil(S.out-.001),dt);const k=Math.max(0,Math.min(8,Math.ceil(S.sewn-gone-.001)));sewn[0].set(Array.from({length:k},(_,i)=>dyed(firstReady()+gone+i)));for(const q of tableNeedles)q.visible=!knitting}
  {packBag.root.visible=packs;if(packs)packBag.dye(dyed(firstReady()));
   flyers.forEach((w,i)=>{const t=(pq-i*.06)/.5;w.root.visible=packs&&i<Math.ceil(leaving-.001)&&t>0&&t<1;if(!w.root.visible)return;w.show(dyed(firstReady()+i));
    w.root.position.set(.1-.3*t,1.12+.26*t+Math.sin(t*Math.PI)*.45,1.9*(1-t));w.root.scale.setScalar(1-.4*t)})}

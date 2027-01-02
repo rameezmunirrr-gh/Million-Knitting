@@ -177,8 +177,11 @@ const GUIDE=[11.9,2.75,-.55];
 /* where each knitting machine takes its yarn in, and how far its side is from its middle */
 const INTAKE={loom:[15,2.1,-.25],crank:[14.55,2.04,-.35],circ:[14.28,2.55,0],pedal:[14.9,2.55,0],motor:[14.7,2.05,.1],drum:[15,2.45,0],mega:[15,4.05,0]},
  DEEP={needles:.6,loom:.75,crank:.55,circ:.65,pedal:.85,motor:1,drum:1.35,mega:1.55};
-{const g=link(()=>P.mach!=="needles"&&(stands("belt")||S.bin>=.001),"knit");post(g,GUIDE,1.09);yarnLine(g,[[11.6,1.3,.05],GUIDE])}
-for(const[id,at_]of Object.entries(INTAKE)){yarnLine(link(()=>P.mach===id&&(stands("belt")||S.bin>=.001),"knit"),[GUIDE,at_])}
+/* the guide post is there to catch the thread from the conveyor. Without one the thread runs straight off the table */
+const ON_TABLE=[11.6,1.3,.05];
+{const g=link(()=>P.mach!=="needles"&&stands("belt"),"knit");post(g,GUIDE,1.09);yarnLine(g,[ON_TABLE,GUIDE])}
+for(const[id,at_]of Object.entries(INTAKE)){yarnLine(link(()=>P.mach===id&&stands("belt"),"knit"),[GUIDE,at_]);
+ yarnLine(link(()=>P.mach===id&&!stands("belt")&&S.bin>=.001,"knit"),[ON_TABLE,at_])}
 {const g=link(()=>stands("mega")&&!!S.o.twin,"knit");yarnLine(g,[INTAKE.mega,[15,2.98,2.85],[15,2.98,5.15]])}
 /* the auto-knit motor drives the machine with a belt */
 const driveBox=[15.3,-2,.05,1,0,()=>!S.done&&stands("auto")&&P.mach!=="needles"];SOLIDS.push(driveBox);

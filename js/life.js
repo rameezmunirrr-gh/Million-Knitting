@@ -1,6 +1,18 @@
 /* Things that make the works add up: a seller and stock at the stall, cloth waiting on the sewing table, a truck driver,
    a yarn bin and a parcel store that grow, piles for big amounts and a few pieces of furniture. Loads after sky.js */
-let craneTick=()=>{},sellerTick=()=>{};
+let craneTick=()=>{},sellerTick=()=>{},outFeed=()=>{};
+/* A stack that is delivered, not just shown. Each new piece comes in from `from` spread out flat, folds up on the way
+   and lands in its own place. Call the result with how many the stack should hold */
+function feed(slots,parent,from){let shown=-1,wait=0;const air=[];
+ return(want,dt,travels=true)=>{want=Math.max(0,Math.min(slots.length,want));
+  if(shown<0||!travels||want<shown)shown=want;
+  while(air.length&&shown+air.length>want)parent.remove(air.pop().q);
+  if((wait-=dt)<=0&&shown+air.length<want){const to=slots[shown+air.length],q=to.clone();q.visible=true;parent.add(q);air.push({q,to,t:0});wait=.3}
+  for(const f of air){f.t+=dt;const u=Math.min(1,f.t/.8),e=u*u*(3-2*u),fold=Math.max(0,(u-.55)/.45),a=from(),b=f.to.position;
+   f.q.position.set(a[0]+(b.x-a[0])*e,a[1]+(b.y-a[1])*e+Math.sin(u*Math.PI)*.95,a[2]+(b.z-a[2])*e);
+   f.q.scale.set(1.5-.5*fold,.3+.7*fold,1.35-.35*fold);f.q.rotation.y=f.to.rotation.y}
+  while(air.length&&air[0].t>=.8){parent.remove(air.shift().q);shown++}
+  slots.forEach((m,i)=>m.visible=i<shown)}}
 {
 /* ---------- the stall: samples on the counter, and a seller once sales run by themselves ---------- */
 const stock=Array.from({length:5},(_,i)=>{const w=wardrobe(scene,.52);w.root.position.set(-11,1.05,-.92+i*.46);w.root.rotation.y=1.5708+Math.sin(i*3)*.2;return w});
@@ -39,6 +51,10 @@ seller.visible=false;SOLIDS.push([-11,-1.95,0,0,.35,()=>!!S.o.zip]);
   f.arms.forEach((m,i)=>{const w=clock*18+i*Math.PI;m.sh.rotation.set(-1+Math.sin(w)*.55,0,m.k*.08);m.el.rotation.x=-.8+Math.cos(w)*.45})}}
 /* ---------- cloth waiting on the sewing table, and the packing table's stock ---------- */
 const waiting=Array.from({length:6},(_,i)=>{const m=folded_(scene,"#e8739f",.36,.44,-.72,1.022+i*.047,11.05,3,.015);m.rotation.y=Math.sin(i*5)*.08;return tint(m,i)});
+/* off the needles, or out of the side of the machine, on to the knitting table */
+outFeed=feed(folded,tableG,()=>P.mach==="needles"?[-.1,1.14,-.35]:[3.2,1.25,.1]);
+/* off the end of the cloth conveyor on to the sewing table */
+const clothFeed=feed(waiting,scene,()=>[.45,1.12,11.15]);
 const packed=packing.children.filter(o=>o.userData.cloth);
 /* ---------- the truck's driver ---------- */
 window.forceMan=true;const driver=person("#2f62c9",truck);window.forceMan=false;driver.scale.setScalar(.74);driver.position.set(1.62,.74,0);driver.rotation.y=1.5708;driver.userData.sit="rest";
@@ -112,7 +128,7 @@ recolour();
 function lifeTick(dt){if(!(dt>0))return;
  const on=S.used>0&&!S.done,inks=owned(S.o);stock.forEach((w,i)=>{w.root.visible=on&&(!sale||sale.packed)&&i<Math.min(5,1+Math.floor(Math.log10(1+S.used)));if(w.root.visible)w.show(i+6*inks[i%inks.length])});
  seller.visible=!!S.o.zip;sellerTick(dt);
- const k=S.cloth>=.001?Math.min(6,1+Math.floor(Math.log2(1+S.cloth/4)/2)):0;waiting.forEach((m,i)=>m.visible=i<k);
+ const k=S.cloth>=.001?Math.min(6,1+Math.floor(Math.log2(1+S.cloth/4)/2)):0;clothFeed(k,dt,!!S.o.cbelt);
  const stocked=S.sewn>=.001||!!job&&job.kind==="take"&&job.i===3;for(const m of packed)m.visible=stocked;
  driver.visible=!!S.o.truck;const load=S.lorry||0,n=load>0?Math.min(cargo.children.length,1+Math.floor(Math.log2(1+load/8))):0;cargo.children.forEach((c,i)=>c.visible=i<n);
  bin.visible=!!S.o.belt;const fill=S.bin>=.001?Math.max(1,Math.ceil(24*Math.min(1,S.bin/P.bin))):0;binYarn.forEach((b,i)=>b.visible=i<fill);
