@@ -80,3 +80,17 @@ h1,h2{font-family:"Baloo 2",system-ui,sans-serif;color:var(--yarn);margin:0}
 .cap b{position:absolute;left:22px;top:-14px;background:var(--yarn);color:#fff;border-radius:99px;padding:1px 14px;font-size:16px}
 .cap.mayor{outline-color:var(--teal)}.cap.mayor b{background:var(--teal)}
 .cine .tint{position:absolute;inset:0;opacity:0;background:linear-gradient(#27304d,#4a5578 60%,transparent)}
+/* the controls on the opening screen: they glow three times, then fade. Their space stays, so Start does not move */
+#intro{align-content:center;gap:14px}
+#intro p:empty{display:none}
+#intro h1{margin-bottom:12px}
+#intro>#howto{background:none;padding:0;color:#fff;text-align:left;text-shadow:0 1px 3px #000}
+#howto kbd{text-shadow:none}
+#howto span{display:flex;align-items:center;gap:10px;margin:7px 0}
+#howto i{display:flex;justify-content:flex-end;gap:4px;min-width:150px;font-style:normal}
+#howto kbd{font:800 14px Nunito,system-ui,sans-serif;min-width:30px;box-sizing:border-box;text-align:center;padding:5px 8px;border-radius:7px;background:#fff;color:var(--ink);box-shadow:0 3px 0 #b9bdd4}
+#howto.go{animation:howto-go .6s 4.2s forwards}
+#howto.go kbd{animation:key-glow 1.4s ease-in-out 3}
+@keyframes key-glow{50%{background:#ffe27a;box-shadow:0 3px 0 #c99a12,0 0 18px 6px #ffd21f}}
+@keyframes howto-go{to{opacity:0;visibility:hidden}}
+@media (prefers-reduced-motion:reduce){#howto.go kbd{animation:none}}

@@ -156,3 +156,6 @@ The game uses three.js r128. Progress is saved in the browser under `yarn-mounta
 - The ball lands at `LAND_AT`. Rumble and screams come in step 6.
 - Step 3: `herTick` is shot 3 (a `cut` in `SHOTS` gives the close-up). The landing (shake, squash, dust, leaves, people ducking) is in `stageTick`.
 - Step 4: `talkTick` is shot 5. `mayorTick` only ticks while the intro runs, so the intro sets his face and actions; `mayor.calm()` resets him.
+
+## Opening screen
+- No story text (the intro tells it). `#howto` shows the controls, which glow three times and fade. The empty `<p>` in `#intro` is kept for the load-error message.

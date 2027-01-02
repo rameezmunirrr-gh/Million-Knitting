@@ -30,3 +30,5 @@ $("again").onclick=restart;$("close").onclick=()=>$("end").hidden=true;
 for(const b of document.querySelectorAll("button"))b.addEventListener("click",()=>b.blur());
 addEventListener("visibilitychange",()=>{save();prev=performance.now()});addEventListener("pagehide",save);
 wear();hud();requestAnimationFrame(frame);
+/* started only once the game has drawn, so loading does not eat the three glows */
+requestAnimationFrame(()=>requestAnimationFrame(()=>$("howto").classList.add("go")));
