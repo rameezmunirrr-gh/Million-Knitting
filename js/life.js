@@ -79,7 +79,7 @@ function findsTick(dt){if(S.found<seen)seen=S.found;
   const carrying=q>=.5,k=carrying?(q-.5)*2:q*2,e=k*k*(3-2*k);arm.rotation.y=carrying?BALL+(REEL-BALL)*e:REEL+(BALL-REEL)*e;load.visible=carrying&&busy}}
 recolour();
 function lifeTick(dt){if(!(dt>0))return;
- const on=S.used>0&&!S.done;stock.forEach((w,i)=>{w.root.visible=on&&!sale&&i<Math.min(5,1+Math.floor(Math.log10(1+S.used)));if(w.root.visible)w.show(dyed(i*7))});
+ const on=S.used>0&&!S.done,inks=owned(S.o);stock.forEach((w,i)=>{w.root.visible=on&&!sale&&i<Math.min(5,1+Math.floor(Math.log10(1+S.used)));if(w.root.visible)w.show(i+6*inks[i%inks.length])});
  seller.visible=!!S.o.zip;
  const k=S.cloth>=.001?Math.min(6,1+Math.floor(Math.log2(1+S.cloth/4)/2)):0;waiting.forEach((m,i)=>m.visible=i<k);
  const stocked=S.sewn>=.001||!!job&&job.kind==="take"&&job.i===3;for(const m of packed)m.visible=stocked;
