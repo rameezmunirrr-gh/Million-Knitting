@@ -91,7 +91,7 @@ W A S D walk. Arrow keys, drag or mouse look (V) turn the head. E, Space or clic
 ## To do
 - Laptop first. Phone work waits until the game is final (owner, 29 December).
 - [ ] Before publishing: confirm the hand model's licence from its download page. The owner says it is free licensed, from a free 3D model website.
-- [ ] In-game intro cutscene (replaces the intro video). Steps 1-3 of 6 done; next is step 4 (shot 5).
+- [ ] In-game intro cutscene (replaces the intro video). Steps 1-4 of 6 done; next is step 5 (shots 6 and 7).
 - [ ] Visual stages for bigger upgrades (waiting for the owner's ideas). Circular and pedal knitters now have models (left of the table); check them by eye.
 - [ ] Optional: realistic animated character models (.glb).
 - [ ] Check by eye and on a phone: walking animation, loose clothes, hands, queue, touch hold-to-knit, catalogue layout, frame rate.
@@ -155,3 +155,4 @@ The game uses three.js r128. Progress is saved in the browser under `yarn-mounta
 - Step 2: `stageStart/stageTick/stageEnd` hold the clouds, opening, ball fall, leaves, crowd and panic. The work spots and yarn board are hidden until shot 6. `gale` in `nature.js` bends trees.
 - The ball lands at `LAND_AT`. Rumble and screams come in step 6.
 - Step 3: `herTick` is shot 3 (a `cut` in `SHOTS` gives the close-up). The landing (shake, squash, dust, leaves, people ducking) is in `stageTick`.
+- Step 4: `talkTick` is shot 5. `mayorTick` only ticks while the intro runs, so the intro sets his face and actions; `mayor.calm()` resets him.

@@ -10,7 +10,8 @@ const SHOTS=[
  {name:"Heroine comes out",len:7,eye:[[5,1.8,-9.5],[6.5,1.6,-10.8]],look:[[14,1.4,-15],[12,1.2,-15]],
   cut:{at:3.8,eye:[[9.5,1.05,-16.5],[9.85,1.1,-16.2]],look:[[11.2,1.05,-15],[11.2,1.12,-15]]}},
  {name:"Impact",len:6,eye:[[-5,7,-6],[-6,10,-7]],look:[[0,13,-42],[0,8,-42]]},
- {name:"The problem",len:10,eye:[[-5,1.8,-2],[-6.5,1.7,-3]],look:[[-10,1.5,-4],[-10,1.5,-4]],
+ {name:"The problem",len:10,eye:[[5.2,1.2,-10.9],[4.95,1.15,-11.35]],look:[[3.75,1.13,-13.2],[3.75,1.13,-13.2]],
+  cut:{at:3.7,eye:[[2.25,1.55,-9.8],[1.85,1.65,-10.6]],look:[[1.05,1.45,-12.8],[1,1.55,-12.8]]},
   say:[[.6,3.4,HERO_WHO,"It's a Huge Knit!!"],[4,9.6,MAYOR_WHO,"Oh no, the road is blocked, we can't call for help! And our people can't travel!"]]},
  {name:"The plan",len:10,eye:[[17,10,15],[-17,10,15]],look:[[0,1,-2],[0,1,-2]],
   say:[[5.2,9.6,HERO_WHO,"Don't worry mayor, I'm gonna make this catastrophe a good news."]]},
@@ -110,7 +111,8 @@ function stageStart(){
   const f=FOLK.find(f=>f.g===g),gape=new T.Mesh(gapeGeo,gapeMat),mark=new T.Sprite(new T.SpriteMaterial({map:shout,transparent:true}));
   gape.position.set(0,-.108,.176);gape.scale.set(.9,1.25,.5);f.head.add(gape);mark.position.set(0,2.45,0);mark.scale.setScalar(.45);g.add(mark);gape.visible=mark.visible=false;
   return{f,gape,mark,i,ry:g.rotation.y,y:g.position.y,rider:!!g.userData.ride}});
- return{props,fx,clouds,glow,leaves,roll,crowd,folk,dust,burst,bv,hero,her,blow:0}}
+ const mayorWas=saved(mayor.root),talk=new T.Mesh(gapeGeo,gapeMat);talk.position.set(0,-.142,.172);talk.visible=false;mayor.head.add(talk);
+ return{mayorWas,talk,props,fx,clouds,glow,leaves,roll,crowd,folk,dust,burst,bv,hero,her,blow:0}}
 function stageEnd(c){
  for(const{o,vis}of c.props)o.visible=vis;
  for(const{o,pos,ry}of c.crowd){o.position.copy(pos);o.rotation.y=ry}
@@ -118,6 +120,7 @@ function stageEnd(c){
  for(const p of c.folk){p.f.head.remove(p.gape);p.f.g.remove(p.mark);p.f.head.rotation.z=0;p.mark.material.dispose();if(!p.rider){p.f.g.rotation.y=p.ry;p.f.g.position.y=p.y}}
  scene.remove(c.fx);c.fx.traverse(o=>{if(o.material){o.material.map&&o.material.map.dispose();o.material.dispose()}});c.leaves.geometry.dispose();c.burst.geometry.dispose();
  c.hero.visible=false;c.hero.userData.face=c.hero.userData.mouth=null;c.her.head.rotation.set(0,0,0);
+ mayor.calm();mayor.face("worried");mayor.head.remove(c.talk);mayor.root.position.copy(c.mayorWas.pos);mayor.root.rotation.y=c.mayorWas.ry;
  gale.value=0}
 function stageTick(t,dt,i){const C=introCine;
  const early=i<5,last=i===6;
@@ -150,14 +153,15 @@ function stageTick(t,dt,i){const C=introCine;
  lp.needsUpdate=true;C.leaves.material.opacity=g;
  /* the crowd strolls into the square, and everyone goes back to their own places for the last shot */
  const walk=Math.max(0,7.4-t);
- C.crowd.forEach((c,k)=>{if(last){c.o.position.copy(c.pos);c.o.rotation.y=c.ry;return}const d=k%2?1:-1;c.o.position.set(CROWD[k][0]+d*walk*.8,0,CROWD[k][1]);c.o.rotation.y=-d*Math.PI/2});
+ C.crowd.forEach((c,k)=>{if(last){c.o.position.copy(c.pos);c.o.rotation.y=c.ry;return}const d=k%2?1:-1;/* they back away to leave room for the talking */
+  c.o.position.set(CROWD[k][0]+d*walk*.8,0,CROWD[k][1]-(i>=4?7:0));c.o.rotation.y=-d*Math.PI/2});
  for(const r of C.roll){if(t<7.6||last){r.held=null;continue}
   r.held=r.held||{a:r.q.a,p:r.q.g.position.clone()};
   /* nobody stands in front of her house when she comes out */
   while(i>1&&Math.hypot(r.held.p.x-14,r.held.p.z+15)<9){r.held.a+=.3;const[x,z]=ringAt(r.held.a);r.held.p.set(x,0,z)}r.q.a=r.held.a;r.q.g.position.copy(r.held.p)}
  for(const p of C.folk){const{f,i:n}=p,from=7.5+(n*.37)%1.3,on=t>=from&&t<27;
   p.gape.visible=on;p.mark.visible=on&&(t-from)%2.4<1.5;
-  if(!on){if(!p.rider){f.g.position.y=p.y;if(!queue.some(c=>c.g===f.g))f.g.rotation.y=p.ry}f.head.rotation.z=0;continue}
+  if(!on){if(!p.rider&&(last||t<from)){f.g.position.y=p.y;if(!queue.some(c=>c.g===f.g))f.g.rotation.y=p.ry}f.head.rotation.z=0;continue}
   const k=span(t,from,from+.35),at=f.g.position;
   if(!p.rider&&!f.g.userData.sit){const want=Math.atan2(-at.x,-42-at.z),was=p.face??f.g.rotation.y;
    f.g.rotation.y=p.face=was+Math.atan2(Math.sin(want-was),Math.cos(want-was))*Math.min(1,dt*7);f.g.position.y=p.y+Math.abs(Math.sin((t-from)*9))*.2*Math.max(0,1-(t-from))}
@@ -171,7 +175,7 @@ function stageTick(t,dt,i){const C=introCine;
   else if(n%3===1){arm(l,-2.5,.35,-2);arm(r,-2.5,.35,-2)}                                    /* hands on the head */
   else{const w=Math.sin(t*13+n)*.4;arm(l,-2.6,.55+w,-.4);arm(r,-2.6,.55-w,-.4)}}}           /* flails */
 /* ----- shot 3: she hurries out of her door, stops on the footpath, looks up and gasps ----- */
-function herTick(t,i){const{hero,her}=introCine;hero.visible=i===2;if(i!==2)return;
+function herTick(t,i){const{hero,her}=introCine;hero.visible=i===2||i===4;talkTick(t,i);if(i!==2)return;
  const s=t-14,go=Math.max(0,Math.min(1,(s-.4)/2.2)),x=18.4-7.2*(go*(2-go)),z=-15,U=hero.userData,
   arm=(a,up,out,bend)=>{a.sh.rotation.set(up,0,a.k*out);a.el.rotation.x=bend},[l,r]=her.arms,
   up=span(s,3,3.6),gasp=span(s,4,4.35),toBall=Math.atan2(-x,-42-z),turn=span(s,2.4,3.1);
@@ -184,4 +188,26 @@ function herTick(t,i){const{hero,her}=introCine;hero.visible=i===2;if(i!==2)retu
  her.head.rotation.set(-.4*up,0,s>4?Math.sin(t*9)*.04*Math.max(0,1-(s-4)/2):0);
  /* a startled little jump */
  hero.position.y+=Math.sin(Math.max(0,Math.min(1,(s-4)*2.4))*3.1416)*.22}
+/* ----- shot 5: she points at the ball and shouts, then the mayor clutches his head ----- */
+function talkTick(t,i){const{hero,her,talk,mayorWas}=introCine,here=i===4||i===5,s=t-27;
+ mayor.root.position.copy(mayorWas.pos);mayor.root.rotation.y=mayorWas.ry;talk.visible=false;
+ if(!here){if(mayor.action==="worry")mayor.calm();return}
+ mayor.root.position.set(.8,0,-12.8);mayor.root.rotation.y=.45;
+ const speaking=i===4&&s>=4&&s<9.2;
+ mayor.face(s<3.7?"surprised":"worried");
+ if(i===4&&s>=3.7){mayor.play("worry");talk.visible=speaking;talk.scale.set(1.5,.35+1.1*Math.abs(Math.sin(t*11)),.5)}
+ else if(mayor.action==="worry")mayor.calm();
+ if(i!==4)return;
+ const U=hero.userData,up=span(s,.5,.9),[l,r]=her.arms,yaw=.85;
+ hero.position.set(3.9,0,-13.1);hero.rotation.y=yaw;
+ /* while he talks she stands beside him, turned his way */
+ if(s>=3.7){hero.position.set(2.25,0,-13);hero.rotation.y=-.7}
+ U.face={"Eyebrows:Key 2":1};U.mouth=s>=.6&&s<3?(Math.sin(t*15)>0?"o":"smile"):"o";
+
+ if(s>=3.7){for(const a of her.arms){a.sh.rotation.set(-.95,0,-a.k*.12);a.el.rotation.x=-2.35}her.head.rotation.set(0,0,.08);hero.position.y=0;return}
+  /* one arm flung out at the ball, the other fist tucked up in excitement */
+ r.sh.rotation.set(-.35*up,0,r.k*(.09+1.95*up));r.el.rotation.x=-.12*(1-up);
+ l.sh.rotation.set(-.7*up,0,l.k*.1);l.el.rotation.x=-1.9*up;
+ her.head.rotation.set(-.12,0,Math.sin(t*7)*.05*up);
+ hero.position.y=Math.sin(Math.max(0,Math.min(1,(s-.5)*2.2))*3.1416)*.25}
 $("watch").onclick=()=>{openMenu(false);startIntro()};

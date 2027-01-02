@@ -105,6 +105,8 @@ function makeMayor(parent=scene){
  const api={root,head,bird,
   face(name){if(MAYOR_FACES.includes(name))mood=name},
   play(name){if(PIGEON_ACTS[name]){pa=name;pl=PIGEON_ACTS[name]}else if(MAYOR_ACTS[name]){act=name;left=MAYOR_ACTS[name][0];if(name==="feed"){pa="peck";pl=left}if(name==="worry"||name==="cheer"){pa="flap";pl=1.6}}},
+  /* drop whatever he and the pigeon are doing */
+  calm(){act=pa="rest";left=pl=0},
   get mood(){return mood},get action(){return act},
   tick(dt){if(!(dt>0))return;t+=dt;left-=dt;pl-=dt;if(left<=0)act="rest";if(pl<=0)pa="rest";
    if(pa==="rest"&&(nextBird-=dt)<=0){nextBird=4+Math.random()*4;api.play(Math.random()<.6?"coo":"peck")}
@@ -158,6 +160,8 @@ SOLIDS.push([...MAYOR_AT,0,0,.4]);
 let mayorNear=false,mayorOwn=null,mayorClap=false,mayorIdle=8;
 /* he notices you, claps for what you buy, feeds the pigeon while you are away and cheers when the road opens */
 function mayorTick(dt){if(!(dt>0))return;
+ /* the intro directs him itself */
+ if(typeof introCine!=="undefined"&&introCine){mayor.tick(dt);return}
  const dx=me.x-MAYOR_AT[0],dz=me.z-MAYOR_AT[1],d=Math.hypot(dx,dz),was=mayorNear;mayorNear=playing&&d<(was?7.5:6);
  const have=Object.values(S.o).reduce((a,b)=>a+b,0);if(mayorOwn!==null&&have>mayorOwn)mayorClap=true;else if(have<mayorOwn)mayorClap=false;mayorOwn=have;
  /* nothing sold yet means the road has only just been blocked */
