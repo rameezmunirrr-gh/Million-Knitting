@@ -55,6 +55,11 @@ W A S D walk. Arrow keys, drag or mouse look (V) turn the head. E, Space or clic
 
 - Buying a machine or piece of equipment plays a reveal (`js/reveal.js`): the player leaves the shop in awe, then it slams down. Click to skip.
 
+## The ball
+- Its radius comes from the metres on the board by real volume (`ballRadius()` in `js/town.js`), so it shrinks with the cube root: half the yarn is still 79% as wide.
+- The board shows the yarn still on the ball (`onBall()`), so it counts down as you pull, not when clothes sell.
+- `layThread()` in `js/links.js` runs the thread from the top of the ball to the top of the drum.
+
 ## The seller
 - With the zipline, a seller at the stall packs each order into the bags, basket or trolley (`js/life.js`, hooked into the sale through `packer` in `js/customers.js`).
 

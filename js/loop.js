@@ -11,17 +11,18 @@ function frame(now){const dt=Math.max(0,Math.min(.1,(now-prev)/1000));prev=now;c
   const k=pushing()?Math.min(1,dt*4.5):1;vel.x+=(tx-vel.x)*k;vel.z+=(tz-vel.z)*k;me.x+=vel.x*dt;me.z+=vel.z*dt}
  /* winding the reel cart moves you by itself */
  if(cranking())crankTick(dt);else{collide();bounds()}carryPhysics(dt);
- /* the ball is only the yarn still on it, including the part of a pull already under way */
- const frac=Math.max(0,unpulled()-(job&&job.kind==="pull"?(job.spun||0)*Math.min(P.G,unpulled()):(S.wound||0)*Math.min(P.G,unpulled())))/TOTAL;mr+=((frac>0?2+12.5*Math.sqrt(frac):.01)-mr)*Math.min(1,dt*3);mount.scale.setScalar(mr);mount.position.set(0,mr*.93,-42);mount.visible=!S.done;
+ /* the ball is sized from the very number on the board, so the two always agree. It rests on the road */
+ mr=Math.max(.001,ballRadius(onBoard));mount.scale.setScalar(mr);mount.position.set(0,mr*.97,-42);mount.visible=!S.done&&onBoard>0;
+ ballShade.visible=mount.visible;ballShade.scale.set(mr*2.3,mr*2.3,1);
  if(!S.done){const dx=me.x,dz=me.z+42,d=Math.hypot(dx,dz)||1,min=mr+.6;if(d<min){me.x=dx/d*min;me.z=-42+dz/d*min}}
  /* the head rides each step, while the eyes stay on the spot ahead, so the view turns a little against the movement */
  gaitTick(dt);footfall();gait.floor=(gait.floor||0)+(groundAt(me.x,me.z)-(gait.floor||0))*Math.min(1,dt*15);cam.position.set(me.x+Math.cos(look.yaw)*gait.side,1.75+gait.floor-.6*stoop+gait.bob,me.z-Math.sin(look.yaw)*gait.side);
  cam.rotation.set(look.pitch-Math.atan(gait.bob/6),look.yaw+Math.atan(gait.side/6),gait.roll);
- /* one turn per circumference of yarn pulled, eased, and never faster than a turn every 2 s */
- spinTo=Math.min(spinTo+reeled/Math.max(2,mr),spin+1.6);reeled=0;
- spin+=Math.min((spinTo-spin)*Math.min(1,dt*4),Math.PI*dt);yarnBall.rotation.x=-spin;
- /* the thread leaves from the surface of the ball at reel height */
- const dy=1.4-mr*.93,from=-42+Math.sqrt(Math.max(0,mr*mr-dy*dy)),L=Math.max(.1,-11-from);strand.scale.y=strand.userData.len=L;strand.position.z=from+L/2;strand.visible=!S.done&&from<-11;
+ /* one turn per circumference of yarn pulled, eased, and never faster than a turn every 2 s. The yarn comes off the top,
+    so the top of the ball rolls towards the drum */
+ spinTo=Math.min(spinTo+reeled/Math.max(.15,mr),spin+1.6);reeled=0;
+ spin+=Math.min((spinTo-spin)*Math.min(1,dt*4),Math.PI*dt);yarnBall.rotation.x=spin;
+ layThread();
  const wig=job?Math.sin(clock*14):0,knitting=job&&job.kind==="knit";animateHands(dt);stretchThread();
  const t=target();arrow.visible=t>=0&&!S.done&&!job;if(t>=0)arrow.position.set(ST[t].x,4.2+Math.sin(clock*4)*.25,ST[t].z);arrow.rotation.y=clock*2;arrow.scale.setScalar(Math.max(.3,Math.min(.8,Math.hypot(me.x-arrow.position.x,me.z-arrow.position.z)/12)));
  {const w=new T.Vector3();for(const g of signs){g.getWorldPosition(w);const k=Math.max(.35,Math.min(1,Math.hypot(me.x-w.x,me.z-w.z)/9));g.scale.set(2.8*k,.7*k,1)}}

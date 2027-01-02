@@ -162,10 +162,15 @@ yarnLine(link(up("wheel"),"pull"),offDrum(-.6,[...wheelTouch([-.6,EYE],[-5,2.3],
 const spool_=need=>spun.find(o=>o.userData.by===need);
 const ON_DRUM=V([0,1,0]),LAND=V([0,0,0]);
 let reelAt=0;
-function drumTick(){const d=phase.pull;puller.rotation.x=d/DRUM.r;if(handPull()&&(!cranking()||job.ready)){const r=spool_("reel");r.rotation.x+=(d-reelAt)/.5;gear_("reel").userData.crank.rotation.x=r.rotation.x}reelAt=d;spool_("wheel").rotation.x=-d/2.1;
- /* the big thread from the ball lands on top of the drum */
- if(!strand.visible)return;const from=strand.position.z-strand.userData.len/2,[z,y]=wheelTouch([from,1.4],[DRUM.z,DRUM.y],DRUM.r);
- LAND.set(0,y-1.4,z-from);const L=LAND.length();strand.scale.y=L;strand.position.set(0,(y+1.4)/2,(from+z)/2);strand.quaternion.setFromUnitVectors(ON_DRUM,LAND.divideScalar(L))}
+function drumTick(){const d=phase.pull;puller.rotation.x=d/DRUM.r;if(handPull()&&(!cranking()||job.ready)){const r=spool_("reel");r.rotation.x+=(d-reelAt)/.5;gear_("reel").userData.crank.rotation.x=r.rotation.x}reelAt=d;spool_("wheel").rotation.x=-d/2.1;}
+/* The big thread: a straight line that just touches the top of the ball and the top of the drum, so it peels off the one
+   and winds on to the other at any size. THREAD keeps its two ends, as [z, y] */
+const THREAD={from:[-42,2*FULL_R],to:[DRUM.z,DRUM.y]};
+function layThread(){const cy=mr*.97,dz=DRUM.z+42,dy=DRUM.y-cy,D=Math.hypot(dz,dy),
+  a=Math.atan2(dy,dz)+Math.acos(Math.max(-1,Math.min(1,(mr*1.005-DRUM.r)/D))),c=Math.cos(a),s=Math.sin(a);
+ const from=THREAD.from=[-42+mr*1.005*c,cy+mr*1.005*s],to=THREAD.to=[DRUM.z+DRUM.r*c,DRUM.y+DRUM.r*s];
+ LAND.set(0,to[1]-from[1],to[0]-from[0]);const L=LAND.length();strand.visible=!S.done&&onBoard>0;
+ strand.scale.y=strand.userData.len=L;strand.position.set(0,(from[1]+to[1])/2,(from[0]+to[0])/2);strand.quaternion.setFromUnitVectors(ON_DRUM,LAND.divideScalar(L))}
 /* yarn leaves the far end of the conveyor for the guide on the knitting table */
 const GUIDE=[11.9,2.75,-.55];
 {const g=link(up("belt"),"pull");post(g,[15.2,2.7,-5.6]);yarnLine(g,[[14.5,.85,-6.5],[15.2,2.7,-5.6],GUIDE])}

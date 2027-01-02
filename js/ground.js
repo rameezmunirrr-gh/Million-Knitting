@@ -7,6 +7,8 @@ const FOOT_SHADE=(()=>{const c=document.createElement("canvas");c.width=c.height
  return new T.MeshBasicMaterial({map:new T.CanvasTexture(c),transparent:true,depthWrite:false})})();
 function shadow(par,w,len){const m=new T.Mesh(new T.PlaneGeometry(w,len),FOOT_SHADE);m.rotation.x=-Math.PI/2;m.position.y=.006;par.add(m);return m}
 const catShade=shadow(scene,.55,.85);
+/* the shadow that sits the great ball on the road; the loop sizes it */
+const ballShade=shadow(scene,1,1);ballShade.position.set(0,.085,-42);
 /* runs after everything has moved, just before drawing */
 function groundTick(){
  for(const f of FOLK){const g=f.g;if(g.parent!==scene)continue;

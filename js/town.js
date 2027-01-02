@@ -66,9 +66,10 @@ const yarnBoard=(()=>{const g=group(BOARD_AT.x,0,BOARD_AT.z);g.rotation.y=BOARD_
  const bar=([px,py,flat],ox,oy)=>{const len=flat?W:H/2,h=B/2;x.save();x.translate(ox+px,oy+py);if(!flat)x.rotate(Math.PI/2);x.beginPath();
   x.moveTo(2,0);x.lineTo(2+h,-h);x.lineTo(len-2-h,-h);x.lineTo(len-2,0);x.lineTo(len-2-h,h);x.lineTo(2+h,h);x.fill();x.restore()};
  let shown=null;
+ const across=d=>d>=1?`${d.toFixed(1)} m`:`${Math.round(d*100)} cm`;
  return n=>{if(n===shown)return;shown=n;x.fillStyle="#0b0d16";x.fillRect(0,0,1024,448);
   x.textAlign="center";x.textBaseline="middle";x.font="800 64px Nunito,sans-serif";x.fillStyle="#ff8fb8";x.fillText("YARN LEFT",512,66);
-  x.font="800 48px Nunito,sans-serif";x.fillStyle="#9aa3c7";x.fillText("METRES",512,390);
+  x.font="800 48px Nunito,sans-serif";x.fillStyle="#9aa3c7";x.fillText(`METRES  ·  BALL ${across(ballRadius(n)*2)} WIDE`,512,390);
   const text=n.toLocaleString("en-US"),wide=[...text].reduce((a,ch)=>a+(ch===","?34:W+26),-26);let at=(1024-wide)/2;
   /* a full billion is wider than the screen, so the figures squeeze to fit */
   x.save();x.translate(512,0);x.scale(Math.min(1,950/wide),1);x.translate(-512,0);
@@ -88,7 +89,13 @@ const mount=group(0,0,-42),yarnBall=group(0,0,0,mount);ball(.985,"#a82a5c",0,0,0
    o.quaternion.setFromUnitVectors(Z,n);o.position.copy(n).multiplyScalar(h);o.scale.set(s,s,1);o.updateMatrix();rings.setMatrixAt(i*N+j,o.matrix);
    rings.setColorAt(i*N+j,col.set(SHADES[(i+(j%3===0?1:0))%5]))}}
  yarnBall.add(rings)}
-let mr=14.5;
+/* The ball's size is worked out from the yarn on it. 1 unit is 1 m. Wound yarn fills about 60% of its space, so with
+   3.12 mm chunky yarn:  4/3 pi r^3 x PACK = metres x pi (d/2)^2.  A billion metres is a ball 29 m across */
+const YARN_D=.00312,PACK=.6,ballRadius=m=>Math.cbrt(Math.max(0,m)*3*YARN_D*YARN_D/(16*PACK));
+const FULL_R=ballRadius(TOTAL);
+let mr=FULL_R,onBoard=TOTAL;
+/* a chalk ring the width of the full ball, to judge the shrinking by */
+for(let i=0;i<60;i+=2){const m=mesh(new T.RingGeometry(FULL_R-.12,FULL_R+.12,4,1,i*Math.PI/30,Math.PI/36),"#f4f1ea",0,.075,-42);m.rotation.x=-Math.PI/2}
 for(const c of["#c4356f","#e8739f","#a82a5c"]){M(c).emissive=new T.Color(c);M(c).emissiveIntensity=.28}
 /* ---------- clothes ---------- */
 /* rows of V stitches painted once. It is nearly white, so the material colour still decides the colour */

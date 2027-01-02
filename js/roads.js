@@ -30,7 +30,9 @@ function truckBodies(){if(!truck.visible)return[];const c=Math.cos(truck.rotatio
 
 /* ---------- ducking under the yarn thread from the ball to the reel ---------- */
 /* 0 well clear of the thread, 1 right under it */
-function underThread(x,z){if(!strand.visible||z>-11.7||z<strand.position.z-strand.scale.y/2)return 0;return Math.max(0,Math.min(1,(1.7-Math.abs(x))/1.1))}
+function underThread(x,z){const[z0,y0]=THREAD.from,[z1,y1]=THREAD.to;if(!strand.visible||z>-11.7||z<z0)return 0;
+ /* only where it hangs at head height */
+ const h=y0+(y1-y0)*(z-z0)/(z1-z0);if(h<.8||h>1.9)return 0;return Math.max(0,Math.min(1,(1.7-Math.abs(x))/1.1))}
 let stoop=0;const worldAt=new T.Vector3();
 /* runs after animate(), which resets every joint each frame */
 function duckTick(dt){const ease=Math.min(1,dt*10);stoop+=(underThread(me.x,me.z)-stoop)*ease;

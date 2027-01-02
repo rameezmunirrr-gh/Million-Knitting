@@ -71,6 +71,8 @@ function target(){if(S.hand==="yarn")return 1;if(S.hand==="goods")return 2;if(S.
 let mouseHeld=false,actHeld=false,knitT=0;
 /* metres pulled since the last frame; the loop turns the yarn ball by this much */
 let reeled=0;
+/* what is on the ball right now: not yet pulled, less whatever the pull under way (or left on the reel) has taken */
+const onBall=()=>Math.max(0,unpulled()-(job&&job.kind==="pull"?job.spun||0:S.wound||0)*Math.min(P.G,unpulled()));
 const holding=()=>!!(keys.KeyE||keys.Space||mouseHeld||actHeld);
 /* by hand or loom it is one piece at a time; the bigger machines still make a batch */
 /* the loader and the winding wheel pull far more than any cart holds, so the yarn goes to the loom by itself */
@@ -162,7 +164,7 @@ const rollCash=roller(),rollYarn=roller();let boardT=0;
 function counters(dt){const money=cash(rollCash(S.money+1e-6,dt));
  for(const el of[$("money"),$("chapter").querySelector("b")])if(el&&el.textContent!==money)el.textContent=money;
  /* the board is a picture that has to be redrawn, so 30 times a second is enough */
- const yarn=Math.ceil(rollYarn(TOTAL-S.used,dt));if((boardT+=dt)>.033){boardT=0;yarnBoard(yarn)}}
+ onBoard=rollYarn(onBall(),dt);const yarn=Math.ceil(onBoard);if((boardT+=dt)>.033){boardT=0;yarnBoard(yarn)}}
 function hud(){
  const held=S.hand?`Carrying ${fmt(S.hn)} ${S.hand==="goods"?"clothes":`m ${S.hand}`}`:"";
  $("inv").textContent=held;$("inv").hidden=!held;
