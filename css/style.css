@@ -70,3 +70,12 @@ h1,h2{font-family:"Baloo 2",system-ui,sans-serif;color:var(--yarn);margin:0}
 .up.owned{border-color:#4a78c2;background:#eef4ff}.up.owned button{background:#4a78c2;color:#fff;cursor:default}
 @media (max-width:640px){#shut{position:absolute;top:10px;right:10px}#chapter{width:100%;margin:0}#shopbox{width:calc(100% - 12px);height:calc(100% - 12px)}#shop{grid-template-columns:minmax(0,1fr)}
  #shopbox:not([hidden])~#bottom,#shopbox:not([hidden])~#stick,#shopbox:not([hidden])~#act{visibility:hidden}}
+
+/* the opening cutscene: a Skip button, and captions stitched like a garment label */
+.cine{position:absolute;inset:0;z-index:9}
+.cine .fade{position:absolute;inset:0;background:#000;opacity:0}
+.cine button{position:absolute;top:max(10px,env(safe-area-inset-top,0px));right:max(10px,env(safe-area-inset-right,0px));background:var(--panel);color:var(--ink)}
+.cine .note{position:absolute;left:10px;top:14px;color:#fff;text-shadow:0 1px 3px #000;font-size:12px}
+.cap{position:absolute;left:50%;bottom:max(24px,env(safe-area-inset-bottom,0px));transform:translateX(-50%);box-sizing:border-box;width:min(760px,92%);background:#fff;border-radius:18px;padding:22px 20px 14px;text-align:center;outline:2px dashed var(--yarn);outline-offset:-7px;font:800 clamp(19px,3.2vw,30px)/1.25 "Baloo 2",system-ui,sans-serif;color:var(--ink)}
+.cap b{position:absolute;left:22px;top:-14px;background:var(--yarn);color:#fff;border-radius:99px;padding:1px 14px;font-size:16px}
+.cap.mayor{outline-color:var(--teal)}.cap.mayor b{background:var(--teal)}

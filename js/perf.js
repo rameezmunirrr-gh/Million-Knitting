@@ -34,6 +34,6 @@ function people_(){cam.updateMatrixWorld();view_.setFromProjectionMatrix(mat.mul
 for(const[type,colour]of[["RingGeometry","#f4f1ea"],["BoxGeometry","#ffd21f"],["BoxGeometry","#eeeeee"],["BoxGeometry","#d9d6ce"]]){const g=group();
  for(const m of[...scene.children])if(m.isMesh&&m.geometry.type===type&&m.material===M(colour)&&m.position.y<.1)g.add(m);merge(g)}
 let n=0;
-perfTick=now=>{resolution(now);if(rv||catCine){/* cut scenes move the camera about: draw everything */scene.traverse(o=>o.layers.set(0));away.clear();return}
+perfTick=now=>{resolution(now);if(rv||catCine||introCine){/* cut scenes move the camera about: draw everything */scene.traverse(o=>o.layers.set(0));away.clear();return}
  people_();if(n++%12===0)sweep_(scene,pixels(),false)};
 R3.setPixelRatio(ratio)}

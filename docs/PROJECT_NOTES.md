@@ -91,7 +91,7 @@ W A S D walk. Arrow keys, drag or mouse look (V) turn the head. E, Space or clic
 ## To do
 - Laptop first. Phone work waits until the game is final (owner, 29 December).
 - [ ] Before publishing: confirm the hand model's licence from its download page. The owner says it is free licensed, from a free 3D model website.
-- [ ] Intro video. On hold, because the look of the town, people and animation may still change.
+- [ ] In-game intro cutscene (replaces the intro video). Step 1 of 6 done; next is step 2 (shots 1 and 2).
 - [ ] Visual stages for bigger upgrades (waiting for the owner's ideas). Circular and pedal knitters now have models (left of the table); check them by eye.
 - [ ] Optional: realistic animated character models (.glb).
 - [ ] Check by eye and on a phone: walking animation, loose clothes, hands, queue, touch hold-to-knit, catalogue layout, frame rate.
@@ -145,3 +145,10 @@ The game uses three.js r128. Progress is saved in the browser under `yarn-mounta
 ## Table limits
 - The limit only exists so you never have to use up all waiting material before carrying a load on. It must not hold production back: keep it small by hand (16 rounds) and far out of reach when automated.
 - Holding E beside the automated knitter or the tailor speeds it up by `BOOST` (20%) in `rules.js`.
+
+## Intro cutscene (`js/intro.js`)
+- Steps: 1 framework (done), 2 shots 1-2 (sky, ball, panic, wind), 3 shots 3-4 (leaves house, impact), 4 shot 5 (dialogue), 5 shots 6-7 (setups, first pull, hand-over), 6 sound and polish (remove the `.note` timing label).
+- `introTick` runs after the loop has set the frame, and only overrides the camera and visibility. `endIntro()` is the one way out.
+- It plays after Start on a new game (`isNewGame()`), and from "Watch intro" in the menu. Skip: button, Space, Enter or Esc.
+- The shot list with camera moves and captions is `SHOTS`.
+- Open: where the player stands after the intro; Restart does not play it; "Watch intro" mid-game still shows bought machines.
