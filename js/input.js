@@ -32,3 +32,14 @@ addEventListener("visibilitychange",()=>{save();prev=performance.now()});addEven
 wear();hud();requestAnimationFrame(frame);
 /* started only once the game has drawn, so loading does not eat the three glows */
 requestAnimationFrame(()=>requestAnimationFrame(()=>$("howto").classList.add("go")));
+/* the controls stay on screen, into the game, until one of them is used */
+{
+const how=$("howto"),used=["KeyW","KeyA","KeyS","KeyD","ArrowUp","ArrowDown","ArrowLeft","ArrowRight","KeyV","Escape","KeyE","Space"];
+let gone=false;
+const dismiss=()=>{if(gone)return;gone=true;how.classList.add("out");setTimeout(()=>how.remove(),500)};
+addEventListener("keydown",e=>{if(!e.ctrlKey&&!e.metaKey&&!e.altKey&&used.includes(e.code))dismiss()});
+for(const id of["view","stick","act"])$(id).addEventListener("pointerdown",dismiss);
+$("start").addEventListener("click",()=>{if(gone)return;how.classList.add("play");$("game").appendChild(how);
+ /* out of the way while the intro cutscene plays */
+ const wait=setInterval(()=>{how.hidden=!!introCine;if(gone)clearInterval(wait)},100)});
+}
