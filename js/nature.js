@@ -1,12 +1,12 @@
 /* ---------- grass, flowers, trees, rocks and hills. Shapes are built once and repeated, so thousands stay cheap ---------- */
-const wind={value:0};
+const wind={value:0},gale={value:0}; /* gale: 0 in play, up to 1 in the intro */
 /* the same "random" numbers every time, so the town looks the same on each visit */
 let seed=7;const rnd=(a=0,b=1)=>{seed=(seed*16807)%2147483647;return a+(b-a)*(seed/2147483647)};
 /* a material that bends in the wind, more the higher up */
 function breezy(amount,from){const m=new T.MeshLambertMaterial({vertexColors:true,side:T.DoubleSide,emissive:"#111a0c"});
- m.onBeforeCompile=s=>{s.uniforms.wind=wind;s.vertexShader="uniform float wind;\n"+s.vertexShader.replace("#include <begin_vertex>",`#include <begin_vertex>
+ m.onBeforeCompile=s=>{s.uniforms.wind=wind;s.uniforms.gale=gale;s.vertexShader="uniform float wind,gale;\n"+s.vertexShader.replace("#include <begin_vertex>",`#include <begin_vertex>
  float gust=sin(wind*1.7+instanceMatrix[3][0]*.35+instanceMatrix[3][2]*.22)+.4*sin(wind*3.9+instanceMatrix[3][0]);
- float lift=max(position.y-${from.toFixed(2)},0.);transformed.x+=gust*lift*${amount.toFixed(3)};transformed.z+=gust*lift*${(amount*.6).toFixed(3)};`)};
+ gust=gust*(1.+gale*2.5)+gale*3.;float lift=max(position.y-${from.toFixed(2)},0.);transformed.x+=gust*lift*${amount.toFixed(3)};transformed.z+=gust*lift*${(amount*.6).toFixed(3)};`)};
  m.customProgramCacheKey=()=>"wind"+amount+"/"+from;return m}
 /* joins coloured pieces into one shape. shade darkens the lower side of each piece */
 function blend(list){const pos=[],nor=[],col=[],c=new T.Color();
