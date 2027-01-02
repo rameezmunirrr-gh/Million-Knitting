@@ -5,8 +5,8 @@ const isNewGame=()=>!S.used&&!S.money&&!S.hand&&!S.cat&&!Object.keys(S.o).length
 const HERO_WHO="Heroine",MAYOR_WHO="Mayor";
 /* len: seconds. eye and look: where the camera starts and ends. say: [from, to, speaker, line], seconds into the shot */
 const SHOTS=[
- {name:"Sky opens",len:7,eye:[[14,34,52],[4,22,46]],look:[[0,0,-5],[0,26,-60]]},
- {name:"Panic",len:7,eye:[[2.5,1.8,-6.5],[1,1.7,-8]],look:[[0,2,-24],[0,24,-42]]},
+ {name:"Sky opens",len:7,eye:[[9,3.2,15],[8,3,13]],look:[[0,24,-40],[0,30,-40]]},
+ {name:"Panic",len:7,eye:[[2.5,1.8,-6.5],[1,1.7,-8]],look:[[0,22,-38],[0,30,-42]]},
  {name:"Heroine comes out",len:7,eye:[[5,1.8,-9.5],[6.5,1.6,-10.8]],look:[[14,1.4,-15],[12,1.2,-15]],
   cut:{at:3.8,eye:[[9.5,1.05,-16.5],[9.85,1.1,-16.2]],look:[[11.2,1.05,-15],[11.2,1.12,-15]]}},
  {name:"Impact",len:6,eye:[[-5,7,-6],[-6,10,-7]],look:[[0,13,-42],[0,8,-42]]},
@@ -85,14 +85,29 @@ function stageStart(){
  const props=scene.children.filter(o=>{if(skip.has(o)||o.isLight||o.isCamera)return false;box3.setFromObject(o);if(box3.isEmpty())return false;
   box3.getCenter(c);box3.getSize(s);return s.x<12&&s.z<12&&box3.max.y>.3&&SPOTS_HIDE.some(p=>Math.hypot(c.x-p.x,c.z-p.z)<4.8)}).map(o=>({o,vis:o.visible}));
  const fx=new T.Group();scene.add(fx);
-  /* a lumpy cloud: a few soft balls, flat along the bottom */
- const pc=document.createElement("canvas");pc.width=256;pc.height=160;{const g=pc.getContext("2d");for(const[x,y,r]of[[60,105,45],[105,75,58],[160,70,62],[200,108,46],[130,108,50]]){
-  const f=g.createRadialGradient(x,y-r*.3,r*.2,x,y,r);f.addColorStop(0,"#fff");f.addColorStop(.72,"rgba(232,238,250,.95)");f.addColorStop(1,"rgba(205,216,238,0)");g.fillStyle=f;g.beginPath();g.arc(x,y,r,0,7);g.fill()}}
- const puffTex=new T.CanvasTexture(pc);
- const clouds=Array.from({length:40},(_,i)=>{const m=new T.Sprite(new T.SpriteMaterial({map:puffTex,transparent:true,depthWrite:false,fog:false,opacity:0}));
-  fx.add(m);return{m,a:i*2.4,r:58*Math.sqrt((i+.5)/40),w:24+(i*7)%13}});
+  /* a sky full of cloud: one flat sheet high up. The opening pushes the same clouds outward, as a circle */
+ const sky_=new T.ShaderMaterial({transparent:true,depthWrite:false,side:T.DoubleSide,uniforms:{time:{value:0},hole:{value:0},dark:{value:0},alpha:{value:1}},
+  vertexShader:"varying vec2 p;void main(){p=position.xy;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}",
+  fragmentShader:`uniform float time,hole,dark,alpha;varying vec2 p;
+  float h(vec2 v){return fract(sin(dot(v,vec2(127.1,311.7)))*43758.5453);}
+  float n(vec2 v){vec2 i=floor(v),f=fract(v);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+1.),f.x),f.y);}
+  float fbm(vec2 v){float s=0.,a=.5;for(int i=0;i<5;i++){s+=a*n(v);v=v*2.03+17.;a*=.5;}return s;}
+  void main(){float r=length(p),edge=hole*(1.+.16*(fbm(p*.11)-.5));
+   if(r<edge)discard;
+   /* where this bit of cloud was before it was pushed aside */
+   float was=sqrt(max(r*r-edge*edge,0.));vec2 q=p/max(r,.001)*was+vec2(time*.9,0.);
+   float d=fbm(q*.035),fine=fbm(q*.1+4.);
+   float rim=hole>0.?exp(-pow((r-edge-4.)/6.,2.))*min(hole/12.,1.):0.;
+   float murk=dark*exp(-pow(was/34.,2.));
+   float cover=max(smoothstep(.27,.58,d+fine*.12),max(rim*.95,murk*1.1));
+   vec3 c=mix(vec3(.80,.86,.95),vec3(1.),smoothstep(.4,.75,fine+d*.4));
+   c=mix(c,vec3(.24,.27,.36)+fine*.16,clamp(murk*1.15,0.,1.));
+   c+=rim*.16*vec3(1.,.9,.65);
+   float fade=1.-smoothstep(190.,290.,r);
+   gl_FragColor=vec4(c,clamp(cover,0.,1.)*.96*fade*alpha*smoothstep(edge,edge+2.5,r+step(hole,.01)*3.));}`});
+ const deck=new T.Mesh(new T.CircleGeometry(300,64),sky_);deck.position.set(0,62,-34);deck.rotation.x=Math.PI/2;deck.renderOrder=-1;fx.add(deck);
  const glow=new T.Sprite(new T.SpriteMaterial({map:dot([[0,"rgba(255,255,240,1)"],[.4,"rgba(255,226,150,.55)"],[1,"rgba(255,210,120,0)"]]),transparent:true,depthWrite:false,fog:false,blending:T.AdditiveBlending,opacity:0}));
- glow.position.set(0,62,-52);fx.add(glow);
+ glow.position.set(0,98,-56);fx.add(glow);
  const lp=new Float32Array(240);for(let i=0;i<80;i++)lp.set([Math.random()*44-22,.5+Math.random()*8,Math.random()*44-32],i*3);
  const leafGeo=new T.BufferGeometry();leafGeo.setAttribute("position",new T.BufferAttribute(lp,3));
  const lc=document.createElement("canvas");lc.width=lc.height=32;{const g=lc.getContext("2d");g.fillStyle="#fff";g.beginPath();g.ellipse(16,16,14,7,-.7,0,7);g.fill()}
@@ -112,8 +127,9 @@ function stageStart(){
   gape.position.set(0,-.108,.176);gape.scale.set(.9,1.25,.5);f.head.add(gape);mark.position.set(0,2.45,0);mark.scale.setScalar(.45);g.add(mark);gape.visible=mark.visible=false;
   return{f,gape,mark,i,ry:g.rotation.y,y:g.position.y,rider:!!g.userData.ride}});
  const mayorWas=saved(mayor.root),talk=new T.Mesh(gapeGeo,gapeMat);talk.position.set(0,-.142,.172);talk.visible=false;mayor.head.add(talk);
- return{mayorWas,talk,props,fx,clouds,glow,leaves,roll,crowd,folk,dust,burst,bv,hero,her,blow:0}}
+ return{mayorWas,talk,props,fx,sky_,glow,spin:mount.rotation.clone(),leaves,roll,crowd,folk,dust,burst,bv,hero,her,blow:0}}
 function stageEnd(c){
+ mount.rotation.copy(c.spin);
  for(const{o,vis}of c.props)o.visible=vis;
  for(const{o,pos,ry}of c.crowd){o.position.copy(pos);o.rotation.y=ry}
  for(const{q,a,pos,ry}of c.roll){q.a=a;q.g.position.copy(pos);q.g.rotation.y=ry}
@@ -127,20 +143,23 @@ function stageTick(t,dt,i){const C=introCine;
  for(const{o,vis}of C.props)o.visible=early?false:vis;
  if(early){strand.visible=false;for(const p of C.props)p.o.visible=false}
  cat.visible=catBall.visible=trail.visible=false;for(const c of cars)c.visible=false;
- /* clouds gather, then are pushed out into a widening ring */
- const in_=span(t,.8,3.4),open=span(t,3.8,6.4),away=span(t,22,27);
- for(const c of C.clouds){const r=Math.max(c.r*(1.9-.9*in_),open*46+c.r*.4),a=c.a+t*.03;c.m.position.set(Math.cos(a)*r,60+(c.w%5),-52+Math.sin(a)*r);
-  c.m.scale.set(c.w,c.w*.62,1);c.m.material.opacity=in_*(1-away)*.95;c.m.material.color.setScalar(1-.3*in_*(1-open))}
- C.glow.scale.setScalar(20+open*75);C.glow.material.opacity=open*(1-away)*.9;
- cineTint.style.opacity=.4*in_*(1-.75*open)*(1-away);
- /* the ball: nothing until the sky is open, then it comes down through the hole and lands at 22.2 s */
- const land=FULL_R*.97,q=Math.max(0,Math.min(1,(t-21)/(LAND_AT-21)));
- mount.visible=t>=7;mount.scale.setScalar(FULL_R);mount.position.y=t<14?74-30*((t-7)/7)**1.5:t<21?44-6*(t-14)/7:38-(38-land)*q*q;
+ /* calm for 2 s, then the cloud over the ball darkens, then it splits open */
+ const murk=span(t,2,4.4),open=span(t,4.4,6.8),away=span(t,22,27),U_=C.sky_.uniforms;
+ U_.time.value=t;U_.dark.value=murk;U_.hole.value=28*open;U_.alpha.value=1-away;
+ C.glow.scale.setScalar(25+open*50);C.glow.material.opacity=open*(1-away)*.75;
+ cineTint.style.opacity=.4*murk*(1-.7*open)*(1-away);
+ /* the ball waits above the opening, sinks through it, then drops and lands at 22.2 s */
+ const land=FULL_R*.97,q=Math.max(0,Math.min(1,(t-21)/(LAND_AT-21))),fall=Math.max(0,(t-7)/7);
+ mount.visible=t>=4.4;mount.scale.setScalar(FULL_R);mount.position.y=t<14?76-32*fall**1.6:t<21?44-6*(t-14)/7:38-(38-land)*q*q;
+ mount.rotation.set(Math.max(0,LAND_AT-t)*.12,Math.max(0,LAND_AT-t)*.18,0);
  ballShade.visible=t>=21;ballShade.scale.set(FULL_R*2.3*q,FULL_R*2.3*q,1);
  if(t<LAND_AT)strand.visible=false;
- /* it squashes as it hits, wobbles and settles */
+ /* it squashes as it hits, bounces once, then wobbles and settles */
  const since=t-LAND_AT;
- if(since>0&&since<1.4){const s=Math.cos(since*11)*Math.exp(-since*4);mount.scale.set(FULL_R*(1+.09*s),FULL_R*(1-.14*s),FULL_R*(1+.09*s));mount.position.y=land*(1-.14*s)}
+ if(since>0&&since<2.4){const HOP=.85,hop=since<HOP?Math.sin(since/HOP*Math.PI)*3.4:0,hit=since<HOP?since:since-HOP,
+   s=Math.cos(hit*13)*Math.exp(-hit*5)*(since<HOP?1:.5),sy=1-.16*s;
+  mount.scale.set(FULL_R*(1+.1*s),FULL_R*sy,FULL_R*(1+.1*s));mount.position.y=land*sy+hop;
+  mount.rotation.z=since<HOP?0:.07*Math.sin(hit*8)*Math.exp(-hit*2.4)}
  const flying=since>0&&since<4.5;C.burst.visible=flying;
  for(const d of C.dust){d.m.visible=flying;if(!flying)continue;const r=7+19*d.v*(1-Math.exp(-since*2));d.m.position.set(Math.cos(d.a)*r,1+since*.6,-42+Math.sin(d.a)*r);
   d.m.scale.setScalar(3+since*2.2*d.v);d.m.material.opacity=Math.max(0,1-since/3.5)}
