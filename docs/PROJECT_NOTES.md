@@ -127,10 +127,16 @@ W A S D walk. Arrow keys, drag or mouse look (V) turn the head. E, Space or clic
 | `anime.js` | Heads for everyone; replaces `face()` in `people.js` |
 | `rules.js` | Collisions, actions, shop catalogue |
 | `life.js` | Things that make the works add up: stall, bin, store, piles, driver, furniture (loads after `sky.js`) |
+| `perf.js` | Automatic resolution and skipping what cannot be seen (loads just before `loop.js`) |
 | `loop.js` | The frame loop |
 | `input.js` | Keyboard, mouse, touch, buttons, startup |
 
 The game uses three.js r128. Progress is saved in the browser under `yarn-mountain-3d-v2`. Unlock order started from Too Many Lemons 1.0.9 guides; prices are now tuned by simulation (see `PLAN.md`). The shop is bought cheapest first, so changing a price can change the order.
+
+## Speed (2 January)
+- `js/perf.js` lowers the resolution when frames are slow (1.5x down to 0.75x) and raises it again, and leaves undrawn: people out of view and parts only a pixel or two across. It uses camera layer 1 for this, so anything that renders a scene object with another camera must set its layers back to 0.
+- The camera moves in cut scenes (`rv`, `catCine`) draw everything.
+- Keep new shapes coarse, and join still parts with `merge()`.
 
 ## Connections and reach
 - Anything new that works with something else needs a visible line to it in `links.js`. If you move a machine, move its line (and its box in `SOLIDS`).

@@ -75,7 +75,9 @@ function storeLevel(){return S.o.zip?(S.o.shed||0)+(S.n>=15?1:0):0}
 /* ---------- piles beside a table when it holds far more than it can show ---------- */
 function pile(x,z){const g=group(x,0,z),crates=Array.from({length:8},(_,i)=>{const c=group((i%2)*.62,Math.floor(i/4)*.5,Math.floor(i%4/2)*.62,g);
   box(.56,.06,.56,"#7b553a",0,.05,0,c);for(const s of[-1,1]){box(.56,.2,.04,"#b5854a",0,.18,s*.27,c);box(.04,.2,.56,"#b5854a",s*.27,.18,0,c)}
-  for(let k=0;k<3;k++)tint(folded_(c,"#e8739f",.44,.46,0,.09+k*.09,0,3,.028),i+k);return c});
+  for(let k=0;k<3;k++)tint(folded_(c,"#e8739f",.44,.46,0,.09+k*.09,0,3,.028),i+k);
+  /* the crate itself is one shape; the cloth in it stays separate so that it can be dyed */
+  {const wood=group(0,0,0,c);for(const m of[...c.children])if(m.isMesh&&!m.userData.cloth)wood.add(m);merge(wood)}return c});
  /* one more crate for every time the amount grows fourfold past what the table shows */
  const show=n=>{const k=n<=16?0:Math.min(8,Math.ceil(Math.log(n/16)/Math.log(4)));crates.forEach((c,i)=>c.visible=i<k)};
  show(0);return show}

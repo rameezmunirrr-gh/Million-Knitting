@@ -5,7 +5,7 @@ const GEO={},geo=(key,make)=>GEO[key]||(GEO[key]=make());
 /* a rounded body part turned from [radius, height] pairs, listed from bottom to top */
 const turned=(key,pts,c,par)=>mesh(geo(key,()=>new T.LatheGeometry(pts.map(([r,y])=>new T.Vector2(r,y)),14)),c,0,0,0,par);
 /* a ball stretched into an oval */
-function oval(r,c,x,y,z,sx,sy,sz,par){const m=mesh(geo("o"+r,()=>new T.SphereGeometry(r,14,10)),c,x,y,z,par);m.scale.set(sx,sy,sz);return m}
+function oval(r,c,x,y,z,sx,sy,sz,par){const m=mesh(geo("o"+r,()=>new T.SphereGeometry(r,...r<.03?[8,6]:[12,9])),c,x,y,z,par);m.scale.set(sx,sy,sz);return m}
 const rod=(a,b,len,c,x,y,z,par)=>mesh(geo(`r${a},${b},${len}`,()=>new T.CylinderGeometry(a,b,len,8)),c,x,y,z,par);
 /* joins the parts of one joint that share a colour, so a detailed person stays cheap to draw */
 function bake(g){const by=new Map();for(const m of[...g.children]){if(!m.isMesh)continue;(by.get(m.material)||by.set(m.material,[]).get(m.material)).push(m)}
@@ -26,7 +26,7 @@ function skull(s,x,y,z){const t=Math.max(0,-y),front=Math.max(0,z);
 /* how far forward the skin is at a point on the face, so features sit on it */
 function skinZ(s,px,py){const y=Math.max(-.98,Math.min(.98,py/(.214*s.long)));let x=px/(.176*s.w*(1-(1-s.jaw)*Math.max(0,-y)**2.2));x=Math.max(-.98,Math.min(.98,x));return skull(s,x,y,Math.sqrt(Math.max(0,1-x*x-y*y)))[2]}
 /* a shaped head, or with keep() only the part of it that carries hair */
-function headGeo(s,grow=1,keep){const g=new T.SphereGeometry(1,keep?96:40,keep?72:32),p=g.attributes.position,dir=[];
+function headGeo(s,grow=1,keep){const g=new T.SphereGeometry(1,keep?64:28,keep?48:22),p=g.attributes.position,dir=[];
  for(let i=0;i<p.count;i++){const x=p.getX(i),y=p.getY(i),z=p.getZ(i),q=skull(s,x,y,z);dir.push([x,y,z]);p.setXYZ(i,q[0]*grow,q[1]*grow,q[2]*grow)}
  if(keep){const id=g.index.array,out=[];for(let i=0;i<id.length;i+=3){const c=[0,1,2].map(k=>(dir[id[i]][k]+dir[id[i+1]][k]+dir[id[i+2]][k])/3);if(keep(...c))out.push(id[i],id[i+1],id[i+2])}g.setIndex(out)}
  g.computeVertexNormals();return g}

@@ -57,9 +57,9 @@ const PINK="#c4356f",ROSE="#e8739f",WOOD="#8a5a32",DW="#5e3c22",STEEL="#8d93b5",
 const at=(need,x,z)=>add(need,group(x,0,z)),spun=[],bobbing=[],V=(a)=>new T.Vector3(...a);
 function strut(p,a,b,r,c){const s=V(a),d=V(b).sub(s),m=cyl(r,r,d.length(),c,0,0,0,p);m.position.copy(s).addScaledVector(d,.5);m.quaternion.setFromUnitVectors(V([0,1,0]),d.normalize());return m}
 /* ring facing along axis x, y or z */
-function ring(p,R,r,c,x,y,z,ax="z"){const m=mesh(new T.TorusGeometry(R,r,8,32),c,x,y,z,p);if(ax==="x")m.rotation.y=1.5708;if(ax==="y")m.rotation.x=1.5708;return m}
-function yarn(p,r,x,y,z,c=PINK){const g=group(x,y,z,p);ball(r*.96,c,0,0,0,g);for(let i=0;i<9;i++)ring(g,r*.97,r*.06,i%2?ROSE:c,0,0,0).rotation.set(i*1.7,i*2.9,i);return g}
-function spool(p,x,y,z,s=1,c=PINK){const g=group(x,y,z,p);g.scale.setScalar(s);for(const h of[-.2,.2])cyl(.16,.16,.04,WOOD,0,h,0,g);cyl(.12,.12,.36,c,0,0,0,g);for(const h of[-.1,0,.1])ring(g,.12,.012,ROSE,0,h,0,"y");return g}
+function ring(p,R,r,c,x,y,z,ax="z"){const m=mesh(new T.TorusGeometry(R,r,...R<.3?[5,14]:[8,32]),c,x,y,z,p);if(ax==="x")m.rotation.y=1.5708;if(ax==="y")m.rotation.x=1.5708;return m}
+function yarn(p,r,x,y,z,c=PINK){const g=group(x,y,z,p);ball(r*.96,c,0,0,0,g);for(let i=0;i<9;i++)ring(g,r*.97,r*.06,i%2?ROSE:c,0,0,0).rotation.set(i*1.7,i*2.9,i);merge(g);return g}
+function spool(p,x,y,z,s=1,c=PINK){const g=group(x,y,z,p);g.scale.setScalar(s);for(const h of[-.2,.2])cyl(.16,.16,.04,WOOD,0,h,0,g);cyl(.12,.12,.36,c,0,0,0,g);for(const h of[-.1,0,.1])ring(g,.12,.012,ROSE,0,h,0,"y");merge(g);return g}
 function spokes(p,R,c,x,y,z,ax="x",n=8){const g=group(x,y,z,p),h=group(0,0,0,g);if(ax==="x")h.rotation.y=1.5708;ring(h,R,R*.09,c,0,0,0);for(let i=0;i<n/2;i++)box(R*.08,R*2,R*.08,c,0,0,0,h).rotation.z=i*6.2832/n;cyl(R*.18,R*.18,R*.3,DARK,0,0,0,h).rotation.x=1.5708;return g}
 function gear(p,R,x,y,z,c=GOLD){const g=group(x,y,z,p);cyl(R,R,.08,c,0,0,0,g).rotation.z=1.5708;for(let i=0;i<10;i++){const a=i*.6283;box(.08,R*.22,R*.2,c,0,Math.cos(a)*R*1.05,Math.sin(a)*R*1.05,g).rotation.x=a}cyl(R*.25,R*.25,.12,DARK,0,0,0,g).rotation.z=1.5708;return g}
 const turn=(g,need)=>{g.userData.by=need;spun.push(g);return g};
@@ -74,7 +74,7 @@ function driveBelt(p,a,b,R,ends){const A=V(a),u=V(b).sub(A),len=u.length();u.div
 /* drum of yarn on an x axle, with end flanges and wound ridges */
 function roller(p,r,w,c,x,y,z,need){const g=group(x,y,z,p);cyl(r,r,w,c,0,0,0,g).rotation.z=1.5708;for(let i=1;i<7;i++)ring(g,r,r*.035,i%2?ROSE:PINK,-w/2+i*w/7,0,0,"x");for(const s of[-w/2,w/2]){spokes(g,r*1.08,DARK,s,0,0)}return turn(g,need)}
 const wheels=(p,x,z,r=.22)=>{for(const a of[-x,x])for(const b of[-z,z]){ring(p,r*.8,r*.25,BLACK,a,r,b,"x");spokes(p,r*.6,SILVER,a,r,b,"x",6)}};
-function parcel(p,x,y,z,s,c="#d9a066"){const g=group(x,y,z,p);box(s,s*.8,s,c,0,0,0,g);box(s*1.02,s*.82,s*.14,PINK,0,0,0,g);box(s*.14,s*.82,s*1.02,PINK,0,0,0,g);for(const k of[-1,1])ring(g,s*.1,s*.035,PINK,k*s*.1,s*.46,0);return g}
+function parcel(p,x,y,z,s,c="#d9a066"){const g=group(x,y,z,p);box(s,s*.8,s,c,0,0,0,g);box(s*1.02,s*.82,s*.14,PINK,0,0,0,g);box(s*.14,s*.82,s*1.02,PINK,0,0,0,g);for(const k of[-1,1])ring(g,s*.1,s*.035,PINK,k*s*.1,s*.46,0);merge(g);return g}
 function motor(p,x,y,z){const g=group(x,y,z,p);cyl(.22,.22,.5,"#2f62c9",0,0,0,g).rotation.x=1.5708;for(let i=-2;i<3;i++)ring(g,.23,.018,DARK,0,0,i*.08);box(.16,.12,.2,DARK,0,.24,0,g);ball(.035,"#4cd964",0,.31,.05,g);box(.5,.08,.4,DARK,0,-.25,0,g);return g}
 /* needle jar */
 {const g=at("needles",12.6,-2.6);box(.55,.06,.55,WOOD,0,.55,0,g);for(const a of[-.22,.22])for(const b of[-.22,.22])strut(g,[a,0,b],[a*.8,.55,b*.8],.035,DW);cyl(.14,.11,.3,"#5aa9e6",0,.73,0,g);ring(g,.14,.015,CREAM,0,.88,0,"y");for(let i=0;i<5;i++){const a=i*1.256,x=Math.cos(a)*.15,z=Math.sin(a)*.15;strut(g,[0,.62,0],[x,1.28,z],.012,i%2?SILVER:"#d9a066");ball(.03,PINK,x,1.29,z,g)}yarn(g,.1,.18,.68,.16)}

@@ -2,7 +2,7 @@
 const WEAVES={},weave_=c=>{if(!WEAVES[c]){const m=WEAVES[c]=knit(c).clone();m.side=T.DoubleSide}return WEAVES[c]};
 const FOLDS={};
 function foldGeo(w,d,layers,gap){const key=[w,d,layers,gap].join();if(FOLDS[key])return FOLDS[key];
- const r=gap/2,flat=d-gap,arc=Math.PI*r,total=layers*flat+(layers-1)*arc,g=new T.PlaneGeometry(w,1,10,layers*16),p=g.attributes.position,uv=g.attributes.uv;
+ const r=gap/2,flat=d-gap,arc=Math.PI*r,total=layers*flat+(layers-1)*arc,g=new T.PlaneGeometry(w,1,6,layers*10),p=g.attributes.position,uv=g.attributes.uv;
  for(let i=0;i<p.count;i++){const a=p.getX(i)/w*2,s=(p.getY(i)+.5)*total,k=Math.min(layers-1,Math.floor(s/(flat+arc))),q=s-k*(flat+arc),dir=k%2?-1:1;
   let z,y=k*gap;if(q<=flat)z=dir*(q-flat/2);else{const t=(q-flat)/r;z=dir*(flat/2+Math.sin(t)*r);y+=r*(1-Math.cos(t))}
   /* soft edges droop, and each layer creases a little differently */

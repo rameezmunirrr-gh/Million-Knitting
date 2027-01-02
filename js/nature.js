@@ -51,8 +51,13 @@ const hills=(x,z)=>{const d=Math.hypot(x,z),t=Math.max(0,Math.min(1,(d-60)/50)),
  for(let i=0;i<620;i++){const a=i*2.39996,d=32.5+rnd(0,1)**1.3*75,x=Math.cos(a)*d,z=Math.sin(a)*d;if(z<0&&Math.abs(x)<17)continue;
   if(i%9===4){rocks.push([x,z,rnd(.6,1.7),rnd(0,6)]);continue}
   far[i%7<4?2:i%7===4?1:0].push([x,z,rnd(.75,1.35),rnd(0,6),tints[i%4]])}
- far.forEach((list,k)=>{if(!list.length)return;const byHeight=new T.InstancedMesh(FAR_TREES[k],TREE_MAT,list.length),o=new T.Object3D(),c=new T.Color();byHeight.frustumCulled=false;
-  list.forEach(([x,z,s,ry,tint],i)=>{o.position.set(x,hills(x,z),z);o.rotation.y=ry;o.scale.setScalar(s);o.updateMatrix();byHeight.setMatrixAt(i,o.matrix);byHeight.setColorAt(i,c.set(tint))});scene.add(byHeight)});
+ /* planted in eight slices round the town, so that the slices behind you are not drawn */
+ far.forEach((all,k)=>{for(let w=0;w<8;w++){const list=all.filter(([x,z])=>(Math.floor((Math.atan2(z,x)/6.28319+1)*8)%8)===w);if(!list.length)continue;
+  const geo=new T.BufferGeometry();for(const n in FAR_TREES[k].attributes)geo.setAttribute(n,FAR_TREES[k].attributes[n]);
+  const byHeight=new T.InstancedMesh(geo,TREE_MAT,list.length),o=new T.Object3D(),c=new T.Color(),around=new T.Box3();
+  list.forEach(([x,z,s,ry,tint],i)=>{o.position.set(x,hills(x,z),z);o.rotation.y=ry;o.scale.setScalar(s);o.updateMatrix();byHeight.setMatrixAt(i,o.matrix);byHeight.setColorAt(i,c.set(tint));around.expandByPoint(o.position)});
+  /* the engine culls by the shape's sphere, so it is stretched over the whole slice */
+  geo.boundingSphere=around.getBoundingSphere(new T.Sphere());geo.boundingSphere.radius+=9;scene.add(byHeight)}});
  const rock=blend([[lump(1,0,.3,0,.3),"#98928a",.35],[lump(.55,.9,.15,.3,.3),"#857f79",.3]]);
  const rm=new T.InstancedMesh(rock,new T.MeshLambertMaterial({vertexColors:true}),rocks.length),o=new T.Object3D();rm.frustumCulled=false;rocks.forEach(([x,z,s,ry],i)=>{o.position.set(x,hills(x,z),z);o.rotation.y=ry;o.scale.setScalar(s);o.updateMatrix();rm.setMatrixAt(i,o.matrix)});scene.add(rm)}
 /* the ground: one sheet with light and dark patches, flat in town and rising into hills far away */

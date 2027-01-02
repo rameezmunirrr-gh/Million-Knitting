@@ -42,7 +42,7 @@ function heroine(i){girl=girl||buildGirl();girl.top.color.set(DRESSES[i][1]).mul
 DRESSES.forEach((d,i)=>Object.defineProperty(HEROES,d[2],{get:()=>heroine(i)}));
 wear=()=>{const d=DRESSES[(S.outfit||0)%DRESSES.length];M(SLEEVE).color.set(d[2]);M("#0b5f5c").color.set("#e8919c");if(girl)heroine((S.outfit||0)%DRESSES.length)};
 /* wardrobe menu */
-function portrait(i,yaw=.3){shot("needles");const{r,sc}=shooter,g=heroine(i),p=g.parent,v=g.visible,pos=g.position.clone(),ry=g.rotation.y;
+function portrait(i,yaw=.3){shot("needles");const{r,sc}=shooter,g=heroine(i),p=g.parent,_=g.traverse(c=>c.layers.set(0)),v=g.visible,pos=g.position.clone(),ry=g.rotation.y;
  sc.add(g);g.visible=true;g.position.set(0,0,0);g.rotation.y=yaw;const cam=new T.OrthographicCamera(-.75,.75,.75,-.75,.1,50);cam.position.set(0,.7,8);cam.lookAt(0,.7,0);
  r.render(sc,cam);const url=r.domElement.toDataURL();p.add(g);g.visible=v;g.position.copy(pos);g.rotation.y=ry;return url}
 const robe=document.createElement("div");robe.className="p";robe.hidden=true;robe.style.cssText="left:50%;top:50%;transform:translate(-50%,-50%);width:min(560px,94vw);max-height:90%;overflow:auto;z-index:6;background:#fff;box-sizing:border-box";$("game").appendChild(robe);

@@ -16,7 +16,7 @@ function shot(id){if(id in shots)return shots[id];
    const sc=new T.Scene(),l=new T.DirectionalLight("#fff1cc",.42);l.position.set(30,50,20);sc.add(new T.HemisphereLight("#ffffff","#5c7a48",.7),l);shooter={r,sc}}
   const{r,sc}=shooter,was=objs.map(o=>[o,o.parent,o.visible]),box3=new T.Box3();
   /* a sack that is standing empty is still pictured upright */
-  const tall=objs.map(o=>o.scale.y);for(const o of objs){o.scale.y=1;sc.add(o);o.visible=true;box3.expandByObject(o)}
+  const tall=objs.map(o=>o.scale.y);for(const o of objs){o.scale.y=1;sc.add(o);o.visible=true;o.traverse(c=>c.layers.set(0));box3.expandByObject(o)}
   const c=box3.getCenter(new T.Vector3()),s=box3.getSize(new T.Vector3());let h=s.length()*.46;
   /* long runs would be a thin line: frame a close-up of one end */
   if(LONG.test(id)){h=2;c.z=box3.min.z+1.8;c.y=Math.max(c.y,box3.max.y-1.2)}

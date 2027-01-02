@@ -1,13 +1,13 @@
 /* ---------- world ---------- */
-const T=THREE,R3=new T.WebGLRenderer({canvas:$("view"),antialias:true});R3.setPixelRatio(Math.min(2,devicePixelRatio));
+const T=THREE,R3=new T.WebGLRenderer({canvas:$("view"),antialias:true,powerPreference:"high-performance"});
 const scene=new T.Scene();scene.background=new T.Color("#a9d8ee");scene.fog=new T.Fog("#a9d8ee",70,220);
 const cam=new T.PerspectiveCamera(72,1,.1,500);cam.rotation.order="YXZ";scene.add(cam);
 scene.add(new T.HemisphereLight("#ffffff","#5c7a48",.62));const sun=new T.DirectionalLight("#fff1cc",.42);sun.position.set(30,50,20);scene.add(sun);
 const mats={},M=c=>mats[c]||(mats[c]=new T.MeshLambertMaterial({color:c}));
 function mesh(geo,col,x=0,y=0,z=0,par=scene){const m=new T.Mesh(geo,M(col));m.position.set(x,y,z);par.add(m);return m}
 const box=(w,h,d,c,x,y,z,p)=>mesh(new T.BoxGeometry(w,h,d),c,x,y,z,p);
-const ball=(r,c,x,y,z,p)=>mesh(new T.SphereGeometry(r,20,16),c,x,y,z,p);
-const cyl=(a,b,h,c,x,y,z,p)=>mesh(new T.CylinderGeometry(a,b,h,12),c,x,y,z,p);
+const ball=(r,c,x,y,z,p)=>mesh(new T.SphereGeometry(r,...r<.06?[8,6]:r<.2?[12,10]:[20,16]),c,x,y,z,p);
+const cyl=(a,b,h,c,x,y,z,p)=>mesh(new T.CylinderGeometry(a,b,h,Math.max(a,b)<.05?6:Math.max(a,b)<.2?10:12),c,x,y,z,p);
 const cone=(r,h,c,x,y,z,p,n=12)=>mesh(new T.ConeGeometry(r,h,n),c,x,y,z,p);
 const group=(x=0,y=0,z=0,p=scene)=>{const g=new T.Group();g.position.set(x,y,z);p.add(g);return g};
 box(400,1,400,"#79b86a",0,-.5,0);
@@ -40,7 +40,7 @@ const WEAR=(()=>{const S=1024,[c,g]=canvas(S),at=()=>[S*(.08+chance()*.84),S*(.0
  for(let i=0;i<16;i++){let[x,y]=at(),a=chance()*6.283;const n=8+Math.floor(chance()*22);for(let j=0;j<n;j++){a+=(chance()-.5)*1.1;const px=x,py=y;x+=Math.cos(a)*9;y+=Math.sin(a)*9;g.strokeStyle="rgba(10,11,14,.48)";g.lineWidth=1.4*(1-j/n)+.4;g.beginPath();g.moveTo(px,py);g.lineTo(x,y);g.stroke()}}
  return c})();
 const tar=(c,rx,ry)=>{const t=new T.CanvasTexture(c);t.wrapS=t.wrapT=T.RepeatWrapping;t.repeat.set(rx,ry);t.anisotropy=8;return t};
-function tarmac(geo,y,w,len){const m=new T.Mesh(geo,new T.MeshPhongMaterial({map:tar(TAR,w/5,len/5),bumpMap:tar(TARBUMP,w/5,len/5),bumpScale:.025,specular:"#26282e",shininess:14}));m.rotation.x=-Math.PI/2;m.position.y=y;scene.add(m);return m}
+function tarmac(geo,y,w,len){const m=new T.Mesh(geo,new T.MeshLambertMaterial({map:tar(TAR,w/5,len/5)}));m.rotation.x=-Math.PI/2;m.position.y=y;scene.add(m);return m}
 const PATH_R=21.3;
 /* the path bends inward to pass in front of the two walk-in buildings */
 function pathR(a){const d=Math.min(...[2.24,-2.24].map(c=>Math.abs(Math.atan2(Math.sin(a-c),Math.cos(a-c))))),k=Math.max(0,Math.min(1,(.55-d)/.43));return PATH_R-3.4*k*k*(3-2*k)}
@@ -96,7 +96,7 @@ const ballDice=(()=>{let n=11;return()=>(n=n*16807%2147483647)/2147483647})();
  /* the twist of the plies: a shadowed groove, then a lit crest, over and over */
  for(const[style,width,dx]of[["rgba(70,0,34,.32)",6,0],["rgba(255,255,255,.7)",8,9]]){g.strokeStyle=style;g.lineWidth=width;for(let x=-64;x<128;x+=21.33){g.beginPath();g.moveTo(x+dx,0);g.lineTo(x+dx+32,64);g.stroke()}}
  const tex=new T.CanvasTexture(c);tex.wrapS=tex.wrapT=T.RepeatWrapping;tex.repeat.set(80,1);tex.anisotropy=8;
- const B=34,N=10,rings=new T.InstancedMesh(new T.TorusGeometry(1,.0088,5,88),new T.MeshLambertMaterial({map:tex,emissive:"#3d0d21"}),B*N),o=new T.Object3D(),col=new T.Color(),Z=new T.Vector3(0,0,1),
+ const B=34,N=10,rings=new T.InstancedMesh(new T.TorusGeometry(1,.0088,4,64),new T.MeshLambertMaterial({map:tex,emissive:"#3d0d21"}),B*N),o=new T.Object3D(),col=new T.Color(),Z=new T.Vector3(0,0,1),
   SHADES=["#d9487f","#c4356f","#e8739f","#b92f68","#e05a8d"];
  for(let i=0;i<B;i++){const y=1-(i+.5)*2/B,a=i*2.39996,q=Math.sqrt(1-y*y),n=new T.Vector3(q*Math.cos(a),y,q*Math.sin(a)),shift=((i*7)%11-5)*.04;
   for(let j=0;j<N;j++){const h=shift+(j-(N-1)/2)*.0165,s=Math.sqrt(1-h*h)*(.998+((i*7)%B)*.00036+Math.sin(j*2.1+i)*.0008);
@@ -127,7 +127,7 @@ const fabric=m=>{m.material=knit("#"+m.material.color.getHexString());return m};
 const KINDS=["shirt","pants","sweater","sock","hat","scarf"],ART={shirt:"a shirt",pants:"a pair of pants",sweater:"a sweater",sock:"a pair of socks",hat:"a woolly hat",scarf:"a scarf"};
 const COL={shirt:["#2f86d6","#1f5f9c"],pants:["#6a55b8","#493a85"],sweater:["#d6456f","#9c2c4e"],sock:["#f2a81d","#b87a0a"],hat:["#2a9d78","#1c6e54"],scarf:["#e4572e","#a83a1b"]};
 function flat(pts,col,par,x=0,y=0){const sh=new T.Shape();pts.forEach((q,i)=>i?sh.lineTo(q[0],q[1]):sh.moveTo(q[0],q[1]));
- const geo=new T.ExtrudeGeometry(sh,{depth:.12,bevelEnabled:true,bevelSize:.025,bevelThickness:.03,bevelSegments:2});geo.translate(0,0,-.06);return fabric(mesh(geo,col,x,y,0,par))}
+ const geo=new T.ExtrudeGeometry(sh,{depth:.12,bevelEnabled:true,bevelSize:.025,bevelThickness:.03,bevelSegments:1,curveSegments:4});geo.translate(0,0,-.06);return fabric(mesh(geo,col,x,y,0,par))}
 /* every piece is about 1 unit tall, so callers only choose a scale */
 function garment(kind,par){const g=group(0,0,0,par),[c,d]=COL[kind],trim=(w,h,x,y)=>fabric(box(w,h,.2,d,x,y,0,g));
  if(kind==="shirt"){flat([[-.3,-.5],[.3,-.5],[.3,.14],[.42,.08],[.56,.3],[.3,.5],[.13,.5],[0,.38],[-.13,.5],[-.3,.5],[-.56,.3],[-.42,.08],[-.3,.14]],c,g);trim(.6,.06,0,-.47);for(const y of[.22,.04,-.14,-.32])ball(.028,"#ffffff",0,y,.1,g)}
@@ -153,7 +153,7 @@ function ply(g,pts,col,y,t=.012){const sh=new T.Shape(),n=pts.length,mid=i=>[(pt
  /* corners are eased, so nothing looks cut from card */
  sh.moveTo(...mid(n-1));for(let i=0;i<n;i++){const[x,z]=pts[i],[px,pz]=pts[(i+n-1)%n],[qx,qz]=pts[(i+1)%n],near=(ax,az)=>{const k=Math.min(.4,.05/(Math.hypot(ax-x,az-z)||1));return[x+(ax-x)*k,-(z+(az-z)*k)]};
   sh.lineTo(...near(px,pz));sh.quadraticCurveTo(x,-z,...near(qx,qz))}
- const b=Math.min(.009,t*.6),geo=new T.ExtrudeGeometry(sh,{depth:t,bevelThickness:b,bevelSize:b*1.4,bevelOffset:-b*1.4,bevelSegments:3,curveSegments:5});geo.rotateX(-Math.PI/2);geo.translate(0,y+b,0);
+ const b=Math.min(.009,t*.6),geo=new T.ExtrudeGeometry(sh,{depth:t,bevelThickness:b,bevelSize:b*1.4,bevelOffset:-b*1.4,bevelSegments:1,curveSegments:2});geo.rotateX(-Math.PI/2);geo.translate(0,y+b,0);
  return fabric(mesh(geo,col,0,0,0,g))}
 function foldedPiece(kind,par){if(!PROTO[kind]){const g=group(0,0,0,null||scene),[c,d]=COL[kind],
   rect=(x,z,w,l,a=0)=>[[-w,-l],[w,-l],[w,l],[-w,l]].map(([u,v])=>[x+(u*Math.cos(a)-v*Math.sin(a))/2,z+(u*Math.sin(a)+v*Math.cos(a))/2]),
