@@ -55,6 +55,9 @@ W A S D walk. Arrow keys, drag or mouse look (V) turn the head. E, Space or clic
 
 - Buying a machine or piece of equipment plays a reveal (`js/reveal.js`): the player leaves the shop in awe, then it slams down. Click to skip.
 
+## The seller
+- With the zipline, a seller at the stall packs each order into the bags, basket or trolley (`js/life.js`, hooked into the sale through `packer` in `js/customers.js`).
+
 ## Ground and walking
 - `groundAt()` in `js/ground.js` gives the height of each surface; a new raised surface must be added there.
 - `walkLegs()` in `js/people.js` plants the feet and solves the knees.

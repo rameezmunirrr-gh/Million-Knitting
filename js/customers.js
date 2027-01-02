@@ -42,17 +42,23 @@ function holdUp(c,kinds,m=kinds.length){const arms=FOLK.find(f=>f.g===c.g).arms,
  c.g.userData.carry=how==="trolley"}
 /* the purchase crosses the counter: it flies from the stall into the buyer's hands, then shows as carried */
 const HANDED=.6,flying=Array.from({length:6},()=>{const b=shoppingBag(scene);b.root.scale.setScalar(.7);b.root.visible=false;return b});
-let sale=null;
-function handOver(c,kinds,m){if(sale)holdUp(sale.c,sale.kinds,sale.m);sale={c,kinds,m,t:0};holdUp(c,[]);const n=Math.min(6,Math.ceil(m/8)||1);flying.forEach((b,i)=>{b.on=i<n;if(b.on)b.dye(kinds[i%kinds.length])})}
+/* once there is a seller (life.js), he packs the order instead, which takes longer */
+let sale=null,packer=null;
+function finishSale(){if(sale.packed)packer.end();holdUp(sale.c,sale.kinds,sale.m);for(const b of flying)b.root.visible=false;sale=null}
+/* returns how long the buyer waits for their things */
+function handOver(c,kinds,m){if(sale)finishSale();sale={c,kinds,m,t:0,packed:!!packer&&packer.ready()};holdUp(c,[]);
+ if(sale.packed){packer.start(sale);return packer.dur}
+ const n=Math.min(6,Math.ceil(m/8)||1);flying.forEach((b,i)=>{b.on=i<n;if(b.on)b.dye(kinds[i%kinds.length])});return HANDED}
 function saleTick(dt){if(!sale)return;sale.t+=dt;const to=sale.c.g.position;
+ if(sale.packed){packer.tick(sale);if(sale.t>=packer.dur)finishSale();return}
  flying.forEach((b,i)=>{const q=(sale.t-i*.05)/(HANDED-.3);b.root.visible=b.on&&q>0&&q<1;b.root.position.set(-11+(to.x+.3+11)*q,1.25+Math.sin(q*Math.PI)*.6,to.z*q+(i%3-1)*.18*(1-q))});
- if(sale.t>=HANDED){holdUp(sale.c,sale.kinds,sale.m);for(const b of flying)b.root.visible=false;sale=null}}
+ if(sale.t>=HANDED)finishSale()}
 function nextCustomer(kinds,m=kinds.length){const c=queue.shift(),n0=visits++,a=homeAngle(n0),home=homeDoor(n0),west=a<-1.2;
  /* the buyer holds up the purchase for a moment, steps out of line to their own side and walks home */
- handOver(c,kinds,m);c.wait=HANDED+.35;c.speed=3.5*c.pace;/* step out of line, join the footpath (some cross the truck road to get there), then follow it home */
+ const held=handOver(c,kinds,m);c.wait=held+.35;c.speed=3.5*c.pace;/* step out of line, join the footpath (some cross the truck road to get there), then follow it home */
  c.path=west?[[-13,3],[-19.5,3],...ringWay(-1.43,a),home]:[[-12,3.5],...ringWay(-.6,a),home];
  /* everyone steps forward one after another, not all at once */
- queue.forEach((p,i)=>{p.wait=.7+i*.25;p.speed=2.8;if(p.path.length>1)p.path[p.path.length-1]=slot(i);else p.path=[slot(i)]});
+ queue.forEach((p,i)=>{p.wait=Math.max(.7,held+.15)+i*.25;p.speed=2.8;if(p.path.length>1)p.path[p.path.length-1]=slot(i);else p.path=[slot(i)]});
  /* once the end of the line is free, a new person walks up from behind */
  const idle=people.filter(p=>p!==c&&!queue.includes(p)),n=idle.find(p=>!p.g.visible)||idle[0];
  people.push(...people.splice(people.indexOf(n),1));

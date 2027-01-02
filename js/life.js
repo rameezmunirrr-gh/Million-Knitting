@@ -1,11 +1,42 @@
 /* Things that make the works add up: a seller and stock at the stall, cloth waiting on the sewing table, a truck driver,
    a yarn bin and a parcel store that grow, piles for big amounts and a few pieces of furniture. Loads after sky.js */
-let craneTick=()=>{};
+let craneTick=()=>{},sellerTick=()=>{};
 {
 /* ---------- the stall: samples on the counter, and a seller once sales run by themselves ---------- */
 const stock=Array.from({length:5},(_,i)=>{const w=wardrobe(scene,.52);w.root.position.set(-11,1.05,-.92+i*.46);w.root.rotation.y=1.5708+Math.sin(i*3)*.2;return w});
 window.forceMan=false;const seller=person("#c4356f");seller.position.set(-11,0,-1.95);seller.rotation.y=Math.atan2(-2,1.95);
 seller.visible=false;SOLIDS.push([-11,-1.95,0,0,.35,()=>!!S.o.zip]);
+/* ---------- the seller packs each order in a hurry: huss, huss, huss ---------- */
+{const HOME=[-11,-1.95,Math.atan2(-2,1.95)],WORK=[-12.05,-.85,.15],DUR=2.4,HUSS=[.5,1,1.5];
+ const basket=makeBasket(scene);basket.root.position.set(-12.15,.25,-.05);basket.root.scale.setScalar(1.35);
+ const bags=[-.22,.06,.34].map((z,i)=>{const b=shoppingBag(scene);b.root.position.set(-12.2+i%2*.12,.2,z);return b});
+ const hand=Array.from({length:3},()=>wardrobe(scene,.42));
+ /* speech over his head. Taken out of the station signs, which get resized and shown again by other code */
+ const says=["Huss!","Huss, huss!","Huss, huss, huss!"].map(t=>{const o=sign(t,0,2.3,0,seller);signs.pop();o.scale.set(1.8,.45,1);o.material.depthTest=false;o.renderOrder=9;return o});
+ const hide=()=>{basket.root.visible=false;for(const o of[...bags,...hand,])o.root.visible=false;for(const s of says)s.visible=false};
+ let said=0,how="",load=[],busy=0;
+ hide();
+ packer={dur:DUR,ready:()=>seller.visible,
+  start(s){hide();said=0;how=carrierFor(s.m);busy=1;
+   if(how==="trolley"){holdUp(s.c,s.kinds,s.m);s.c.g.userData.carry=false;load=s.c.trolley.load.filter(w=>w.root.visible)}
+   else if(how==="basket"){basket.root.visible=true;load=basket.load.slice(0,Math.min(6,Math.ceil(s.m/10)));basket.load.forEach((w,i)=>{if(load[i])w.show(s.kinds[i%s.kinds.length])})}
+   else{load=[];bags.forEach((b,i)=>{b.root.visible=i<Math.min(3,Math.ceil(s.m/4));b.dye(s.kinds[i%s.kinds.length])})}
+   for(const w of how==="basket"?basket.load:load)w.root.visible=false},
+  tick(s){const k=Math.max(0,Math.min(1,(s.t-.35)/(DUR-.6)));load.forEach((w,i)=>w.root.visible=i<Math.floor(k*load.length+.01));
+   /* piece after piece, off the counter and down into it */
+   hand.forEach((w,i)=>{const u=(s.t*2.6+i/3)%1,on=s.t>.35&&s.t<DUR-.2;w.root.visible=on;if(!on)return;w.show(s.kinds[i%s.kinds.length]);
+    const to=how==="trolley"?.95:.42;w.root.position.set(-11.05+(-12.1+11.05)*u,1.12+(to-1.12)*u+Math.sin(u*Math.PI)*.45,-.55+.5*u);w.root.rotation.y=u*4});
+   if(said<HUSS.length&&s.t>=HUSS[said]){said++;if(Math.hypot(me.x+11,me.z)<14)sfx("huss")}
+   /* drawn over the stall's posts, so only close by, or it would show through houses */
+   says.forEach((o,i)=>o.visible=i===said-1&&Math.hypot(me.x+11,me.z)<14)},
+  end(){hide();busy=0}};
+ /* he steps up beside the order, bends to it and works both arms; afterwards he goes back to his place */
+ sellerTick=dt=>{if(!seller.visible){if(busy){busy=0;hide()}return}
+  const[x,z,yaw]=busy?WORK:HOME,p=seller.position,d=Math.hypot(x-p.x,z-p.z),step=Math.min(d,dt*4);
+  if(d>.001){p.x+=(x-p.x)/d*step;p.z+=(z-p.z)/d*step}
+  seller.rotation.y+=Math.atan2(Math.sin(yaw-seller.rotation.y),Math.cos(yaw-seller.rotation.y))*Math.min(1,dt*10);
+  if(!busy||d>.15)return;const f=FOLK.find(o=>o.g===seller);f.body.rotation.x=.3;f.head.rotation.set(.3,0,0);
+  f.arms.forEach((m,i)=>{const w=clock*18+i*Math.PI;m.sh.rotation.set(-1+Math.sin(w)*.55,0,m.k*.08);m.el.rotation.x=-.8+Math.cos(w)*.45})}}
 /* ---------- cloth waiting on the sewing table, and the packing table's stock ---------- */
 const waiting=Array.from({length:6},(_,i)=>{const m=folded_(scene,"#e8739f",.36,.44,-.72,1.022+i*.047,11.05,3,.015);m.rotation.y=Math.sin(i*5)*.08;return tint(m,i)});
 const packed=packing.children.filter(o=>o.userData.cloth);
@@ -79,8 +110,8 @@ function findsTick(dt){if(S.found<seen)seen=S.found;
   const carrying=q>=.5,k=carrying?(q-.5)*2:q*2,e=k*k*(3-2*k);arm.rotation.y=carrying?BALL+(REEL-BALL)*e:REEL+(BALL-REEL)*e;load.visible=carrying&&busy}}
 recolour();
 function lifeTick(dt){if(!(dt>0))return;
- const on=S.used>0&&!S.done,inks=owned(S.o);stock.forEach((w,i)=>{w.root.visible=on&&!sale&&i<Math.min(5,1+Math.floor(Math.log10(1+S.used)));if(w.root.visible)w.show(i+6*inks[i%inks.length])});
- seller.visible=!!S.o.zip;
+ const on=S.used>0&&!S.done,inks=owned(S.o);stock.forEach((w,i)=>{w.root.visible=on&&(!sale||sale.packed)&&i<Math.min(5,1+Math.floor(Math.log10(1+S.used)));if(w.root.visible)w.show(i+6*inks[i%inks.length])});
+ seller.visible=!!S.o.zip;sellerTick(dt);
  const k=S.cloth>=.001?Math.min(6,1+Math.floor(Math.log2(1+S.cloth/4)/2)):0;waiting.forEach((m,i)=>m.visible=i<k);
  const stocked=S.sewn>=.001||!!job&&job.kind==="take"&&job.i===3;for(const m of packed)m.visible=stocked;
  driver.visible=!!S.o.truck;const load=S.lorry||0,n=load>0?Math.min(cargo.children.length,1+Math.floor(Math.log2(1+load/8))):0;cargo.children.forEach((c,i)=>c.visible=i<n);

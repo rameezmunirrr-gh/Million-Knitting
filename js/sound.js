@@ -10,6 +10,7 @@ function note(f,len,vol=.06,wait=0,type="triangle",to){const t=ac.currentTime+wa
 function rustle(f,len,vol){const t=ac.currentTime,s=ac.createBufferSource(),q=ac.createBiquadFilter(),g=ac.createGain();s.buffer=noise;q.type="bandpass";q.frequency.value=f;q.Q.value=1.2;
  g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.0001,t+len);s.connect(q).connect(g).connect(ac.destination);s.start(t);s.stop(t+len)}
 const SFX={
+ huss:()=>{rustle(850+Math.random()*200,.16,.08);note(190,.11,.022,0,"sine",110)},
  step:()=>{rustle(420+Math.random()*160,.06,.028);note(85,.06,.01,0,"sine",50)},
  tread:()=>rustle(1700+Math.random()*600,.09,.016),
  start:()=>note(300,.09,.05,0,"sine",450),
