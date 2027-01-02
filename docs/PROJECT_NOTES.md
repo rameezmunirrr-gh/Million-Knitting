@@ -91,7 +91,7 @@ W A S D walk. Arrow keys, drag or mouse look (V) turn the head. E, Space or clic
 ## To do
 - Laptop first. Phone work waits until the game is final (owner, 29 December).
 - [ ] Before publishing: confirm the hand model's licence from its download page. The owner says it is free licensed, from a free 3D model website.
-- [ ] Intro video. On hold, because the look of the town, people and animation may still change.
+- [ ] Intro video. Prompts and reference images updated 2 January (`VIDEO_PROMPTS.md`).
 - [ ] Visual stages for bigger upgrades (waiting for the owner's ideas). Circular and pedal knitters now have models (left of the table); check them by eye.
 - [ ] Optional: realistic animated character models (.glb).
 - [ ] Check by eye and on a phone: walking animation, loose clothes, hands, queue, touch hold-to-knit, catalogue layout, frame rate.
