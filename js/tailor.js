@@ -107,8 +107,17 @@ function tailorTick(dt){if(!(dt>0))return;
  const working=!!P.tailor&&!S.done&&S.cloth>=.001&&sewnRoom()>=.001,pace=working?tailorPace():0,sewingNow=pace||(job&&job.kind==="sew"?1:0),
   t=treadleTick(dt,P.sewId==="sew1"&&!S.done?sewingNow:0);
  const p=placeTailor(),f=tailorMan;
- /* while a new machine is still falling from the sky he is out of the way */
- tailor.visible=!(rv&&/^sew/.test(rv.id)&&rv.t<4.7);
+ /* he is already here when a new sewing machine arrives: he stands clear of it, on the far side from the camera, and watches */
+ if(rv&&/^sew/.test(rv.id)){const box=new T.Box3();for(const o of rv.objs)box.expandByObject(o);
+  /* beside it as the camera sees it, so that the machine never hides him */
+  const s=box.getSize(new T.Vector3()),dx=rv.c.x-rv.eye.x,dz=rv.c.z-rv.eye.z,far=Math.hypot(dx,dz)||1,off=Math.max(s.x,s.z)/2+.55,
+   x=rv.c.x-dz/far*off,z=rv.c.z+dx/far*off,seat=tailorSeat.position;
+  seat.x=x;seat.z=z;tailorSeat.rotation.y=Math.atan2(rv.c.x-x,rv.c.z-z);stool.visible=false;stoolAt=null;
+  f.body.position.set(0,0,0);f.body.rotation.x=0;
+  for(const l of f.legs){l.hip.rotation.x=l.knee.rotation.x=0;if(l.ankle)l.ankle.rotation.x=0}
+  for(const a of f.arms){a.sh.rotation.set(0,0,a.k*.08);a.el.rotation.x=-.12}
+  /* his eyes follow the machine down */
+  f.head.rotation.set(rv.t<4.3?-.35:rv.t<4.7?-.35+(rv.t-4.3)*1.4:.2,0,0);return}
  phase+=10*pace*dt;const pull=P.sewId==="sew6"&&working?Math.sin(sewClock*4.5)*.4:0;handle.rotation.x=pull;
  if(!tailorSeat.visible)return;
  const treadles=P.sewId==="sew1",lift=p.stands?0:p.lift-.32;
