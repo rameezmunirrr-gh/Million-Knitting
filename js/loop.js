@@ -26,7 +26,7 @@ function frame(now){const dt=Math.max(0,Math.min(.1,(now-prev)/1000));prev=now;c
  const t=target();arrow.visible=t>=0&&!S.done&&!job;if(t>=0)arrow.position.set(ST[t].x,4.2+Math.sin(clock*4)*.25,ST[t].z);arrow.rotation.y=clock*2;arrow.scale.setScalar(Math.max(.3,Math.min(.8,Math.hypot(me.x-arrow.position.x,me.z-arrow.position.z)/12)));
  {const w=new T.Vector3();for(const g of signs){g.getWorldPosition(w);const k=Math.max(.35,Math.min(1,Math.hypot(me.x-w.x,me.z-w.z)/9));g.scale.set(2.8*k,.7*k,1)}}
  /* automatic deliveries keep the line moving too */
- if(playing&&!S.done&&P.zip&&autoSold&&(autoT+=dt)>2.5&&ready()){autoT=0;autoSold=false;nextCustomer([1,2].map(i=>dyed(Math.max(0,firstReady()-i))))}
+ if(playing&&!S.done&&P.zip&&autoSold&&(autoT+=dt)>2.5&&ready()){autoT=0;autoSold=false;nextCustomer(Array.from({length:Math.max(1,Math.min(18,Math.ceil(autoQty)))},(_,i)=>dyed(Math.max(0,firstReady()-1-i))),Math.max(1,Math.round(autoQty)));autoQty=0}
  moveCustomers(dt);moveTownsfolk(dt);wind.value=clock;animate(dt);dodgeBuyers(dt);duckTick(dt);
  /* packing: pieces leave the sewing table one after another, fly across and drop into the bag on the packing table */
  const packs=!!job&&job.kind==="take"&&job.i===3,pq=packs?Math.min(1,job.t/job.dur):0,leaving=packs?Math.min(P.D,S.sewn):0,gone=Math.floor(leaving*Math.min(1,pq*1.3));
@@ -40,13 +40,13 @@ function frame(now){const dt=Math.max(0,Math.min(.1,(now-prev)/1000));prev=now;c
  sewNeedle.position.y=1.42+(job&&job.kind==="sew"||S.o.tailor&&S.cloth>=.001?Math.abs(Math.sin(sewClock*18))*.1:0);
  /* the loom takes the centre spot and the table moves beside it */
  loom.visible=stands("loom");shuttle.position.x=run("loom")?Math.sin(clock*7)*.55:-.55;if(S.o.loom)for(const q of tableNeedles)q.visible=false;
- for(const e of extras)e.visible=!S.done&&(e.userData.need==="twin"?!!S.o.twin:stands(e.userData.need));moveGear(dt);
+ for(const e of extras)e.visible=(e.userData.need==="twin"?!!S.o.twin:stands(e.userData.need));moveGear(dt);
   {const pulling=!!job&&job.kind==="pull",sewing=!!job&&job.kind==="sew"||!!S.o.tailor&&S.cloth>=.001,busy=n=>n.startsWith("sew")?sewing&&P.sewId===n:n==="reel"||n==="wheel"?false:n==="auto"?!!S.o.auto&&S.bin>=.001:n==="twin"?run("mega"):n==="cbelt"||run(n);/* needle heads of the best sewing machine jab while cloth is being sewn; the press falls fast and lifts slowly */
    for(const n of stitch){const u=n.userData,on=busy(u.by),q=on?Math.max(0,Math.sin((u.by.startsWith("sew")?sewClock:clock)*u.speed+u.phase)):0;n.position.y=u.y-u.drop*(u.by==="sew6"?q**4:q)}
    if(busy("sew6")){const hit=Math.sin(sewClock*4.5)>.97;if(hit&&!pressed&&Math.hypot(me.x,me.z-15.5)<14)sfx("press");pressed=hit}
    moving.forEach(b=>b.position.x=-1.45+((( busy("sew5")?sewClock*.9:0)+b.userData.i*.72)%2.9));
    for(const r of spun)if(busy(r.userData.by))r.rotation.x+=dt*(r.userData.by==="auto"||r.userData.by==="twin"?14:4)*(r.userData.by===P.sewId?(P.tailor&&!(job&&job.kind==="sew")?tailorPace():1):boosted(1)?1.8:1);
-   for(const a of bobbing)a.rotation.z=Math.sin(clock*1.5)*.18;bars.forEach(b=>b.position.y=b.userData.y+(run("mega")?Math.sin(clock*4)*.35:0))}
+   craneTick(dt);bars.forEach(b=>b.position.y=b.userData.y+(run("mega")?Math.sin(clock*4)*.35:0))}
  truckDraw();wheel.rotation.z=run("crank")?clock*5:0;
   {const q=run("pedal")?Math.sin(clock*6):0;circHead.rotation.y=run("circ")?clock*4:0;beater.rotation.z=q*.3;treadles.forEach((p,i)=>p.rotation.z=(i?-q:q)*.14)}
  linkTick(clock);limitTick();doorTick(dt);

@@ -1,7 +1,8 @@
 /* things that appear with upgrades */
 /* one machine per job: only the best one stands */
 const KNITS=["needles","loom","crank","circ","pedal","motor","drum","mega"],PARKED=[["reel","barrow","basket"],["cart","sack","tray"],["ccart","csack","ctray"]];
-function stands(id){if(!S.o[id])return false;if(KNITS.includes(id))return id===(P.mach||"needles");if(/^sew\d?$/.test(id))return id===P.sewId;const c=PARKED.find(l=>l.includes(id));return!c||c.find(x=>S.o[x])===id}
+function stands(id){if(!S.o[id])return false;if(KNITS.includes(id))return id===(P.mach||"needles");if(/^sew\d?$/.test(id))return id===P.sewId;const c=PARKED.find(l=>l.includes(id));if(!c)return true;const what=c===PARKED[0]?"":c===PARKED[1]?"goods":"cloth";
+ if((what==="goods"&&S.o.zip||what==="cloth"&&S.o.cbelt)&&S.hand!==what)return false;return c.find(x=>S.o[x])===id}
 const extras=[];const add=(n,g)=>{g.userData.need=n;extras.push(g);return g};
 const truck=add("truck",group());box(2.4,1.4,1.6,"#f4a300",0,1.2,0,truck);box(1,1,1.6,"#d1495b",1.75,1,0,truck);for(const a of[-.8,1.6])for(const b of[-.85,.85])ball(.35,"#222",a,.35,b,truck);
 /* crank knitter: table, needle cylinder, spoked flywheel and handle */
@@ -27,7 +28,7 @@ const pedal=add("pedal",group(15,0,0)),treadles=[],beater=group(0,1.95,0,pedal);
  for(const z of[-.22,.22])treadles.push(b(.7,.06,.2,.45,.18,z,D));
  b(.34,.1,1.2,.95,.66,0,D);for(const z of[-.5,.5])b(.1,.62,.1,.95,.31,z)}
 /* trapped things */
-const SPOTS=[[-4,-20],[7,-19],[-15,-15],[22,9],[-17,12],[14,20],[-8,25],[-24,-12],[20,16],[5,5]];
+const SPOTS=[[-4,-20],[14.5,-20.5],[-14.5,-14],[20.5,12],[-22.5,9.5],[15,18.5],[-8,25],[-14,21],[20,16],[23,9.5]];
 const finds=SPOTS.map(([x,z],i)=>{const g=group(x,0,z);g.visible=false;
  if(i==0){const b=cyl(.3,.3,.1,"#f2b134",0,.06,0,g)}
  if(i==1){ball(.45,"#5aa9e6",0,.45,0,g);const s=cyl(.08,.12,.6,"#5aa9e6",.55,.6,0,g);s.rotation.z=-.9}
@@ -125,7 +126,7 @@ for(let i=0;i<5;i++){const z=-20+i*2.5;for(const x of[-3.6,-2.4])strut(fastG,[x,
 for(let i=0;i<5;i++){const z=-19+i*2.5;for(const x of[-3.75,-2.25])strut(expG,[x,0,z],[x,2.1,z],.06,GOLD);strut(expG,[-3.75,2.1,z],[-2.25,2.1,z],.06,GOLD);ball(.09,i%2?RED:"#ffd21f",-3,2.22,z,expG)}
 for(const x of[-3.75,-2.25])strut(expG,[x,2.1,-19],[x,2.1,-9],.045,GOLD);
 /* truck cab, windows, lights and load */
-truck.clear();{const t=truck,Y="#f4a300",C="#d1495b";box(3.9,.2,1.5,DARK,.4,.55,0,t);box(2.4,.1,1.7,WOOD,0,.72,0,t);for(const z of[-.82,.82])for(const y of[.95,1.25])box(2.4,.2,.07,Y,0,y,z,t);box(.08,.6,1.7,Y,-1.2,1.05,0,t);box(1,.75,1.6,C,1.8,1.05,0,t);box(.85,.65,1.5,C,1.7,1.72,0,t);box(.95,.08,1.66,CREAM,1.7,2.09,0,t);box(.03,.48,1.3,GLASS,2.14,1.74,0,t);for(const z of[-.76,.76]){box(.6,.45,.02,GLASS,1.72,1.75,z,t);box(.14,.04,.03,BLACK,1.5,1.35,z*1.07,t);ball(.11,"#ffe27a",2.3,.95,z*.75,t);box(.08,.2,.2,DARK,2.15,1.6,z*1.18,t)}for(let i=0;i<4;i++)box(.04,.05,.8,SILVER,2.32,.8+i*.11,0,t);box(.15,.16,1.75,SILVER,2.35,.6,0,t);for(const x of[-.7,1.7])for(const z of[-.85,.85]){ring(t,.28,.13,BLACK,x,.4,z);spokes(t,.22,SILVER,x,.4,z,"z",6)}}
+truck.clear();{const t=truck,Y="#f4a300",C="#d1495b";box(3.9,.2,1.5,DARK,.4,.55,0,t);box(2.4,.1,1.7,WOOD,0,.72,0,t);for(const z of[-.82,.82])for(const y of[.95,1.25])box(2.4,.2,.07,Y,0,y,z,t);box(.08,.6,1.7,Y,-1.2,1.05,0,t);box(1,.75,1.6,C,1.8,1.05,0,t);for(const a of[1.3,2.1])for(const b of[-.72,.72])box(.06,.7,.06,C,a,1.75,b,t);box(.08,.4,1.5,C,1.28,1.6,0,t);box(.95,.08,1.66,CREAM,1.7,2.12,0,t);for(const z of[-.76,.76]){box(.8,.05,.05,C,1.7,1.52,z*.95,t);box(.14,.04,.03,BLACK,1.5,1.35,z*1.07,t);ball(.11,"#ffe27a",2.3,.95,z*.75,t);box(.08,.2,.2,DARK,2.15,1.6,z*1.18,t)}for(let i=0;i<4;i++)box(.04,.05,.8,SILVER,2.32,.8+i*.11,0,t);box(.15,.16,1.75,SILVER,2.35,.6,0,t);for(const x of[-.7,1.7])for(const z of[-.85,.85]){ring(t,.28,.13,BLACK,x,.4,z);spokes(t,.22,SILVER,x,.4,z,"z",6)}}
 /* sewing machine and the dye pots beside the loom */
 const machine=at("sew",.15,10.95),sewNeedle=box(.03,.3,.03,SILVER,-.22,1.42,0,machine);box(.75,.09,.34,DARK,0,1.07,0,machine);box(.16,.5,.22,"#2b2f45",.25,1.35,0,machine);box(.62,.16,.2,"#2b2f45",0,1.65,0,machine);box(.14,.14,.16,"#2b2f45",-.22,1.55,0,machine);spokes(machine,.14,GOLD,.4,1.62,0,"x",6);spool(machine,.18,1.9,0,.6);box(.3,.03,.4,ROSE,-.25,1.13,.05,machine);
 for(let i=1;i<5;i++){const g=at("dye"+i,10.1+i*.3,2.4),c=DYES[i][0];cyl(.13,.1,.28,"#e4e7ee",0,.64,0,g);cyl(.11,.11,.02,c,0,.79,0,g);ring(g,.13,.014,c,0,.68,0,"y");box(.3,.05,.3,WOOD,0,.47,0,g);box(.07,.45,.07,DW,0,.23,0,g);strut(g,[0,.7,0],[.1,1.05,.05],.015,WOOD)}
@@ -136,7 +137,7 @@ const AUTO_AT={loom:[15,-3.2]};const OLD_AUTO={loom:[-1.1,-7.6],crank:[-2.5,-7.1
 /* the carrier being filled or used, and how full it is from 0 to 1. While you hold to pull, pick up or pack,
    it fills where it is parked; after that it stays as full as the load you carry */
 const FOR={yarn:["reel","barrow","basket"],cloth:["ccart","csack","ctray"],goods:["cart","sack","tray"]};
-function loading(){const taking=job&&(job.kind==="pull"||job.kind==="take"),
+function loading(){const taking=job&&(job.kind==="pull"&&!hauled()||job.kind==="take"),
   what=!taking?S.hand:job.kind==="pull"?"yarn":job.i===1?"cloth":"goods";if(!what||S.done)return[null,0];
  const id=FOR[what].find(i=>S.o[i])||null,cap=what==="yarn"?P.G:what==="cloth"?P.DC:P.D,
   have=taking?Math.min(cap,what==="yarn"?unpulled():what==="cloth"?S.out:S.sewn)*Math.min(1,job.t/job.dur):S.hn;

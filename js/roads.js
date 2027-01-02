@@ -9,7 +9,7 @@ function ringWay(a,b){const d=Math.atan2(Math.sin(b-a),Math.cos(b-a)),n=Math.max
 /* the truck drives between the sewing table and the selling table: load, drive, unload, back up empty */
 const TRUCK_R=15.5,FROM=-.31,TO=-1.19,TRUCK_SPEED=9,STOP=.6;
 const lorry={a:FROM,state:"load",wait:STOP};
-const cargo=group(0,0,0,truck);for(const[x,y,z]of[[-.7,1.07,-.3],[0,1.07,.35],[.65,1.07,-.25],[-.3,1.55,0],[.4,1.55,.2]])parcel(cargo,x,y,z,.62);
+const cargo=group(0,0,0,truck);for(const[x,y,z]of[[-.7,1.07,-.3],[0,1.07,.35],[.65,1.07,-.25],[-.3,1.55,0],[.4,1.55,.2],[-.75,1.55,.32],[.1,2.02,-.05],[-.6,2.02,-.1],[.65,1.07,.35]])parcel(cargo,x,y,z,.62);
 function placeTruck(){const[x,z]=ringAt(lorry.a,TRUCK_R);truck.position.set(x,0,z);
  /* the cab (local +x) points toward the selling table */
  truck.rotation.y=Math.atan2(-Math.sin(lorry.a),-Math.cos(lorry.a))}
@@ -23,7 +23,7 @@ function truckStep(dt){if(!S.o.truck||S.done)return;S.lorry=S.lorry||0;
  else{const dir=lorry.state==="go"?-1:1,end=dir<0?TO:FROM;if(truckBlocked(dir))return;
   lorry.a+=dir*TRUCK_SPEED/TRUCK_R*dt;
   if(dir<0?lorry.a<=end:lorry.a>=end){lorry.a=end;lorry.wait=STOP;
-   if(dir<0){sell(S.lorry);S.lorry=0;autoSold=true;lorry.state="unload"}else lorry.state="load"}}}
+   if(dir<0){autoQty+=S.lorry;sell(S.lorry);S.lorry=0;autoSold=true;lorry.state="unload"}else lorry.state="load"}}}
 function truckDraw(){cargo.visible=(S.lorry||0)>0;placeTruck()}
 /* collision: two circles along the truck */
 function truckBodies(){if(!truck.visible)return[];const c=Math.cos(truck.rotation.y),s=-Math.sin(truck.rotation.y),{x,z}=truck.position;return[-.4,1.4].map(k=>[x+c*k,z+s*k,0,0,1.05])}

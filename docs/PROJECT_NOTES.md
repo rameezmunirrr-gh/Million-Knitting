@@ -13,6 +13,9 @@ Yarn falls from the sky and blocks the road, so nobody can drive in or out. The 
 W A S D walk. Arrow keys, drag or mouse look (V) turn the head. E, Space or click to work; hold to knit; tap to pick up goods. Touch: left circle walks, drag looks, Use works.
 
 ## Done
+- Buyers take clothes home in bags (up to 16), a basket (up to 64) or a wire trolley, handed over across the counter (`customers.js`).
+- `js/life.js`: stall stock and seller, cloth waiting on the sewing table, crates for large amounts, yarn bin, parcel store, truck driver, dye splashes, furniture, crane, and found things that tumble out of the ball.
+- The zipline and truck both deliver. With the loader or winding wheel, a pull goes straight to the loom. Machines stay standing when the road opens.
 - Screen layout: only coins and a menu button (mouse look, sound, music, restart) stay on screen. Messages fade, the guidance line (`guide()` in `rules.js`) and progress bar show only when needed, and free upgrade progress is in the shop header.
 - Nature: swaying grass tufts and flowers, patchy ground, hills, and four kinds of tree (`js/nature.js`).
 - Sculpted faces in five shapes. Townspeople stroll at different speeds, ride bicycles and sit on benches (`js/townsfolk.js`).
@@ -111,6 +114,7 @@ W A S D walk. Arrow keys, drag or mouse look (V) turn the head. E, Space or clic
 | `girl-model.js`, `heroine.js` | The heroine (KaosVS, CGTrader Royalty Free) and wardrobe. |
 | `anime.js` | Heads for everyone; replaces `face()` in `people.js` |
 | `rules.js` | Collisions, actions, shop catalogue |
+| `life.js` | Things that make the works add up: stall, bin, store, piles, driver, furniture (loads after `sky.js`) |
 | `loop.js` | The frame loop |
 | `input.js` | Keyboard, mouse, touch, buttons, startup |
 

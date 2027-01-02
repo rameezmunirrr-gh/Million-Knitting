@@ -8,6 +8,7 @@ let S=fill();try{const x=JSON.parse(localStorage.getItem(KEY));if(x&&x.o){S=Obje
  if(!x.v&&(S.o.zip||S.o.truck)){S.o.cbelt=1;if(S.o.truck){S.o.cbelt2=1;S.o.zip=1}}
  /* the treadle came later: anyone with a better machine has passed it */
  if([2,3,4,5,6].some(i=>S.o["sew"+i]))S.o.sew1=1}}catch(e){}
+let autoQty=0; /* clothes sold by the zipline and truck since the last buyer */
 let P=params(S.o,S.n),sound=false,ac,shopKey=null,shopShut=true,playing=false,job=null,kp=0;
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 const fmt=n=>n>=1e9?(n/1e9).toFixed(1)+"B":n>=1e6?(n/1e6).toFixed(n>=1e8?0:1)+"M":Math.floor(n).toLocaleString("en-US");

@@ -88,7 +88,7 @@ function drape(m,ph,amp,dt){const g=m.mesh.geometry,a=g.attributes.position,p=g.
 /* what is flowing just now. Each stays on for a moment, so short gaps between batches do not make it stutter */
 const runFor={pull:0,knit:0,cloth:0,sew:0,zip:0},phase={pull:0,knit:0,cloth:0,sew:0,zip:0},SPEED={pull:2.6,knit:1.8,cloth:1.2,sew:.9,zip:4};
 function flows(){if(!playing||S.done)return{};const k=job&&job.kind,knit=k==="knit"||!!(P.auto&&S.bin>=.001&&outRoom()>=.001),sew=k==="sew"||!!(P.tailor&&S.cloth>=.001&&sewnRoom()>=.001);
- return{pull:k==="pull"||!!(P.belt&&unpulled()>=.001&&(knit||S.bin<P.bin-.001)),knit,cloth:!!P.cbelt&&(knit||S.out>=.001),sew,zip:!!P.zip&&(sew||S.sewn>=.001)}}
+ return{pull:k==="pull"||!!(P.belt&&unpulled()>=.001&&(knit||S.bin<P.bin-.001)),knit,cloth:!!P.cbelt&&(knit||S.out>=.001),sew,zip:!!P.zip&&S.sewn>=.001}}
 let flowAt=0;
 function flowTick(t){const dt=Math.min(.1,Math.max(0,t-flowAt)),now=flows();flowAt=t;
  for(const k in runFor){runFor[k]=now[k]?.35:Math.max(0,runFor[k]-dt);if(runFor[k]>0)phase[k]+=dt*SPEED[k]}
@@ -189,6 +189,7 @@ const ZIP=[[-.9,1.65,11.3],[-1.3,3.6,11.9],[-4.84,4.5,16.16],[-16.16,4.5,4.84],[
 {const g=link(up("zip"));for(let i=1;i<ZIP.length;i++)strut(g,ZIP[i-1].toArray(),ZIP[i].toArray(),.025,"#333");post(g,[-1.3,3.6,11.9]);post(g,[-12.2,3.6,3])}
 const zipLoad=add("zip",group());for(const p of parcels)zipLoad.add(p);
 const zipLen=ZIP.slice(1).map((q,i)=>q.distanceTo(ZIP[i])),zipAll=zipLen.reduce((a,b)=>a+b);
-function linkTick(t){drumTick();for(const l of links)l.g.visible=!S.done&&!rv&&!!l.on();cartThread();flowTick(t);
+function linkTick(t){drumTick();for(const l of links){const cloth=l.g.userData.moving.some(m=>m.cloth);l.g.visible=!S.done&&!rv&&!!l.on()&&(!cloth||runFor[l.flow]>0)}cartThread();flowTick(t);
+ for(const b of lumps)b.visible=runFor.pull>0;for(const b of bolts)b.visible=runFor.cloth>0;for(const p of parcels)p.visible=runFor.zip>0;
  const d=DEEP[P.mach]||.75;driveBox[1]=(-3.05-d)/2;driveBox[3]=(3.05-d)/2;
  parcels.forEach((p,i)=>{let s=(phase.zip+i*zipAll/parcels.length)%zipAll,k=0;while(s>zipLen[k])s-=zipLen[k++];p.position.lerpVectors(ZIP[k],ZIP[k+1],s/zipLen[k]);p.position.y-=.3})}

@@ -1,13 +1,13 @@
 /* ---------- collisions ---------- */
 /* [x, z, half width, half depth, rounding, when it exists]. A circle is a box of size 0 with rounding. */
-const own=id=>()=>!S.done&&stands(id),got=i=>()=>S.found>i;
+const own=id=>()=>stands(id),got=i=>()=>S.found>i;
 const SOLIDS=[...WALLS,...TOWNTREES.map(([x,z])=>[x,z,0,0,.32]),...[-22,-8,7,16].flatMap(z=>[[-18,z,0,0,.1],[18,z,0,0,.1]]),...HOMES.map(([x,z])=>[x,z,0,0,2.9]),
  [0,-11,1.1,.55],[11,0,1.2,.7],[15,0,1.02,1.03,0,own("loom")],[-11,0,.55,1.3],[1.65,10.9,.5,.75],[-16.4,0,3.4,0,.4],[22.4,-15,.4,1.3],[0,0,1.1,1.1],[1.9,-11,.75,.03,0,()=>!S.done&&stands("reel")&&carrier()!=="reel"],
  [15,0,.62,.56,0,own("crank")],[0,11,1,.55],[0,15.49,.76,.32,0,own("sew1")],[0,16.2,0,0,.2,own("sew1")],[-.07,11.75,0,0,.3,own("tailor")],[10.55,2.4,.6,.15,0,()=>!S.done&&[1,2,3,4].some(i=>S.o["dye"+i])],
  ...[["needles",12.6,-2.6,.25,.25],["basket",3.8,-12,0,0,.6],["barrow",3.95,-12,1.15,.43],["tray",...GOODS_SPOT,.5,.35],["sack",...GOODS_SPOT,0,0,.5],["reel",3.6,-11,.95,.8],["cart",...GOODS_SPOT,.8,1.1],["sew2",0,15.5,.7,.43],["sew3",0,15.5,.7,.55],["sew4",0,15.5,1.45,.55],["sew5",0,15.5,1.85,.65],["sew6",0,15.5,1.15,1.2],["ctray",...CLOTH_SPOT,.36,.28],["csack",...CLOTH_SPOT,.55,.75],["ccart",...CLOTH_SPOT,.92,1.2],["auto",15,-3.2,.3,.3],
   ["motor",15,0,.75,1.2],["loader",4.7,-15.9,.6,.6],["wheel",-5,-11,1.9,.6],["drum",15,.2,1.2,1.62],["mega",15,0,.8,1.89],["twin",15,4,.8,2.2]].map(([id,x,z,hx,hz,r=0])=>[x,z,hx,hz,r,own(id)]),[15,0,0,0,.85,own("circ")],[15.18,0,.95,1.07,0,own("pedal")],
- [-4,-20,0,0,.3,got(0)],[7,-19,0,0,.55,got(1)],[-15,-15,1.1,.15,0,got(2)],[22,9,0,0,.1,got(3)],[-16.8,12,1.2,.45,0,got(4)],[14,20,1,.45,0,got(5)],
- [-8,25,2.5,2,0,got(6)],[-24,-12,2.5,1.2,0,got(7)],[20,16,0,0,1.5,got(8)],
+ [-4,-20,0,0,.3,got(0)],[14.5,-20.5,0,0,.55,got(1)],[-14.5,-14,0,0,1,got(2)],[20.5,12,0,0,.1,got(3)],[-22.5,9.5,0,0,1.2,got(4)],[15,18.5,0,0,1.1,got(5)],
+ [-8,25,2.5,2,0,got(6)],[-14,21,2.5,1.2,0,got(7)],[20,16,0,0,1.5,got(8)],
  ...[[-23,5],[-23.8,-4],[22,7],[22,-2],[-19,18],[-23,10],[13,25],[7,25],[16,-20],[-16,-20]].map(([x,z])=>[x+.4,z,0,0,.6])];
 /* low run of the yarn conveyor, a slanted line outside the pulling and knitting areas */
 /* the legs of the yarn counter beside the road */
@@ -45,7 +45,7 @@ const bagCodes=max=>S.hand==="goods"?Array.from({length:Math.max(1,Math.min(max,
 function inStation(i){if(inRoom(1))return false;const s=ST[i],id=pushing();return Math.hypot(me.x-s.x,me.z-s.z)<2.8||!!id&&hullPoints(id,CR.id===id?CR.h:look.yaw).some(q=>Math.hypot(q.x-s.x,q.z-s.z)<2.7+q.r*.5)}
 /* walking into the selling place with bags sells them as soon as a customer is there. No key needed */
 function sellBags(){if(S.hand!=="goods"||!ready()||!inStation(2))return;
- const m=S.hn,kinds=bagCodes(8);S.hand=null;S.hn=0;sell(m);nextCustomer(kinds);
+ const m=S.hn,kinds=bagCodes(8);S.hand=null;S.hn=0;sell(m);nextCustomer(kinds,m);
  say(m<=2?`Sold ${(m>1?[0,1]:[0]).map(i=>ART[KINDS[carried(i)%6]]).join(" and ")} for ${cash(m*P.price)}.`:`Sold ${fmt(m)} m of clothes for ${cash(m*P.price)}.`);sfx("sell");save()}
 /* a station counts when you stand at it, or any part of what you push is inside its circle. You stay at it until you step well away */
 let lastST=-1;
@@ -73,6 +73,8 @@ let mouseHeld=false,actHeld=false,knitT=0;
 let reeled=0;
 const holding=()=>!!(keys.KeyE||keys.Space||mouseHeld||actHeld);
 /* by hand or loom it is one piece at a time; the bigger machines still make a batch */
+/* the loader and the winding wheel pull far more than any cart holds, so the yarn goes to the loom by itself */
+const hauled=()=>!!(S.o.loader||S.o.wheel);
 const knitTime=()=>P.K<=2?P.tk/P.K:P.tk;
 const canKnit=()=>playing&&!S.done&&nearest()===1&&!S.hand&&!P.auto&&S.bin>=.001&&outRoom()>=.001;
 const canSew=()=>playing&&!S.done&&nearest()===3&&!S.hand&&!P.tailor&&S.cloth>=.001&&sewnRoom()>=.001;
@@ -101,7 +103,7 @@ function act(){if(!playing||S.done)return;const i=nearest();
    else if(!P.auto&&S.bin>=.001&&outRoom()>=.001)start("knit",knitTime(),1);else if(!P.cbelt&&S.out>0)start("take",P.dump,1);else if(!boostable(1))say(outRoom()<.001?"The table is full. The conveyor is clearing it.":"Nothing to knit yet. Bring yarn from the reel.")}
  if(i===2)say(S.hand==="goods"?"The next customer is stepping up. Your bags sell when they arrive.":"Bring bags of clothes here to sell them.")}
 function done(k,i){
- if(k==="pull"){S.wound=0;S.hand="yarn";S.hn=Math.min(P.G,unpulled())}
+ if(k==="pull"){S.wound=0;const m=Math.min(P.G,unpulled());if(hauled()){S.bin+=m;say(`${Math.floor(m).toLocaleString("en-US")} m went straight to the loom.`)}else{S.hand="yarn";S.hn=m}}
  if(k==="drop"){if(i===3)S.cloth+=S.hn;else S.bin+=S.hn;S.hand=null;S.hn=0;}
  if(k==="knit"){const m=Math.min(P.K<=2?1:P.K,S.bin,outRoom());knitT=0;S.bin-=m;S.out+=m;S.made++;if(holding()&&canKnit()){start("knit",knitTime(),1);job.chained=true}}
  if(k==="change"){S.outfit=((S.outfit||0)+1)%5;wear();say(`You changed into your ${OUTFITS[S.outfit][0]} outfit.`);save()}
@@ -127,7 +129,8 @@ function step(dt){if(S.done||!playing)return;if(S.used>0||S.hn>0)S.time+=dt;
  if(P.tailor){skp+=dt/P.st*tailorPace();const c=Math.floor(skp);if(c){skp-=c;sew(Math.min(c*P.SK,S.cloth,sewnRoom()))}}
  if(P.cbelt){const c=Math.min(P.cbelt*dt,S.out);S.out-=c;S.cloth+=c}
  truckStep(dt);
- if(P.zip&&!S.o.truck){const m=Math.min(P.zip*dt,S.sewn);if(m>0){S.sewn-=m;S.first+=m;sell(m);autoSold=true}}
+ /* the zipline carries its share all the time. With a truck, it works while the truck is out, and the truck takes the rest */
+ if(P.zip&&(!S.o.truck||lorry.state!=="load")){const m=Math.min(P.zipRate*dt,S.sewn);if(m>0){S.sewn-=m;S.first+=m;sell(m);autoSold=true;autoQty+=m}}
  while(S.n<FREE.length&&S.used>=FREE[S.n][0]-1e-6){say(`Free upgrade: ${FREE[S.n][1].toLowerCase()}.`);S.n++;P=params(S.o,S.n);sfx("free");save()}
  while(S.found<FINDS.length&&S.used>=FINDS[S.found][1]){say(`A ${FINDS[S.found][0].toLowerCase()} came out of the yarn!`);S.found++;sfx("find")}
  if(TOTAL-S.used<.5){S.used=TOTAL;S.done=true;job=null;S.hand=null;S.hn=0;save();finish()}}
