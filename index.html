@@ -7,8 +7,19 @@
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%A7%B6%3C/text%3E%3C/svg%3E">
 <meta name="claude:search" content="A first-person 3D incremental game. Walk around a village, unravel a billion-metre ball of yarn, knit, serve customers, buy upgrades and automate until the road is open.">
 <meta name="claude:viewport-fit-sides" content="cover">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito:wght@500;700;800&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito:wght@500;700;800&display=swap" media="print" onload="this.media='all'">
 <link rel="stylesheet" href="css/style.css">
+<style>
+#loading{position:fixed;inset:0;z-index:99;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;background:#a9d8ee;color:#252a4a;font:800 15px Nunito,system-ui,sans-serif;text-align:center;transition:opacity .4s}
+#loading.done{opacity:0;pointer-events:none}
+#loading h1{margin:0;font:800 34px "Baloo 2",system-ui,sans-serif}
+#loading .yarn{font-size:64px;line-height:1;animation:roll 1.4s linear infinite}
+#loading .track{width:min(260px,70vw);height:10px;border-radius:9px;background:#fff;overflow:hidden}
+#loading .track i{display:block;width:100%;height:100%;background:#c4356f;transform-origin:left;transform:scaleX(.03);transition:transform .3s}
+#loading button{font:inherit;border:0;border-radius:10px;padding:9px 16px;background:#0f7c78;color:#fff}
+@keyframes roll{to{transform:rotate(360deg)}}
+</style>
+<div id="loading" role="status"><div class="yarn" aria-hidden="true">&#129526;</div><h1>Million Knitting</h1><div class="track"><i></i></div><span>Loading the village…</span><button hidden onclick="location.reload()">Try again</button></div>
 <div id="game">
 <canvas id="view" aria-label="First person view of the village and the yarn mountain"></canvas>
 <div id="cross"></div>
@@ -23,45 +34,66 @@
 <div id="howto"><div class="mouseonly"><span><i><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd></i>Walk</span><span><i><kbd>←</kbd><kbd>↑</kbd><kbd>↓</kbd><kbd>→</kbd></i>Look</span><span><i><kbd>V</kbd><kbd>Esc</kbd></i>Mouse look on, off</span><span><i><kbd>E</kbd><kbd>Space</kbd><kbd>Click</kbd></i>Hold to work</span></div><div class="touchonly"><span><i><kbd>Left circle</kbd></i>Walk</span><span><i><kbd>Drag</kbd></i>Look</span><span><i><kbd>Use</kbd></i>Hold to work</span></div></div></div>
 <div id="end" hidden><div><h2>The town is free</h2><p id="endtext"></p><button id="again">Play again</button> <button id="close">Explore the village</button></div></div>
 </div>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js" onerror="document.querySelector('#intro p').textContent='The game could not load. Check your internet connection and reload the page.'"></script>
-<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/libs/fflate.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/FBXLoader.js"></script>
-<script src="js/girl-model.js"></script>
-<script src="js/data.js"></script>
-<script src="js/state.js"></script>
-<script src="js/sound.js"></script>
-<script src="js/town.js"></script>
-<script src="js/fabric.js"></script>
-<script src="js/houses.js"></script>
-<script src="js/people.js"></script>
-<script src="js/anime.js"></script>
-<script src="js/shopkeeper-model.js"></script>
-<script src="js/shopkeeper.js"></script>
-<script src="js/stations.js"></script>
-<script src="js/nature.js"></script>
-<script src="js/customers.js"></script>
-<script src="js/hand-model.js"></script>
-<script src="js/hands.js"></script>
-<script src="js/upgrades.js"></script>
-<script src="js/roads.js"></script>
-<script src="js/sewing.js"></script>
-<script src="js/tailor.js"></script>
-<script src="js/carry.js"></script>
-<script src="js/sack.js"></script>
-<script src="js/rules.js"></script>
-<script src="js/links.js"></script>
-<script src="js/crank.js"></script>
-<script src="js/limits.js"></script>
-<script src="js/shop.js"></script>
-<script src="js/townsfolk.js"></script>
-<script src="js/mayor.js"></script>
-<script src="js/reveal.js"></script>
-<script src="js/heroine.js"></script>
-<script src="js/cat.js"></script>
-<script src="js/sky.js"></script>
-<script src="js/ground.js"></script>
-<script src="js/life.js"></script>
-<script src="js/intro.js"></script>
-<script src="js/perf.js"></script>
-<script src="js/loop.js"></script>
-<script src="js/input.js"></script>
+<script>
+/* The page paints first, then the game comes in. All files download together and run one by one, in this order */
+{
+const FILES=[
+"https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js",
+"https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/libs/fflate.min.js",
+"https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/FBXLoader.js",
+"js/girl-model.js",
+"js/data.js",
+"js/state.js",
+"js/sound.js",
+"js/town.js",
+"js/fabric.js",
+"js/houses.js",
+"js/people.js",
+"js/anime.js",
+"js/shopkeeper-model.js",
+"js/shopkeeper.js",
+"js/stations.js",
+"js/nature.js",
+"js/customers.js",
+"js/hand-model.js",
+"js/hands.js",
+"js/upgrades.js",
+"js/roads.js",
+"js/sewing.js",
+"js/tailor.js",
+"js/carry.js",
+"js/sack.js",
+"js/rules.js",
+"js/links.js",
+"js/crank.js",
+"js/limits.js",
+"js/shop.js",
+"js/townsfolk.js",
+"js/mayor.js",
+"js/reveal.js",
+"js/heroine.js",
+"js/cat.js",
+"js/sky.js",
+"js/ground.js",
+"js/life.js",
+"js/intro.js",
+"js/perf.js",
+"js/loop.js",
+"js/input.js"
+];
+const box=document.getElementById("loading"),bar=box.querySelector("i"),text=box.querySelector("span");
+/* the big files count for more on the bar */
+const weight=src=>/girl-model/.test(src)?40:/three\.min|shopkeeper-model|hand-model/.test(src)?6:1;
+const total=FILES.reduce((n,f)=>n+weight(f),0);let got=0,ran=0,failed=false;
+const show=()=>bar.style.transform="scaleX("+Math.max(.03,got/total*.8+ran/FILES.length*.2)+")";
+const fail=()=>{failed=true;text.textContent="The game could not load. Check your internet connection and reload the page.";box.querySelector("button").hidden=false};
+for(const src of FILES){const l=document.createElement("link");l.rel="preload";l.as="script";l.href=src;l.onload=()=>{got+=weight(src);show()};document.head.appendChild(l)}
+const next=()=>{if(failed)return;
+ /* done: wait for the game to draw before lifting the screen */
+ if(ran===FILES.length){requestAnimationFrame(()=>requestAnimationFrame(()=>{box.classList.add("done");setTimeout(()=>box.remove(),500)}));return}
+ if(got>=total||ran>3)text.textContent="Building the village…";
+ const s=document.createElement("script");s.src=FILES[ran];s.onload=()=>{ran++;show();setTimeout(next)};s.onerror=fail;document.body.appendChild(s)};
+/* let the loading screen appear before any work starts */
+requestAnimationFrame(()=>setTimeout(next));
+}
+</script>
