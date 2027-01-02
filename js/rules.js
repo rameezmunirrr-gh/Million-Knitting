@@ -148,13 +148,25 @@ function guide(){const t=target(),i=nearest(),key=touch?"Use":"E",hold=x=>[key,x
  if(i===3&&!S.hand&&!P.zip&&!P.tailor&&sewnRoom()<.001)return hold("Table full: pack clothes");
  if(i===t){if(t===2)return none;return hold(t===0?"Pull yarn":t===1?(S.hand?"Unload yarn":"Pick up cloth"):S.hand?"Unload cloth":"Pack clothes")}
  return["",t===2?"Take your bags to the stall":`Go to ${ST[t].num}. ${ST[t].n}`]}
-function hud(){$("money").textContent=cash(S.money+1e-6);yarnBoard(Math.ceil(TOTAL-S.used));
+/* a counter rolls to its new total through the figures in between, however big the jump. It takes about as long as the
+   gap since the last change, so a busy counter never stands still */
+function roller(){let shown=null,goal=0,rate=0,since=0;
+ return(value,dt)=>{since+=dt;if(shown===null)shown=goal=value;
+  if(value!==goal){const time=value<shown?.5:Math.max(.5,Math.min(2.5,since*1.15));goal=value;rate=Math.abs(goal-shown)/time;since=0}
+  const left=goal-shown,step=rate*dt*(.85+Math.random()*.3);/* uneven steps, so the last figures keep changing too */
+  shown=Math.abs(left)<=step?goal:shown+Math.sign(left)*step;return shown}}
+const rollCash=roller(),rollYarn=roller();let boardT=0;
+function counters(dt){const money=cash(rollCash(S.money+1e-6,dt));
+ for(const el of[$("money"),$("chapter").querySelector("b")])if(el&&el.textContent!==money)el.textContent=money;
+ /* the board is a picture that has to be redrawn, so 30 times a second is enough */
+ const yarn=Math.ceil(rollYarn(TOTAL-S.used,dt));if((boardT+=dt)>.033){boardT=0;yarnBoard(yarn)}}
+function hud(){
  const held=S.hand?`Carrying ${fmt(S.hn)} ${S.hand==="goods"?"clothes":`m ${S.hand}`}`:"";
  $("inv").textContent=held;$("inv").hidden=!held;
  const [key_,text]=guide(),goal=(key_?`<kbd>${key_}</kbd>`:"")+text;
  if($("goal").dataset.now!==goal){$("goal").dataset.now=goal;$("goal").innerHTML=goal}$("goal").hidden=!goal;
  $("cyc").parentElement.hidden=!job;$("cyc").style.width=job?Math.min(100,job.t/job.dur*100)+"%":"0";
- $("chapter").innerHTML=`Your money: <b>${cash(S.money+1e-6)}</b> · ${Object.values(S.o).reduce((a,b)=>a+b,0)} of ${EQ.length+AD.length*4} bought · Free upgrades: ${S.n} of ${FREE.length}`+(S.n<FREE.length?`, next at ${fmt(FREE[S.n][0])} m`:"");
+ $("chapter").innerHTML=`Your money: <b>${$("money").textContent}</b> · ${Object.values(S.o).reduce((a,b)=>a+b,0)} of ${EQ.length+AD.length*4} bought · Free upgrades: ${S.n} of ${FREE.length}`+(S.n<FREE.length?`, next at ${fmt(FREE[S.n][0])} m`:"");
  const key=JSON.stringify(S.o);if(key!==shopKey){shopKey=key;catalogue()}
  shopRefresh()}
 const FINDS=[["Lost button",40],["Teapot",600],["Bicycle",8e3],["Umbrella stand",1e5],["Sleepy cow",1e6],["Piano",1e7],["Whole house",5e7],["School bus",2e8],["Lighthouse",5e8],["Giant paw print",9.5e8]];
