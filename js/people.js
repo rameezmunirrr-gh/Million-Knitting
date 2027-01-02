@@ -101,14 +101,15 @@ function person(col,p=scene){const n=FOLK.length,skin=SKINS[n%5],hair=HAIR[(n*3)
 /* ----- walking. A foot on the ground stays where it landed while the body passes over it; the other lifts and swings ahead.
    The hips ride at the height the standing leg allows, and the knees are solved from where each ankle has to be ----- */
 const STRIDE_K=4.4,STEP=Math.PI/STRIDE_K,THIGH=.44,SHIN=.42,REACH=.855;
-function walkLegs(f,a){const lean=.05*a;
+function walkLegs(f,a){const lean=.025*a;
  const feet=f.legs.map((l,i)=>{const u=((f.ph/6.2832+i*.5)%1+1)%1,down=u<.5,s=(u-.5)*2;
-  const z=(down?STEP*(.5-2*u):STEP*(-.5*Math.cos(Math.PI*s)))*a;
+  const z=STEP*(down?.5-2*u:-.5+s*s*(3-2*s)-s*(1-s)*(1-2*s))*a;
   /* heel first, flat, then off the toes */
-  const p=(down?(u<.12?-.3*(1-u/.12):u>.36?.4*(u-.36)/.14:0):.4-.7*s)*a;
-  const y=.053*Math.cos(p)+Math.max(0,.205*Math.sin(p),-.095*Math.sin(p))+(down?0:Math.sin(Math.PI*s)*.11*a);
+  const p=(down?(u<.12?-.15*(1-u/.12):u>.36?.2*(u-.36)/.14:0):.2-.35*s*s*(3-2*s))*a;
+  const y=.053*Math.cos(p)+Math.max(0,.205*Math.sin(p),-.095*Math.sin(p))+(down?0:Math.sin(Math.PI*s)**2*.055*a);
   return{z,p,y,down}});
- const on=feet.find(q=>q.down)||feet[0],H=on.y+Math.sqrt(REACH*REACH-on.z*on.z);
+ /* the hips glide: a gentle rise over each standing leg, with no jump from one step to the next */
+ const H=.908-a*(.033+.01*Math.cos(2*f.ph));
  f.body.position.set(0,H-.9,-.9*Math.sin(lean));f.body.rotation.x=lean;
  f.legs.forEach((l,i)=>{const{z,p,y}=feet[i],dy=H-y,d=Math.min(THIGH+SHIN-.001,Math.max(.2,Math.hypot(dy,z))),
    hip=-Math.atan2(z,dy)-Math.acos(Math.min(1,(THIGH*THIGH+d*d-SHIN*SHIN)/(2*THIGH*d)))-lean,

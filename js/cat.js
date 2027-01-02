@@ -28,7 +28,19 @@ function softTube(joints,mat,parent,sides=12,steps=4){const rings=(joints-1)*ste
     pos[n]=p.x+b.x*c*w+a.x*s*h;pos[n+1]=p.y+b.y*c*w+a.y*s*h;pos[n+2]=p.z+b.z*c*w+a.z*s*h}}
   g.attributes.position.needsUpdate=true;g.computeVertexNormals()};
  return m}
-const catTorso=softTube(7,FUR,rig,16,5),legs=[0,1,2,3].map(i=>softTube(i<2?4:5,FUR,rig,10,4)),tail=softTube(8,FUR,rig,8,4);
+/* a solid limb through some joints: closely packed ovals, so that no bend can open a hole or fold a flap out of it */
+const OVAL=new T.SphereGeometry(1,20,14);
+/* the same black coat without the streaks, which would show as bands across the ovals, and with more sheen to show the shape */
+const COAT=FUR.clone();COAT.bumpMap=null;COAT.color.set("#1b1b23");COAT.specular.set("#565c7c");COAT.emissive.set("#08080c");COAT.shininess=11;
+function catTube(joints,mat,parent){const N=(joints-1)*12+1,m=new T.InstancedMesh(OVAL,mat,N);m.frustumCulled=false;m.castShadow=true;parent.add(m);
+ const curve=new T.CatmullRomCurve3(Array.from({length:joints},()=>new T.Vector3()),false,"centripetal"),p=new T.Vector3(),t=new T.Vector3(),a=new T.Vector3(),b=new T.Vector3(),mx=new T.Matrix4(),X=new T.Vector3(1,0,0),Z=new T.Vector3(0,0,1),size=new T.Vector3();
+ m.shape=(pts,rx,ry=rx)=>{pts.forEach((q,i)=>curve.points[i].set(q[0],q[1],q[2]));
+  for(let i=0;i<N;i++){const u=i/(N-1),k=Math.min(joints-2,i/12|0),f=i/12-k,w=rx[k]+(rx[k+1]-rx[k])*f,h=ry[k]+(ry[k+1]-ry[k])*f;
+   curve.getPoint(u,p);curve.getTangent(u,t);a.crossVectors(Math.abs(t.x)>.9?Z:X,t).normalize();b.crossVectors(t,a);
+   mx.makeBasis(b,a,t).scale(size.set(w,h,Math.min(w,h))).setPosition(p);m.setMatrixAt(i,mx)}
+  m.instanceMatrix.needsUpdate=true};
+ return m}
+const catTorso=catTube(7,COAT,rig),legs=[0,1,2,3].map(i=>catTube(i<2?4:5,COAT,rig)),tail=catTube(8,COAT,rig);
 const blob=(p,r,x,y,z,sx=1,sy=1,sz=1,m=FUR)=>{const q=mesh(new T.SphereGeometry(r,16,12),"#000",x,y,z,p);q.material=m;q.scale.set(sx,sy,sz);q.castShadow=true;return q};
 /* paws, with toes */
 const paws=legs.map(()=>{const g=group(0,0,0,rig);blob(g,.043,0,0,.012,1,.68,1.22);for(const x of[-.026,0,.026])blob(g,.017,x,-.006,.055,1,.9,1.1);return g});
@@ -101,7 +113,7 @@ function draw(){const q=now,t=catTime,breathe=1+Math.sin(t*2.4)*.018,
  for(const e of ears){const s=e.userData.s,twitch=((t+s*1.7)%5.1)<.16?.3:0;e.rotation.set(-q.flat*.7,s*(.25+q.flat*.7),-s*(.22+q.flat*.75+twitch))}
  tongue.visible=q.lick>.5;tongue.position.z=.104+Math.max(0,Math.sin(t*9))*.012;
  collar.position.set(0,neck[1]+(q.cy-neck[1])*.08,neck[2]+(q.cz-neck[2])*.08);collar.rotation.set(-Math.atan2(q.cy-sh[1],q.cz-sh[2]),0,0);
- bell.position.set(0,collar.position.y-.075,collar.position.z+.035);
+ bell.position.set(0,collar.position.y-.075,collar.position.z+.062);
  /* rolling over turns the whole cat about the middle of its body, which sinks to the ground */
  const r=q.roll,h=.28,low=h-Math.min(1,Math.abs(r)/1.9)*.15;rig.rotation.z=r;rig.position.set(Math.sin(r)*h,low-Math.cos(r)*h,0)}
 
