@@ -7,13 +7,15 @@ const HERO_WHO="Heroine",MAYOR_WHO="Mayor";
 const SHOTS=[
  {name:"Sky opens",len:7,eye:[[14,34,52],[4,22,46]],look:[[0,0,-5],[0,26,-60]]},
  {name:"Panic",len:7,eye:[[2.5,1.8,-6.5],[1,1.7,-8]],look:[[0,2,-24],[0,24,-42]]},
- {name:"Heroine comes out",len:7,eye:[[8,1.8,-10],[10.5,1.6,-12]],look:[[15,1.4,-15],[15,1.6,-15]]},
- {name:"Impact",len:6,eye:[[-4,4,-14],[-3.5,4.5,-18]],look:[[0,24,-42],[0,11,-42]]},
+ {name:"Heroine comes out",len:7,eye:[[5,1.8,-9.5],[6.5,1.6,-10.8]],look:[[14,1.4,-15],[12,1.2,-15]],
+  cut:{at:3.8,eye:[[9.5,1.05,-16.5],[9.85,1.1,-16.2]],look:[[11.2,1.05,-15],[11.2,1.12,-15]]}},
+ {name:"Impact",len:6,eye:[[-5,7,-6],[-6,10,-7]],look:[[0,13,-42],[0,8,-42]]},
  {name:"The problem",len:10,eye:[[-5,1.8,-2],[-6.5,1.7,-3]],look:[[-10,1.5,-4],[-10,1.5,-4]],
   say:[[.6,3.4,HERO_WHO,"It's a Huge Knit!!"],[4,9.6,MAYOR_WHO,"Oh no, the road is blocked, we can't call for help! And our people can't travel!"]]},
  {name:"The plan",len:10,eye:[[17,10,15],[-17,10,15]],look:[[0,1,-2],[0,1,-2]],
   say:[[5.2,9.6,HERO_WHO,"Don't worry mayor, I'm gonna make this catastrophe a good news."]]},
  {name:"Work begins",len:6,eye:[[5,2.4,-5],[1.5,1.9,-7]],look:[[0,1.2,-11],[0,1.2,-11]],handover:true}];
+const LAND_AT=22.2;
 const INTRO_LEN=SHOTS.reduce((a,s)=>a+s.len,0);
 
 const cineBox=document.createElement("div");cineBox.className="rv cine";cineBox.hidden=true;
@@ -45,10 +47,13 @@ const camA=new T.Vector3(),camB=new T.Vector3(),gameEye=new T.Vector3(),gameTurn
 const between=(v,[a,b],u)=>v.fromArray(a).lerp(camB.fromArray(b),u);
 function introTick(dt){if(!introCine)return;const t=introCine.t+=dt;if(t>=INTRO_LEN){endIntro();return}
  let i=0,from=0;while(t>=from+SHOTS[i].len)from+=SHOTS[i++].len;
- const shot=SHOTS[i],into=t-from,u=ease01(into/shot.len);
+ const shot=SHOTS[i],into=t-from,cut=shot.cut&&into>=shot.cut.at?shot.cut:null,view=cut||shot,
+  u=ease01(cut?(into-cut.at)/(shot.len-cut.at):into/(shot.cut?shot.cut.at:shot.len));
  /* the loop has just put the camera in the player's eyes: remember that, for the glide at the end */
  gameEye.copy(cam.position);gameTurn.copy(cam.quaternion);
- cam.position.copy(between(camA,shot.eye,u));cam.lookAt(between(camA,shot.look,u));
+ cam.position.copy(between(camA,view.eye,u));cam.lookAt(between(camA,view.look,u));
+ /* the ground jumps when the ball lands */
+ const quake=t<LAND_AT?0:Math.max(0,1-(t-LAND_AT)/1.5)**2;cam.position.x+=(Math.random()-.5)*.9*quake;cam.position.y+=(Math.random()-.5)*.9*quake;
  if(shot.handover){const k=ease01((into-shot.len+3)/3);cam.position.lerp(gameEye,k);cam.quaternion.slerp(gameTurn,k)}
  else{/* nothing of the game's guidance until the last shot */
   arrow.visible=false;for(const r of rings)r.visible=false;for(const s of signs)s.visible=false;
@@ -89,20 +94,30 @@ function stageStart(){
  glow.position.set(0,62,-52);fx.add(glow);
  const lp=new Float32Array(240);for(let i=0;i<80;i++)lp.set([Math.random()*44-22,.5+Math.random()*8,Math.random()*44-32],i*3);
  const leafGeo=new T.BufferGeometry();leafGeo.setAttribute("position",new T.BufferAttribute(lp,3));
- const leaves=new T.Points(leafGeo,new T.PointsMaterial({color:"#8fbf3f",size:.2,transparent:true,opacity:0}));leaves.frustumCulled=false;fx.add(leaves);
+ const lc=document.createElement("canvas");lc.width=lc.height=32;{const g=lc.getContext("2d");g.fillStyle="#fff";g.beginPath();g.ellipse(16,16,14,7,-.7,0,7);g.fill()}
+ const leafLook={color:"#8fbf3f",map:new T.CanvasTexture(lc),transparent:true,alphaTest:.05,opacity:0};
+ const leaves=new T.Points(leafGeo,new T.PointsMaterial({...leafLook,size:.24}));
+ /* the landing: a ring of dust and a burst of leaves from around the foot of the ball */
+ const dustTex=dot([[0,"rgba(214,198,170,.95)"],[.6,"rgba(206,190,162,.6)"],[1,"rgba(200,185,160,0)"]],64);
+ const dust=Array.from({length:44},(_,k)=>{const m=new T.Sprite(new T.SpriteMaterial({map:dustTex,transparent:true,depthWrite:false,opacity:0}));m.visible=false;fx.add(m);return{m,a:k/44*6.283,v:.75+(k*7%11)/22}});
+ const bp=new Float32Array(360),bv=Array.from({length:120},(_,k)=>{const a=k*2.4,s=4+Math.random()*9;return{a,s,up:4+Math.random()*9}});
+ const burstGeo=new T.BufferGeometry();burstGeo.setAttribute("position",new T.BufferAttribute(bp,3));
+ const burst=new T.Points(burstGeo,new T.PointsMaterial({...leafLook,size:.45}));burst.frustumCulled=false;burst.visible=false;fx.add(burst);
+ const hero=heroine((S.outfit||0)%DRESSES.length),her=FOLK.find(f=>f.g===hero);leaves.frustumCulled=false;fx.add(leaves);
  const roll=[...walkers,...riders].map(q=>({q,a:q.a,...saved(q.g)}));
  const crowd=queue.map(c=>saved(c.g));
  const folk=[...walkers.map(w=>w.g),...riders.map(r=>r.f.g),...FOLK.filter(f=>f.g.userData.sit).map(f=>f.g),...queue.map(c=>c.g)].map((g,i)=>{
   const f=FOLK.find(f=>f.g===g),gape=new T.Mesh(gapeGeo,gapeMat),mark=new T.Sprite(new T.SpriteMaterial({map:shout,transparent:true}));
   gape.position.set(0,-.108,.176);gape.scale.set(.9,1.25,.5);f.head.add(gape);mark.position.set(0,2.45,0);mark.scale.setScalar(.45);g.add(mark);gape.visible=mark.visible=false;
   return{f,gape,mark,i,ry:g.rotation.y,y:g.position.y,rider:!!g.userData.ride}});
- return{props,fx,clouds,glow,leaves,roll,crowd,folk,blow:0}}
+ return{props,fx,clouds,glow,leaves,roll,crowd,folk,dust,burst,bv,hero,her,blow:0}}
 function stageEnd(c){
  for(const{o,vis}of c.props)o.visible=vis;
  for(const{o,pos,ry}of c.crowd){o.position.copy(pos);o.rotation.y=ry}
  for(const{q,a,pos,ry}of c.roll){q.a=a;q.g.position.copy(pos);q.g.rotation.y=ry}
  for(const p of c.folk){p.f.head.remove(p.gape);p.f.g.remove(p.mark);p.f.head.rotation.z=0;p.mark.material.dispose();if(!p.rider){p.f.g.rotation.y=p.ry;p.f.g.position.y=p.y}}
- scene.remove(c.fx);c.fx.traverse(o=>{if(o.material){o.material.map&&o.material.map.dispose();o.material.dispose()}});c.leaves.geometry.dispose();
+ scene.remove(c.fx);c.fx.traverse(o=>{if(o.material){o.material.map&&o.material.map.dispose();o.material.dispose()}});c.leaves.geometry.dispose();c.burst.geometry.dispose();
+ c.hero.visible=false;c.hero.userData.face=c.hero.userData.mouth=null;c.her.head.rotation.set(0,0,0);
  gale.value=0}
 function stageTick(t,dt,i){const C=introCine;
  const early=i<5,last=i===6;
@@ -116,10 +131,19 @@ function stageTick(t,dt,i){const C=introCine;
  C.glow.scale.setScalar(20+open*75);C.glow.material.opacity=open*(1-away)*.9;
  cineTint.style.opacity=.4*in_*(1-.75*open)*(1-away);
  /* the ball: nothing until the sky is open, then it comes down through the hole and lands at 22.2 s */
- const land=FULL_R*.97,q=Math.max(0,Math.min(1,(t-21)/1.2));
+ const land=FULL_R*.97,q=Math.max(0,Math.min(1,(t-21)/(LAND_AT-21)));
  mount.visible=t>=7;mount.scale.setScalar(FULL_R);mount.position.y=t<14?74-30*((t-7)/7)**1.5:t<21?44-6*(t-14)/7:38-(38-land)*q*q;
  ballShade.visible=t>=21;ballShade.scale.set(FULL_R*2.3*q,FULL_R*2.3*q,1);
- if(t<22.2)strand.visible=false;
+ if(t<LAND_AT)strand.visible=false;
+ /* it squashes as it hits, wobbles and settles */
+ const since=t-LAND_AT;
+ if(since>0&&since<1.4){const s=Math.cos(since*11)*Math.exp(-since*4);mount.scale.set(FULL_R*(1+.09*s),FULL_R*(1-.14*s),FULL_R*(1+.09*s));mount.position.y=land*(1-.14*s)}
+ const flying=since>0&&since<4.5;C.burst.visible=flying;
+ for(const d of C.dust){d.m.visible=flying;if(!flying)continue;const r=7+19*d.v*(1-Math.exp(-since*2));d.m.position.set(Math.cos(d.a)*r,1+since*.6,-42+Math.sin(d.a)*r);
+  d.m.scale.setScalar(3+since*2.2*d.v);d.m.material.opacity=Math.max(0,1-since/3.5)}
+ if(flying){const p=C.burst.geometry.attributes.position;C.bv.forEach((v,k)=>{const r=8+v.s*(1-Math.exp(-since*1.4))*1.6;p.setXYZ(k,Math.cos(v.a)*r,Math.max(.1,.5+v.up*since-4.5*since*since),-42+Math.sin(v.a)*r)});
+  p.needsUpdate=true;C.burst.material.opacity=Math.min(1,4.5-since)}
+ herTick(t,i);
  /* wind */
  const g=gale.value=span(t,6.5,9)*(1-span(t,23,28));wind.value=clock+(C.blow+=dt*g*1.6);
  const lp=C.leaves.geometry.attributes.position;for(let k=0;k<lp.count;k++){let x=lp.getX(k)+dt*(6+k%5)*g;if(x>22)x-=44;lp.setXYZ(k,x,lp.getY(k)+Math.sin(t*6+k)*dt,lp.getZ(k))}
@@ -128,7 +152,9 @@ function stageTick(t,dt,i){const C=introCine;
  const walk=Math.max(0,7.4-t);
  C.crowd.forEach((c,k)=>{if(last){c.o.position.copy(c.pos);c.o.rotation.y=c.ry;return}const d=k%2?1:-1;c.o.position.set(CROWD[k][0]+d*walk*.8,0,CROWD[k][1]);c.o.rotation.y=-d*Math.PI/2});
  for(const r of C.roll){if(t<7.6||last){r.held=null;continue}
-  r.held=r.held||{a:r.q.a,p:r.q.g.position.clone()};r.q.a=r.held.a;r.q.g.position.copy(r.held.p)}
+  r.held=r.held||{a:r.q.a,p:r.q.g.position.clone()};
+  /* nobody stands in front of her house when she comes out */
+  while(i>1&&Math.hypot(r.held.p.x-14,r.held.p.z+15)<9){r.held.a+=.3;const[x,z]=ringAt(r.held.a);r.held.p.set(x,0,z)}r.q.a=r.held.a;r.q.g.position.copy(r.held.p)}
  for(const p of C.folk){const{f,i:n}=p,from=7.5+(n*.37)%1.3,on=t>=from&&t<27;
   p.gape.visible=on;p.mark.visible=on&&(t-from)%2.4<1.5;
   if(!on){if(!p.rider){f.g.position.y=p.y;if(!queue.some(c=>c.g===f.g))f.g.rotation.y=p.ry}f.head.rotation.z=0;continue}
@@ -137,8 +163,25 @@ function stageTick(t,dt,i){const C=introCine;
    f.g.rotation.y=p.face=was+Math.atan2(Math.sin(want-was),Math.cos(want-was))*Math.min(1,dt*7);f.g.position.y=p.y+Math.abs(Math.sin((t-from)*9))*.2*Math.max(0,1-(t-from))}
   f.head.rotation.x=-.55*k;f.head.rotation.z=Math.sin(t*11+n)*.07;
   const arm=(a,x,z,bend)=>{a.sh.rotation.set(x*k,0,a.k*z*k);a.el.rotation.x=bend*k},[l,r]=f.arms;
+  const duck=t>=LAND_AT&&t<LAND_AT+1.3;
+  if(duck){f.head.rotation.x=.3;if(!p.rider&&!f.g.userData.sit)f.g.position.y=p.y+Math.sin(Math.min(1,(t-LAND_AT)*3)*3.1416)*.35}
   if(p.rider)arm(r,-2.5,.1,0);
+  else if(duck){arm(l,-2.2,-.1,-2.3);arm(r,-2.2,-.1,-2.3)}
   else if(n%3===0){arm(r,-2.4,.1,0);arm(l,-.9,-.1,-2.2)}                                     /* points at the sky */
   else if(n%3===1){arm(l,-2.5,.35,-2);arm(r,-2.5,.35,-2)}                                    /* hands on the head */
   else{const w=Math.sin(t*13+n)*.4;arm(l,-2.6,.55+w,-.4);arm(r,-2.6,.55-w,-.4)}}}           /* flails */
+/* ----- shot 3: she hurries out of her door, stops on the footpath, looks up and gasps ----- */
+function herTick(t,i){const{hero,her}=introCine;hero.visible=i===2;if(i!==2)return;
+ const s=t-14,go=Math.max(0,Math.min(1,(s-.4)/2.2)),x=18.4-7.2*(go*(2-go)),z=-15,U=hero.userData,
+  arm=(a,up,out,bend)=>{a.sh.rotation.set(up,0,a.k*out);a.el.rotation.x=bend},[l,r]=her.arms,
+  up=span(s,3,3.6),gasp=span(s,4,4.35),toBall=Math.atan2(-x,-42-z),turn=span(s,2.4,3.1);
+ hero.position.set(x,groundAt(x,z),z);
+ /* out of the door facing the street, then round towards the shadow in the sky */
+ hero.rotation.y=-1.5708+Math.atan2(Math.sin(toBall+1.5708),Math.cos(toBall+1.5708))*turn;
+ U.face=s>3?{"Eyebrows:Key 2":1}:null;U.mouth=s>3.3?"o":null;
+ if(go>0&&go<1){const q=Math.sin(t*13);arm(l,-.5+q*.7,.25,-1.3);arm(r,-.5-q*.7,.25,-1.3)}
+ else{arm(l,-.95*gasp,.09-.21*gasp,-.12-2.23*gasp);arm(r,-.95*gasp,.09-.21*gasp,-.12-2.23*gasp)}
+ her.head.rotation.set(-.4*up,0,s>4?Math.sin(t*9)*.04*Math.max(0,1-(s-4)/2):0);
+ /* a startled little jump */
+ hero.position.y+=Math.sin(Math.max(0,Math.min(1,(s-4)*2.4))*3.1416)*.22}
 $("watch").onclick=()=>{openMenu(false);startIntro()};
